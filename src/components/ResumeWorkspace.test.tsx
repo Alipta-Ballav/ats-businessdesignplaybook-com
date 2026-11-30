@@ -35,6 +35,16 @@ function Harness({ onBackToList }: { onBackToList?: (() => void) | undefined }) 
     {({ editorKey, toolbar, initialSession, initialDraft, resume, job: activeJob, onSessionChange }) => <div>{toolbar}<output data-testid="target">{activeJob.description}</output><Draft key={editorKey} initial={initialSession?.draft ?? initialDraft ?? resume} onChange={onSessionChange} /></div>}
   </ResumeWorkspace>;
 }
+function ScanHarness({ onSessionChange, onRescored }: { onSessionChange: (value: EditorSession) => void; onRescored: (value: typeof candidate) => void }) {
+  return <ResumeWorkspace seed={{ resume: "Master original", cand: candidate, job }} onSessionChange={onSessionChange}>
+    {({ editorKey, toolbar, initialSession, resume, onSessionChange: changed, isOriginal }) => <div>{toolbar}<Draft key={editorKey} initial={initialSession?.draft ?? resume} onChange={changed} /><button onClick={() => { const verified = { ...candidate, years: 8 }; changed({ ...session("Verified draft"), official: { cand: verified, score: 68, text: "Verified draft" } }); if (isOriginal) onRescored(verified); }}>Complete rescore</button></div>}
+  </ResumeWorkspace>;
+}
+async function saveScanMaster() {
+  fireEvent.click(screen.getByRole("button", { name: "Save master resume" }));
+  fireEvent.click(screen.getByRole("button", { name: "Confirm copy" }));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Save changes" })).toBeInTheDocument());
+}
 beforeEach(() => {
   mocks.back.mockReset(); mocks.navigate.mockReset();
   cleanup(); mocks.power = true; mocks.save.mockReset(); mocks.update.mockReset(); mocks.update.mockResolvedValue({ id: "master" }); mocks.invalidate.mockReset();
@@ -45,6 +55,43 @@ beforeEach(() => {
   ];
 });
 describe("Resume workspace", () => {
+  it("keeps scan rescoring connected to the parent report after saving a master", async () => {
+    mocks.power = false; mocks.versions = [];
+    mocks.save.mockImplementation(async () => {
+      mocks.versions = [{ id: "copy", name: "Scan master", resume_text: "Master original", scored_text: "Master original", candidate, job, level: "Senior Product Designer", user_id: "owner", created_at: "2026-11-30" }];
+      return { id: "copy" };
+    });
+    const rescored = vi.fn();
+    render(<ScanHarness onSessionChange={vi.fn()} onRescored={rescored} />);
+    await saveScanMaster();
+    fireEvent.click(screen.getByRole("button", { name: "Complete rescore" }));
+    expect(rescored).toHaveBeenCalledWith({ ...candidate, years: 8 });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(mocks.update).toHaveBeenCalledWith("copy", "Verified draft", { ...candidate, years: 8 }, "Verified draft"));
+  });
+  it("preserves the mounted scan draft and forwards later edits for reload recovery", async () => {
+    mocks.power = false; mocks.versions = [];
+    let finishSave: ((value: { id: string }) => void) | undefined;
+    mocks.save.mockImplementation(() => new Promise<{ id: string }>((resolve) => { finishSave = resolve; }));
+    const changed = vi.fn();
+    render(<ScanHarness onSessionChange={changed} onRescored={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("Draft text"), { target: { value: "Before save" } });
+    const editor = screen.getByLabelText("Draft text");
+    fireEvent.click(screen.getByRole("button", { name: "Save master resume" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm copy" }));
+    fireEvent.change(editor, { target: { value: "Edited while saving" } });
+    mocks.versions = [{ id: "copy", name: "Scan master", resume_text: "Before save", scored_text: "Master original", candidate, job, level: "Senior Product Designer", user_id: "owner", created_at: "2026-11-30" }];
+    if (!finishSave) throw new Error("Save did not start");
+    finishSave({ id: "copy" });
+    await waitFor(() => expect(screen.getByRole("button", { name: "Save changes" })).toBeInTheDocument());
+    expect(screen.getByLabelText("Draft text")).toBe(editor);
+    expect(editor).toHaveValue("Edited while saving");
+    fireEvent.change(editor, { target: { value: "After save" } });
+    expect(changed).toHaveBeenLastCalledWith(expect.objectContaining({ draft: "After save" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(mocks.update).toHaveBeenCalledWith("copy", "After save", candidate, "Master original"));
+    expect(mocks.save).toHaveBeenCalledOnce();
+  });
   it("returns to the list only after the active resume save succeeds", async () => {
     render(<Harness onBackToList={mocks.back} />);
     fireEvent.change(screen.getByLabelText("Draft text"), { target: { value: "Saved before returning" } });

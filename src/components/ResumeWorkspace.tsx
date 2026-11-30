@@ -33,26 +33,29 @@ export function ResumeWorkspace({ seed, versionId, onSessionChange, onActiveVers
     else void navigate({ to: "/my-resumes" });
   };
   const power = usePowerPass();
+  const scanMode = !versionId && !onBackToList;
   const [selected, setSelected] = useState(versionId ?? "current");
+  // Saving binds a scan to a stored row without switching its live editor session.
+  const editorKey = scanMode ? "current" : selected;
   useEffect(() => { if (versionId) setSelected(versionId); }, [versionId]);
   const sessions = useRef<Record<string, EditorSession>>({});
   const [dialog, setDialog] = useState<"" | "master" | "variant">("");
   const [saving, setSaving] = useState(false);
   const [upsell, setUpsell] = useState(false);
   const current = versions.find((version) => version.id === selected);
-  const value: WorkspaceSeed = current ? {
+  const value: WorkspaceSeed = current && !scanMode ? {
     resume: current.scored_text, initialDraft: current.resume_text, cand: current.candidate,
     job: current.job, scoringLevel: current.level,
   } : seed;
   const label = current?.name ?? "Current resume";
   const master = versions[versions.length - 1];
   const sessionChanged = (session: EditorSession) => {
-    sessions.current[selected] = session;
-    if (selected === "current" || selected === versionId) onSessionChange?.(session);
+    sessions.current[editorKey] = session;
+    if (scanMode || selected === "current" || selected === versionId) onSessionChange?.(session);
   };
   const saveChanges = async (returnToList = false) => {
     if (!me || !current) return;
-    const active = sessions.current[selected];
+    const active = sessions.current[editorKey];
     setSaving(true);
     try {
       await updateVersion(current.id, active?.draft ?? current.resume_text, active?.official.cand ?? current.candidate, active?.official.text ?? current.scored_text);
@@ -69,23 +72,24 @@ export function ResumeWorkspace({ seed, versionId, onSessionChange, onActiveVers
   };
   const saveNew = async (name: string) => {
       if (!me) return;
-      const active = sessions.current[selected];
+      const active = sessions.current[editorKey];
       try {
         const row = await saveVersion(me.id, name, active?.draft ?? value.initialDraft ?? value.resume, active?.official.cand ?? value.cand, value.job, active?.official.text ?? value.resume, value.scoringLevel ?? inferLevel(value.cand.years, value.cand.role));
         if (!row) throw new Error("Resume could not be saved. Try again.");
-        if (active) sessions.current[row.id] = active;
+        if (active && !scanMode) sessions.current[row.id] = active;
         await client.invalidateQueries({ queryKey: ["resume-versions", me.id] });
         setSelected(row.id);
         onActiveVersionChange?.(row.id);
         toast.success(dialog === "master" ? "Master resume saved" : `New role variant saved — ${label} unchanged`);
       } catch (error) { toast.error((error as Error).message); throw error; }
     };
-  const scanMode = !versionId && !onBackToList;
   const scanBar = <div className="space-y-3 border-y py-4">
     {!me
       ? <div className="flex flex-wrap items-center justify-between gap-3 text-sm"><span className="min-w-0 text-muted-foreground">Want to keep this resume? Saving one master resume is free with an account.</span><Button asChild variant="outline"><Link to="/auth" search={{ mode: "signup", as: "candidate", redirect: "/candidate" }}><Save />Sign up to save</Link></Button></div>
       : isPending || power === null
         ? <p className="text-sm text-muted-foreground">Checking your plan…</p>
+        : current
+          ? <div className="flex flex-wrap items-center justify-between gap-3 text-sm"><span className="min-w-0 text-muted-foreground">Editing “{current.name}”. Save changes to keep your latest edits in My resumes.</span><div className="flex flex-wrap gap-2"><Button disabled={saving} onClick={() => void saveChanges()}><Save />{saving ? "Saving…" : "Save changes"}</Button><Button asChild variant="ghost"><Link to="/my-resumes"><Layers />My resumes</Link></Button></div></div>
         : !versions.length
           ? <div className="flex flex-wrap items-center justify-between gap-3 text-sm"><span className="min-w-0 text-muted-foreground">Save this as your master resume. It's free and stays in My resumes.</span><Button onClick={() => openSave("master")}><Save />Save master resume</Button></div>
           : power
@@ -125,5 +129,5 @@ export function ResumeWorkspace({ seed, versionId, onSessionChange, onActiveVers
     <ResumeNameDialog takenNames={versions.map((version) => version.name)} open={!!me && !!dialog} onOpenChange={(open) => { if (!open) setDialog(""); }} title={dialog === "master" ? "Save master resume" : "Save as new role variant"} sourceName={dialog === "master" ? "" : label} onSave={(name) => saveNew(name)} />
     {!me && dialog && <div className="flex flex-wrap items-center gap-2 text-sm">Sign in to keep your resumes.<Button asChild size="sm"><Link to="/auth" search={{ mode: "signup", as: "candidate", redirect: "/candidate" }}>Sign in to save</Link></Button></div>}
   </div>;
-  return children({ ...value, initialSession: sessions.current[selected] ?? value.initialSession, editorKey: selected, onSessionChange: sessionChanged, toolbar, isOriginal: selected === "current" || selected === versionId });
+  return children({ ...value, initialSession: sessions.current[editorKey] ?? value.initialSession, editorKey, onSessionChange: sessionChanged, toolbar, isOriginal: scanMode || selected === "current" || selected === versionId });
 }
