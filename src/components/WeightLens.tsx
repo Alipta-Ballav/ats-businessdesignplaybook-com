@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { RotateCcw } from "lucide-react";
-import { FTI_DIMENSIONS, LEVELS, type Level } from "@/lib/scoring";
+import { FTI_DIMENSIONS, LEVELS, LEVEL_LADDER, type Level } from "@/lib/scoring";
 import { ARCHETYPES, type ArchetypeId, type Emphasis, type WeightMap } from "@/lib/weights";
 import { Button } from "@/components/ui/button";
 
@@ -60,6 +60,13 @@ export function WeightLens({ level, onLevel, detected, readAs, lens, onLens, emp
         <p>For this role, <strong>{leading.map((d) => `${d.name} (${weights[d.id] ?? 0}%)`).join(" and ")}</strong> matter most.</p>
         {custom ? <p className="text-xs">Your score for this role: <strong>{total}</strong> (was {baseline} with your current role type, {delta > 0 ? "+" : ""}{delta}). Your resume didn't change — only what's being prioritised.</p>
           : <p className="text-xs text-muted-foreground">Priorities follow your level. Changing them changes the overall score only — never your resume or the eight evidence scores.</p>}
+      </div>
+      <div className="rounded-md border p-3 text-xs">
+        <p className="font-medium text-foreground">What design career ladders expect at {level}</p>
+        <ul className="mt-1 list-disc space-y-0.5 pl-4 text-muted-foreground">
+          {LEVEL_LADDER[level].map((x) => <li key={x}>{x}</li>)}
+        </ul>
+        <p className="mt-1 text-muted-foreground">Common themes in public company ladders (e.g. progression.fyi). Guidance only — it doesn't change your score.</p>
       </div>
       <details className="text-xs text-muted-foreground">
         <summary className="flex min-h-10 cursor-pointer items-center">Why this level?</summary>

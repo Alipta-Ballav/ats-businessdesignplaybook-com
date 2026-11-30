@@ -158,3 +158,23 @@ describe("Rubric weighting", () => {
     expect(futureTalentIndex(c, undefined, baseWeights("leader", "Senior Product Designer")).total).toBe(lead);
   });
 });
+
+import { parserView } from "./scoring";
+describe("Parsing checks", () => {
+  const base = "Jane Doe jane@x.com linkedin.com/in/jane janedoe.design\nExperience\nDesigner Mar 2022 – Present\nSkills Figma";
+  const issues = (t: string) => formatRisks(t).map((r) => r.issue);
+  it("flags a missing portfolio link", () => {
+    expect(issues(base).some((i) => i.includes("portfolio"))).toBe(false);
+    expect(issues(base.replace(" janedoe.design", "")).some((i) => i.includes("portfolio"))).toBe(true);
+  });
+  it("flags season dates", () => {
+    expect(issues(base).some((i) => i.startsWith("Dates"))).toBe(false);
+    expect(issues(base.replace("Mar 2022", "Spring 2022")).some((i) => i.startsWith("Dates"))).toBe(true);
+  });
+  it("flags creative headings", () => {
+    expect(issues(base + "\nMy Journey").some((i) => i.includes("My Journey"))).toBe(true);
+  });
+  it("parser view flattens columns", () => {
+    expect(parserView("Lead\t\tFigma")).toBe("Lead | Figma");
+  });
+});

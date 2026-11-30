@@ -4,6 +4,7 @@ import {
   atsFormatPenalty,
   evaluate,
   formatRisks,
+  parserView,
   type Candidate,
   type Job,
 } from "@/lib/scoring";
@@ -112,6 +113,18 @@ export function AtsTarget({ job, c, resume }: { job: Job; c: Candidate; resume: 
           ))}
         </ul>
       )}
+      <details className="mt-4 rounded-md border text-sm">
+        <summary className="flex min-h-10 cursor-pointer items-center px-3 font-medium">
+          See how an ATS reads your resume
+        </summary>
+        <p className="px-3 text-xs text-muted-foreground">
+          Plain text only — no fonts, colours, images or columns. If something looks jumbled here,
+          a parser sees it that way too.
+        </p>
+        <pre className="m-3 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded bg-muted p-3 font-mono text-xs">
+          {parserView(resume) || "No readable text."}
+        </pre>
+      </details>
     </Card>
   );
 }

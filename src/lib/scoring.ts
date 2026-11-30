@@ -261,6 +261,14 @@ export const ATS_SYSTEMS: Record<
 };
 
 /** Deterministic formatting checks; legacy parsers are hurt by all of them, semantic ones only by "high". */
+const MONTH = "(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?";
+/** Dates ATS parsers count reliably: "Mar 2022", "03/2022", "2021 – Present". */
+const DATE_STD = new RegExp(`\\b(${MONTH}\\s+\\d{4}|\\d{1,2}\\/\\d{4}|\\d{4}\\s*[–—-]\\s*(\\d{4}|present|current|now))\\b`, "i");
+/** Season or apostrophe-year dates many parsers drop. */
+const DATE_LOOSE = /\b(spring|summer|fall|autumn|winter)\s+(\d{4}|'\d{2})\b|\b[a-z]{3,9}\s+'\d{2}\b/gi;
+/** Creative headings that parsers often fail to map to a section. */
+const ODD_HEADINGS = /^(my )?(journey|story|adventures|where i'?ve been|what i'?ve done|career path|playground|toolbox|superpowers|things i'?ve built)$/i;
+
 export function formatRisks(
   resume: string,
 ): { issue: string; fix: string; severity: "high" | "medium" }[] {
@@ -296,6 +304,39 @@ export function formatRisks(
       fix: "Use a single-column layout; multi-column text gets scrambled.",
       severity: "medium",
     });
+  const hasPortfolio = /\b(portfolio|behance\.net|dribbble\.com|notion\.site|framer\.(website|ai)|webflow\.io|cargo\.site|[\w-]+\.(design|me|io|com|co|in)\/?(work|case|portfolio)?)\b/i.test(t.replace(/linkedin\.com\S*/gi, "").replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, ""));
+  if (!hasPortfolio)
+    out.push({
+      issue: "No portfolio link found",
+      fix: "Add your portfolio URL in plain text near your name — design screeners look for it first.",
+      severity: "medium",
+    });
+  if (!/linkedin\.com\/in\//i.test(t))
+    out.push({
+      issue: "No LinkedIn profile URL",
+      fix: "Add your full linkedin.com/in/… address so recruiters can match your profile.",
+      severity: "medium",
+    });
+  const loose = t.match(DATE_LOOSE) ?? [];
+  if (loose.length > 0)
+    out.push({
+      issue: `Dates a parser may not read (${loose.slice(0, 2).join(", ")})`,
+      fix: 'Write job dates as "Mar 2022 – Present" or "03/2022 – 05/2024" so your years of experience are counted.',
+      severity: "medium",
+    });
+  else if (/\b(experience|employment|work history)\b/i.test(t) && !DATE_STD.test(t))
+    out.push({
+      issue: "No readable job dates found",
+      fix: 'Add a start and end date to each role, like "Jan 2021 – Present".',
+      severity: "medium",
+    });
+  const odd = t.split("\n").map((l) => l.trim()).filter((l) => ODD_HEADINGS.test(l));
+  if (odd.length > 0)
+    out.push({
+      issue: `Non-standard heading "${odd[0]}"`,
+      fix: 'Use common headings such as "Experience", "Projects", "Education" and "Skills" so sections land in the right fields.',
+      severity: "medium",
+    });
   if (/[\u2605\u2606\u25CF\u25CB\u2B50]/.test(t))
     out.push({
       issue: "Skill rating dots or stars",
@@ -303,6 +344,16 @@ export function formatRisks(
       severity: "medium",
     });
   return out;
+}
+
+/** Plain single-stream text roughly as a parser ingests it: no styling, links as text, columns flattened. */
+export function parserView(resume: string): string {
+  return (resume ?? "")
+    .split("\n")
+    .map((l) => l.replace(/\t+|\s{4,}/g, " | ").replace(/[\u2605\u2606\u25CF\u25CB\u2B50]/g, "").trimEnd())
+    .filter((l, i, a) => l.trim() || (a[i - 1] ?? "").trim())
+    .join("\n")
+    .trim();
 }
 
 /** Score penalty applied for formatting risks under a given ATS. */
@@ -528,6 +579,32 @@ export const LEVEL_WEIGHTS: Record<Level, Record<string, number>> = {
     leadership: 30,
     learning: 10,
   },
+};
+/**
+ * What public design career ladders (e.g. those collected on progression.fyi) commonly describe at each level.
+ * Display-only guidance: it never changes weights or scores.
+ */
+export const LEVEL_LADDER: Record<Level, string[]> = {
+  "Senior Product Designer": [
+    "Owns features end to end, from problem framing to shipped outcome",
+    "Shows research and data shaping decisions",
+    "Measures impact with product metrics",
+  ],
+  "Staff / Principal Designer": [
+    "Influences work across several teams, not just one",
+    "Sets standards: design systems, patterns, quality bars",
+    "Explains trade-offs and the business reasoning behind them",
+  ],
+  "Design Manager / Lead": [
+    "Hires, mentors and grows designers",
+    "Runs team rituals such as critique and planning",
+    "Aligns design with product and engineering partners",
+  ],
+  "Head / Director of Design": [
+    "Sets design vision and strategy with senior leadership",
+    "Builds and scales the design organisation",
+    "Ties design work to company goals and revenue",
+  ],
 };
 export const LEVEL_EXAMPLES: Record<Level, string> = {
   "Senior Product Designer":
