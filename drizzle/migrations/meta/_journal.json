@@ -57,6 +57,13 @@
       "when": 1795711165404,
       "tag": "0007_resume_versions_update_own",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796279353854,
+      "tag": "0008_resume_career_conversations",
+      "breakpoints": true
     }
   ]
 }

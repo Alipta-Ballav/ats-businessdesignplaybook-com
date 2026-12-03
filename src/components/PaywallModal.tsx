@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, Lock } from "lucide-react";
+import { Check, Lock, Globe } from "lucide-react";
+import { approximateUsd } from "@/lib/display-currency";
 import {
   Dialog,
   DialogContent,
@@ -153,6 +154,7 @@ export function PaywallModal({
                 <span className="text-3xl font-semibold">₹{p.id === "power_60" ? p.inr : (price ?? p.inr)}</span>
                 <span className="ml-2 text-sm text-muted-foreground">/ {p.days} days</span>
               </p>
+              <p className="text-xs text-muted-foreground">Approx. ${approximateUsd(p.id === "power_60" ? p.inr : (price ?? p.inr))} USD</p>
               <ul className="flex-1 space-y-1 text-sm">
                 {p.perks.map((x) => (
                   <li key={x} className="flex gap-2">
@@ -173,11 +175,15 @@ export function PaywallModal({
                   disabled={busy || signedIn === null}
                   onClick={() => void pay(p.id)}
                 >
-                  {busy ? "Waiting for payment…" : `Pay ₹${p.id === "power_60" ? p.inr : (price ?? p.inr)} · UPI, card, netbanking`}
+                  {busy ? "Waiting for payment…" : `Pay ₹${p.id === "power_60" ? p.inr : (price ?? p.inr)}`}
                 </Button>
               )}
             </div>
           ))}
+        </div>
+        <div className="space-y-1 text-center text-xs">
+          <p className="flex items-center justify-center gap-2 font-medium"><Globe className="h-4 w-4" />International cards accepted · UPI for India</p>
+          <p className="text-muted-foreground">Charged in INR. USD estimates are indicative; your bank sets the exchange rate and may add fees. Available card methods appear in Razorpay.</p>
         </div>
         <PaymentPromise />
         <p className="text-center text-xs text-muted-foreground">

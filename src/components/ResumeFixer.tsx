@@ -117,10 +117,10 @@ export function ResumeFixer({ job, cand, resume }: { job: Job; cand: Candidate; 
       return;
     }
     try {
-      await downloadResumeDocx(cur.resume);
+      await downloadResumeDocx(cur.resume, "resume-revised.docx", resume);
       window.__lovableEvents?.track?.("project.resume_exported", { format: "docx" });
-    } catch {
-      toast.error("Could not create the Word file.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not create the Word file.");
     }
   };
   const delta = cur.score - history[0]!.score;

@@ -1,0 +1,5 @@
+- Original-upload previews and Word downloads use the same patched bytes; clean ATS text/PDF layouts remain explicitly separate because browser rendering cannot guarantee Word-identical pagination.
+- Cache original uploads for 24 hours per tab and exact source text; never cache edited drafts or patch another resume's file.
+- Career conversations are owner-scoped, one per exact resume; reopening loads messages without inference, and AI drafts require grounding plus explicit editor Apply before changing the resume.
+- Agent prompts send the selected recommendation and at most eight recent messages; verified scoring and existing payment entitlements are unchanged.
+- USD labels are indicative display estimates only; use current INR prices and disclose exchange-rate and bank-fee variation.

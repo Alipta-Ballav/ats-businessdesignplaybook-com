@@ -1,4 +1,7 @@
 # Roadmap
+- [x] Word preview now uses the patched upload; real upload Apply, tier switching, undo, reload and unchanged Word package verified; browser fonts/pagination limitations disclosed. PDF originals remain separate from edited text.
+- [x] Approximate USD and international-card labels verified; INR charges unchanged.
+- [x] One account-saved career-agent conversation per resume; real AI draft, close/reopen, reload, review and Apply verified at desktop/mobile. No score changes until existing paid rescore. 163 tests pass; full lint timed out.
 - [x] Clarify benchmark settings without removing level, presets, custom weighting or reset; signed-in default/custom/reset/queue/return verified at 1280px and 390px without saving edits, no overflow or runtime errors; all 137 tests pass.
 - [x] Simplify My resumes presentation without changing saved data, scoring or plan rules; signed-in list, comparison, variant creation, draft retention, save/reload, exits, calendar and deletion verified; 124 tests pass, desktop/mobile checked and test copy removed.
 - [x] Add clear back-to-list navigation and save-and-return; signed-in save/reload and both exits verified, failed saves retain the editor in regression tests; 9 tests pass, mobile has no overflow.

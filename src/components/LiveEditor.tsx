@@ -10,6 +10,7 @@ import {
   Sparkles,
   Undo2,
   Wand2,
+  MessageSquareText,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card } from "@/components/ui-bits";
 import { ResumePreview } from "@/components/ResumePreview";
+import { CareerAgent } from "@/components/CareerAgent";
+import { resumeConversationKey, type AgentMessage } from "@/lib/career-agent";
 import { PaywallModal } from "@/components/PaywallModal";
 import { ResumeWorkspace } from "@/components/ResumeWorkspace";
 import { readResumeGuest } from "@/lib/evaluate.functions";
@@ -104,6 +107,13 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
   type Parked = Pick<EditorSession, "fields" | "aiDraft" | "proposal" | "writingManually" | "placement">;
   const [parked, setParked] = useState<Record<string, Parked>>(initialSession?.parked ?? {});
   const [showFacts, setShowFacts] = useState(false);
+  const [agentOpen, setAgentOpen] = useState(false);
+  const [agentKey, setAgentKey] = useState("");
+  useEffect(() => {
+    let alive = true;
+    void resumeConversationKey(resume).then((key) => { if (alive) setAgentKey(key); });
+    return () => { alive = false; };
+  }, [resume]);
   const [busy, setBusy] = useState<"" | "ai" | "score">("");
   const [wall, setWall] = useState<string | null>(null);
   const [justDone, setJustDone] = useState<string | null>(null);
@@ -396,10 +406,10 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
       return;
     }
     try {
-      await downloadResumeDocx(draft);
+      await downloadResumeDocx(draft, "resume-revised.docx", resume);
       window.__lovableEvents?.track?.("project.resume_exported", { format: "docx" });
-    } catch {
-      toast.error("Could not create the Word file.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not create the Word file.");
     }
   };
   const pdf = async () => {
@@ -425,8 +435,17 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
     return { done: all.filter((q) => doneIds.includes(q.id)).length, total: all.length };
   };
   const tierLabel = (id: Tier) => TIERS.find((t) => t.id === id)?.label ?? id;
-  const left = (
+  const reviewAgentDraft = (suggestion: NonNullable<AgentMessage["suggestion"]>) => {
+    if (suggestion.recommendationId !== active?.id || suggestion.original !== (active.original ?? "")) {
+      toast.error("Open the original recommendation before reviewing this draft."); return;
+    }
+    setAiDraft({ text: suggestion.text, sources: suggestion.sources, manualFacts: "" });
+    setProposal(suggestion.text); setWritingManually(false); setAgentOpen(false);
+    toast("Draft ready to review. It is not applied to your resume.");
+  };
+  const left = agentOpen && agentKey ? <CareerAgent key={agentKey} resumeKey={agentKey} active={active} onClose={() => setAgentOpen(false)} onDraft={reviewAgentDraft} /> : (
     <div className="space-y-4">
+      {active && <div className="flex justify-end"><Button variant="outline" className="h-10" disabled={!agentKey} onClick={() => setAgentOpen(true)}><MessageSquareText />Talk through this gap</Button></div>}
       <Card className="space-y-3 p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div className="flex items-baseline gap-2">

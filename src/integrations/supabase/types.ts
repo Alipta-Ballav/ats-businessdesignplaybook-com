@@ -19,7 +19,7 @@ export type Database = {
           candidate_user_id: string | null
           created_at: string
           domain: string
-          evidence: Json
+          evidence: NonNullable<Json>
           id: string
           job_id: string
           job_role: string
@@ -30,11 +30,12 @@ export type Database = {
           resume_text: string
           years: number
         }
+        ComputedFields: never
         Insert: {
           candidate_user_id?: string | null
           created_at?: string
           domain?: string
-          evidence: Json
+          evidence: NonNullable<Json>
           id?: string
           job_id: string
           job_role?: string
@@ -49,7 +50,7 @@ export type Database = {
           candidate_user_id?: string | null
           created_at?: string
           domain?: string
-          evidence?: Json
+          evidence?: NonNullable<Json>
           id?: string
           job_id?: string
           job_role?: string
@@ -76,6 +77,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bullet_id: string
           created_at?: string
@@ -96,14 +98,15 @@ export type Database = {
           func: string
           id: string
           is_open: boolean
-          mandatory: Json
-          preferred: Json
+          mandatory: NonNullable<Json>
+          preferred: NonNullable<Json>
           preset: string
           recruiter_id: string
           seniority: string
           title: string
-          weights: Json
+          weights: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -111,13 +114,13 @@ export type Database = {
           func: string
           id?: string
           is_open?: boolean
-          mandatory?: Json
-          preferred?: Json
+          mandatory?: NonNullable<Json>
+          preferred?: NonNullable<Json>
           preset?: string
           recruiter_id: string
           seniority: string
           title: string
-          weights?: Json
+          weights?: NonNullable<Json>
         }
         Update: {
           created_at?: string
@@ -126,13 +129,13 @@ export type Database = {
           func?: string
           id?: string
           is_open?: boolean
-          mandatory?: Json
-          preferred?: Json
+          mandatory?: NonNullable<Json>
+          preferred?: NonNullable<Json>
           preset?: string
           recruiter_id?: string
           seniority?: string
           title?: string
-          weights?: Json
+          weights?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -142,6 +145,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -169,6 +173,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -206,6 +211,7 @@ export type Database = {
           headline: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string | null
@@ -220,23 +226,63 @@ export type Database = {
         }
         Relationships: []
       }
-      resume_versions: {
+      resume_conversations: {
         Row: {
-          candidate: Json
           created_at: string
           id: string
-          job: Json
+          messages: NonNullable<Json>
+          resume_key: string
+          revision: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          messages?: NonNullable<Json>
+          resume_key: string
+          revision?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          messages?: NonNullable<Json>
+          resume_key?: string
+          revision?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resume_conversations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      resume_versions: {
+        Row: {
+          candidate: NonNullable<Json>
+          created_at: string
+          id: string
+          job: NonNullable<Json>
           level: string
           name: string
           resume_text: string
           scored_text: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          candidate: Json
+          candidate: NonNullable<Json>
           created_at?: string
           id?: string
-          job: Json
+          job: NonNullable<Json>
           level: string
           name: string
           resume_text: string
@@ -244,10 +290,10 @@ export type Database = {
           user_id: string
         }
         Update: {
-          candidate?: Json
+          candidate?: NonNullable<Json>
           created_at?: string
           id?: string
-          job?: Json
+          job?: NonNullable<Json>
           level?: string
           name?: string
           resume_text?: string
@@ -262,6 +308,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           credits?: number
           updated_at?: string
@@ -277,34 +324,35 @@ export type Database = {
       scans: {
         Row: {
           created_at: string
-          evidence: Json
+          evidence: NonNullable<Json>
           id: string
           job_description: string
           job_id: string | null
           job_title: string
-          mandatory: Json
+          mandatory: NonNullable<Json>
           resume_text: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          evidence: Json
+          evidence: NonNullable<Json>
           id?: string
           job_description: string
           job_id?: string | null
           job_title: string
-          mandatory?: Json
+          mandatory?: NonNullable<Json>
           resume_text: string
           user_id: string
         }
         Update: {
           created_at?: string
-          evidence?: Json
+          evidence?: NonNullable<Json>
           id?: string
           job_description?: string
           job_id?: string | null
           job_title?: string
-          mandatory?: Json
+          mandatory?: NonNullable<Json>
           resume_text?: string
           user_id?: string
         }
@@ -324,6 +372,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]

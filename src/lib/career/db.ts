@@ -46,8 +46,8 @@ export async function saveVersion(
         user_id: uid,
         name: name.trim(),
         resume_text: resume,
-        candidate: candidate as unknown as Json,
-        job: job as unknown as Json,
+        candidate: candidate as unknown as NonNullable<Json>,
+        job: job as unknown as NonNullable<Json>,
         scored_text: scoredText,
         level,
       })
@@ -64,7 +64,7 @@ export async function updateVersion(
   return must(
     await supabase
       .from("resume_versions")
-      .update({ resume_text: resume, candidate: candidate as unknown as Json, scored_text: scoredText })
+      .update({ resume_text: resume, candidate: candidate as unknown as NonNullable<Json>, scored_text: scoredText })
       .eq("id", id)
       .select("id")
       .single(),

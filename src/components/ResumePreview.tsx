@@ -2,6 +2,8 @@ import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { BULLET, inlineRuns, resumeBlocks, RESUME_PAGE } from "@/lib/export-docx";
 import { Button } from "@/components/ui/button";
+import { UploadedDocumentPreview } from "@/components/UploadedDocumentPreview";
+import { findUploadedDocument, type UploadedDocument } from "@/lib/uploaded-document";
 
 const Rich = ({ t }: { t: string }) => (
   <>
@@ -39,7 +41,7 @@ const Pic = ({ img, w, h }: { img: ResumeImage; w: number; h: number }) => {
 const PAGE_H = Math.round(RESUME_PAGE.height / 15); // A4 at 96dpi
 
 /** Live, print-like single-column render of the resume (same rules as the Word export). Changed lines are highlighted on screen only. */
-export function ResumePreview({
+function TextResumePreview({
   original,
   draft,
   withImages = false,
@@ -105,7 +107,7 @@ export function ResumePreview({
           <span className="grid h-5 w-5 shrink-0 place-items-center rounded-sm bg-primary text-[10px] font-bold text-primary-foreground">
             W
           </span>
-          <p className="truncate text-xs font-medium">Resume.docx · Print layout</p>
+          <p className="truncate text-xs font-medium">Edited text · Clean ATS layout</p>
         </div>
         <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
           <span className="hidden sm:inline font-mono">Calibri · 11pt · A4</span>
@@ -272,4 +274,24 @@ export function ResumePreview({
       </div>
     </div>
   );
+}
+
+export function ResumePreview(props: Parameters<typeof TextResumePreview>[0]) {
+  const [source, setSource] = useState<UploadedDocument | null>(null);
+  const [view, setView] = useState<"document" | "text">("document");
+  useEffect(() => {
+    let active = true;
+    setSource(null); setView("document");
+    void findUploadedDocument(props.original).then((document) => { if (active) setSource(document); });
+    return () => { active = false; };
+  }, [props.original]);
+  if (!source) return <TextResumePreview {...props} />;
+  return <div className="min-w-0 space-y-2">
+    <div role="radiogroup" aria-label="Resume view" className="flex flex-wrap gap-1">
+      <Button role="radio" aria-checked={view === "document"} variant={view === "document" ? "secondary" : "ghost"} className="h-10" onClick={() => setView("document")}>{source.kind === "pdf" ? "Original PDF" : "Word layout"}</Button>
+      <Button role="radio" aria-checked={view === "text"} variant={view === "text" ? "secondary" : "ghost"} className="h-10" onClick={() => setView("text")}>Edited text</Button>
+    </div>
+    {source.kind === "pdf" && props.draft !== source.text && view === "document" && <p className="text-xs text-muted-foreground" role="status">This is your original PDF. Applied changes are in Edited text and the clean ATS downloads.</p>}
+    {view === "document" ? <UploadedDocumentPreview source={source} draft={props.draft} focus={props.focus} targets={props.targets} onPick={props.onPick} /> : <TextResumePreview {...props} />}
+  </div>;
 }

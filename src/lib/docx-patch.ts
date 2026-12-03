@@ -2,10 +2,8 @@
  * Keeps an uploaded Word file's exact formatting: applied text changes are written
  * into the original document.xml instead of rebuilding the document. Same-tab memory only.
  */
-type Source = { buf: ArrayBuffer; text: string; name: string };
-let source: Source | null = null;
-export const getResumeSource = () => source;
-export function setResumeSource(next: Source | null) { source = next; }
+import { getResumeSource, type UploadedDocument } from "./uploaded-document";
+export { getResumeSource, setResumeSource } from "./uploaded-document";
 
 const PARA = /<w:p(?:\s[^>]*)?>(?:(?!<w:p[\s>])[\s\S])*?<\/w:p>/g;
 const WT = /<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g;
@@ -23,27 +21,27 @@ export const paraText = (p: string) => [...p.matchAll(WT)].map((m) => decode(m[1
 /** Rewrites a paragraph's text, keeping leading runs (e.g. a bold "Label:") whose text still prefixes the new line. */
 export function setParaText(p: string, text: string): string {
   const runs = [...p.matchAll(WT)];
-  let rest = text, keep = 0;
-  // Keep leading runs untouched while they still prefix the new text; the next run takes the rest.
-  while (keep < runs.length) {
-    const t = decode(runs[keep]![1] ?? "");
-    if (!t || !rest.startsWith(t)) break;
-    rest = rest.slice(t.length);
-    keep++;
-  }
-  if (keep === runs.length && runs.length) {
-    // Pure addition at the end: a new plain run (outside any link) with the body text's formatting.
-    if (!rest) return p;
+  const before = paraText(p);
+  if (before === text) return p;
+  let prefix = 0, suffix = 0;
+  while (prefix < before.length && prefix < text.length && before[prefix] === text[prefix]) prefix++;
+  while (suffix < before.length - prefix && suffix < text.length - prefix && before[before.length - 1 - suffix] === text[text.length - 1 - suffix]) suffix++;
+  if (prefix === before.length && runs.length) {
     const plainRun = p.replace(/<w:hyperlink\b[\s\S]*?<\/w:hyperlink>/g, "").match(/<w:r[ >][\s\S]*?<\/w:r>/)?.[0];
     const rPr = plainRun?.match(/<w:rPr>[\s\S]*?<\/w:rPr>/)?.[0]?.replace(/<w:b\/>|<w:b w:val="[^"]*"\/>/g, "") ?? "";
-    return p.replace(/<\/w:p>$/, `<w:r>${rPr}<w:t xml:space="preserve">${escape(rest)}</w:t></w:r></w:p>`);
+    return p.replace(/<\/w:p>$/, `<w:r>${rPr}<w:t xml:space="preserve">${escape(text.slice(prefix))}</w:t></w:r></w:p>`);
   }
-  let n = -1;
-  return p.replace(WT, (whole) => {
-    n++;
-    if (n < keep) return whole;
-    if (n === keep) return `<w:t xml:space="preserve">${escape(rest)}</w:t>`;
-    return whole.replace(/>[^<]*</, "><");
+  let offset = 0, inserted = false;
+  const end = before.length - suffix;
+  return p.replace(WT, (whole, encoded: string) => {
+    const value = decode(encoded);
+    const start = offset;
+    offset += value.length;
+    if (offset <= prefix || start > end || (start === end && (end !== prefix || inserted))) return whole;
+    let replacement = value.slice(0, Math.max(0, prefix - start));
+    if (!inserted) { replacement += text.slice(prefix, text.length - suffix); inserted = true; }
+    replacement += value.slice(Math.max(0, end - start));
+    return `<w:t xml:space="preserve">${escape(replacement)}</w:t>`;
   });
 }
 
@@ -62,7 +60,26 @@ function diff(a: string[], b: string[]): Op[] {
     else if (i < A.length && (j >= B.length || L[i + 1]![j]! >= L[i]![j + 1]!)) { ops.push({ kind: "del", o: i }); i++; }
     else { ops.push({ kind: "add", text: b[j]! }); j++; }
   }
-  return ops;
+  // Pair every consecutive changed line, not just the last deletion with the first addition.
+  const paired: Op[] = [];
+  for (let x = 0; x < ops.length;) {
+    const op = ops[x];
+    if (!op) break;
+    if (op.kind === "keep") { paired.push(op); x++; continue; }
+    const removed: Op[] = [], added: Op[] = [];
+    while (x < ops.length && ops[x]?.kind !== "keep") {
+      const edit = ops[x];
+      if (edit?.kind === "del") removed.push(edit);
+      if (edit?.kind === "add") added.push(edit);
+      x++;
+    }
+    for (let n = 0; n < Math.max(removed.length, added.length); n++) {
+      const deletion = removed[n], addition = added[n];
+      if (deletion) paired.push(deletion);
+      if (addition) paired.push(addition);
+    }
+  }
+  return paired;
 }
 
 /** Returns patched document.xml, or null when the text can't be matched safely to the file's paragraphs. */
@@ -113,8 +130,9 @@ export function patchDocumentXml(xml: string, originalText: string, draft: strin
 }
 
 /** Builds a .docx from the uploaded file with the draft's text changes; null when not possible. */
-export async function patchedDocx(draft: string): Promise<Blob | null> {
-  if (!source) return null;
+export async function patchedDocx(draft: string, source: UploadedDocument | null = getResumeSource()): Promise<Blob | null> {
+  if (!source || source.kind === "pdf") return null;
+  if (draft === source.text) return new Blob([source.buf.slice(0)], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
   const { default: JSZip } = await import("jszip");
   const zip = await JSZip.loadAsync(source.buf.slice(0));
   const file = zip.file("word/document.xml");

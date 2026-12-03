@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { PrivacySeal } from "@/components/trust/Trust";
 import { extractDocxStyle, htmlToResumeText, setResumeStyle } from "@/lib/resume-style";
 import { setResumeSource } from "@/lib/docx-patch";
+import { rememberDocument } from "@/lib/uploaded-document";
 import { linksFromHtml, setResumeLinks, type ResumeLinks } from "@/lib/resume-links";
 import { classifyImages, extractDocxImages, extractPdfImages, setResumeImages } from "@/lib/resume-images";
 const input = "w-full rounded-md border bg-background px-3 py-2 text-sm";
@@ -96,7 +97,7 @@ export function ResumeInput({
         throw new Error(
           "We couldn't find text in that file. It may be a scanned image — try exporting a text PDF.",
         );
-      if (f.name.toLowerCase().endsWith(".docx")) setResumeSource({ buf: await f.arrayBuffer(), text: t, name: f.name });
+      if (/\.(docx|pdf)$/i.test(f.name)) await rememberDocument({ buf: await f.arrayBuffer(), text: t, name: f.name, kind: f.name.toLowerCase().endsWith(".pdf") ? "pdf" : "docx" });
       onChange(t);
       setFile(f.name);
       setPaste(false);
