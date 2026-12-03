@@ -64,5 +64,3 @@ use the editor.
 - Benchmark controls preserve level/preset/emphasis math; queue navigation switches the report tab or saved-resume editor and focuses Critical actions without applying edits, so findings have a non-destructive next step.
 - Word download patches edits into the uploaded .docx (docx-patch.ts); the rebuilt layout is only a fallback — uploaded formatting must survive.
 - LEVEL_LADDER is display-only; parsing checks live in formatRisks/parserView — ladders vary, so they guide advice, not scores.
-- Live editor uses a full-width three-column layout at ≥1280px (queue · career interviewer · resume) with a status strip; narrower screens keep the toggle/tabs — keeps chat, recommendations and resume visible together.
-- Previews switch to Edited text when an original PDF can't show applied edits or a Word patch fails — applied changes must always be visible.

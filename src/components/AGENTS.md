@@ -1,0 +1,2 @@
+- Live editor uses a full-width three-column layout at ≥1280px (queue · career interviewer · resume) with a status strip; narrower screens keep the toggle/tabs — keeps chat, recommendations and resume visible together.
+- Previews switch to Edited text when an original PDF can't show applied edits or a Word patch fails — applied changes must always be visible.
