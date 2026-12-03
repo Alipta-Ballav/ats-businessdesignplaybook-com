@@ -74,7 +74,7 @@ function PassPage() {
       ? "Renew pass"
       : "Buy pass";
   return (
-    <main className="mx-auto max-w-xl px-6 py-12 space-y-6">
+    <main className="w-full py-12 space-y-6">
       <h1 className="text-3xl font-semibold">Job Hunt Pass</h1>
       <p className="rounded-md bg-primary/10 px-4 py-2 text-center text-sm font-semibold text-primary">
         {LAUNCH_BANNER}

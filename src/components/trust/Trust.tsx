@@ -80,7 +80,7 @@ const PILLARS = [
 
 export function TrustPillars() {
   return (
-    <section className="mx-auto max-w-6xl px-6">
+    <section className="w-full px-4 sm:px-6 lg:px-10">
       <div className="relative overflow-hidden rounded-3xl border-2 border-primary/40 bg-gradient-to-br from-primary/10 via-card to-success/10 p-6 shadow-glow md:p-10">
         <div className="flex justify-center">
           <span className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-1.5 font-mono text-xs uppercase tracking-widest text-primary-foreground">
@@ -118,7 +118,7 @@ export function TrustPillars() {
 export function Footer() {
   return (
     <footer className="mt-16 border-t">
-      <div className="mx-auto grid max-w-6xl gap-6 px-6 py-10 text-sm text-muted-foreground sm:grid-cols-[2fr_1fr]">
+      <div className="grid w-full gap-6 px-4 py-10 sm:px-6 lg:px-10 text-sm text-muted-foreground sm:grid-cols-[2fr_1fr]">
         <div>
           <Logo tagline={null} />
           <p className="mt-1 text-xs font-medium text-primary">An initiative by Design shots</p>

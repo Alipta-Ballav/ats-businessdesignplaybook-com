@@ -64,3 +64,4 @@ use the editor.
 - Benchmark controls preserve level/preset/emphasis math; queue navigation switches the report tab or saved-resume editor and focuses Critical actions without applying edits, so findings have a non-destructive next step.
 - Word download patches edits into the uploaded .docx (docx-patch.ts); the rebuilt layout is only a fallback — uploaded formatting must survive.
 - LEVEL_LADDER is display-only; parsing checks live in formatRisks/parserView — ladders vary, so they guide advice, not scores.
+- Pages use full-width containers (w-full with px-4 sm:px-6 lg:px-10), not centred max-w boxes; only reading text and small forms (auth, account) stay narrow — user wants every screen to use the whole width.

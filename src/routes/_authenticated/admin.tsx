@@ -32,10 +32,10 @@ function AdminPage() {
   const q = useQuery({ queryKey: ["admin-overview"], queryFn: () => fetchIt() });
   const [tab, setTab] = useState<Tab>("users");
   if (q.isLoading)
-    return <div className="mx-auto max-w-6xl p-8 text-muted-foreground">Loading…</div>;
+    return <div className="w-full p-8 text-muted-foreground">Loading…</div>;
   if (q.error)
     return (
-      <div className="mx-auto max-w-6xl p-8 text-destructive">{(q.error as Error).message}</div>
+      <div className="w-full p-8 text-destructive">{(q.error as Error).message}</div>
     );
   const { users, payments } = q.data!;
   const paid = payments.filter((p) => p.status === "completed");
@@ -54,7 +54,7 @@ function AdminPage() {
     ["abandoned", `Abandoned (${abandoned.length})`],
   ];
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-6 md:p-8">
+    <div className="w-full space-y-6 p-6 md:p-8">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Admin dashboard</h1>
         <button

@@ -165,7 +165,7 @@ function CandidateHome() {
   };
   return (
     <div className="space-y-8">
-      <div className="mx-auto max-w-4xl space-y-3 sm:space-y-5">
+      <div className="w-full space-y-3 sm:space-y-5">
         <header className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h1 className="text-2xl sm:text-3xl">Score your design resume</h1>

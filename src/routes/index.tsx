@@ -90,7 +90,7 @@ function BeforeAfter() {
   const ex = examples[i] ?? examples[0];
   if (!ex) return null;
   return (
-    <section className="mx-auto max-w-6xl px-6">
+    <section className="w-full px-4 sm:px-6 lg:px-10">
       <p className="text-sm font-medium text-primary">See the difference</p>
       <h2 className="mt-2 max-w-2xl text-3xl">From craft-speak to commercial impact</h2>
       <div className="mt-6 inline-flex flex-wrap gap-1 rounded-lg border bg-secondary p-1">
@@ -270,8 +270,8 @@ function Landing() {
   };
   return (
     <div className="full-bleed -mt-8 space-y-12 pb-16">
-      <section className="bg-hero px-6 pt-8 md:pt-12">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
+      <section className="bg-hero px-4 pt-8 sm:px-6 lg:px-10 md:pt-12">
+        <div className="grid w-full items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
           <div className="space-y-4 md:space-y-6">
             <span className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs text-muted-foreground">
               <span className="relative flex h-2 w-2">
@@ -400,7 +400,7 @@ function Landing() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6" aria-labelledby="offerings-title">
+      <section className="w-full px-4 sm:px-6 lg:px-10" aria-labelledby="offerings-title">
         <p className="text-sm font-medium text-primary">From your first check to your next application</p>
         <h2 id="offerings-title" className="mt-2 text-3xl">One design career. Multiple opportunities.</h2>
         <div className="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -427,7 +427,7 @@ function Landing() {
 
       <TrustPillars />
 
-      <section className="mx-auto max-w-5xl px-6">
+      <section className="w-full px-4 sm:px-6 lg:px-10">
         <p className="text-center text-sm font-medium text-primary">Honest pricing</p>
         <h2 className="mt-2 text-center text-3xl md:text-4xl">Know what's free before you start</h2>
         <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-muted-foreground">
@@ -609,7 +609,7 @@ function Landing() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6">
+      <section className="w-full px-4 sm:px-6 lg:px-10">
         <p className="text-sm font-medium text-primary">Why standard ATS fails designers</p>
         <h2 className="mt-2 max-w-2xl text-3xl">Three things no keyword scanner does</h2>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
@@ -630,7 +630,7 @@ function Landing() {
 
       <BeforeAfter />
 
-      <section className="mx-auto max-w-6xl px-6">
+      <section className="w-full px-4 sm:px-6 lg:px-10">
         <p className="text-sm font-medium text-primary">How we score · fully transparent</p>
         <h2 className="mt-2 max-w-2xl text-3xl">No black box. Here's the exact rubric.</h2>
         <div className="mt-6 inline-flex flex-wrap gap-1 rounded-lg border bg-secondary p-1">
@@ -714,7 +714,7 @@ function Landing() {
         {tab === "ats" && <Engines />}
       </section>
 
-      <section className="mx-auto max-w-6xl px-6">
+      <section className="w-full px-4 sm:px-6 lg:px-10">
         <p className="text-sm font-medium text-primary">How we compare</p>
         <h2 className="mt-2 text-3xl">Generic scanners vs. FutureTalent</h2>
         <div className="mt-8 overflow-x-auto rounded-xl border bg-card shadow-sheet">
@@ -742,7 +742,7 @@ function Landing() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6">
+      <section className="w-full px-4 sm:px-6 lg:px-10">
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card p-6 shadow-sheet">
           <div>
             <p className="text-sm font-medium text-primary">Keep coming back</p>
@@ -766,7 +766,7 @@ function Landing() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6">
+      <section className="w-full px-4 sm:px-6 lg:px-10">
         <div className="rounded-2xl bg-gradient-primary p-12 text-center text-primary-foreground shadow-glow">
           <h2 className="text-3xl md:text-4xl">Audit your UX resume in 60 seconds</h2>
           <p className="mx-auto mt-3 max-w-lg opacity-90">

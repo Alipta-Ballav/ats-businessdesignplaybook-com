@@ -151,7 +151,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <div className="min-h-screen overflow-x-clip font-sans">
         <Header />
-        <main className="mx-auto max-w-6xl px-6 py-8">
+        <main className="w-full px-4 py-8 sm:px-6 lg:px-10">
           <Outlet />
         </main>
         <Footer />
@@ -179,7 +179,7 @@ function Header() {
     "rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground hover:bg-primary/90";
   return (
     <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-4 sm:px-6">
+      <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-4 sm:px-6 lg:px-10">
         <Link to="/" className="shrink-0">
           <Logo />
         </Link>
