@@ -588,7 +588,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
                 );
               const isActive = s.id === active?.id;
               return (
-                <li key={s.id} className={isActive ? "bg-primary/5" : ""}>
+                <li key={s.id} className={`border-l-4 ${tab === "critical" ? "border-destructive" : tab === "impact" ? "border-warning" : "border-transparent"} ${isActive ? (tab === "critical" ? "bg-destructive/5" : tab === "impact" ? "bg-warning/5" : "bg-primary/5") : ""}`}>
                   <button
                     className="flex w-full items-start gap-3 px-4 py-3 text-left"
                     onClick={() => {
@@ -597,7 +597,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
                     }}
                   >
                     <span
-                      className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-semibold ${isActive ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
+                      className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-semibold ${tab === "critical" ? "bg-destructive/15 text-destructive" : tab === "impact" ? "bg-warning/20 text-warning" : isActive ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
                     >
                       {step}
                     </span>
