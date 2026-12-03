@@ -87,14 +87,19 @@ export function patchDocumentXml(xml: string, originalText: string, draft: strin
   const lines = (s: string) => s.split("\n").filter((l) => norm(l));
   const orig = lines(originalText), next = lines(draft);
   const paras = [...xml.matchAll(PARA)].map((m) => ({ start: m.index!, xml: m[0] }));
-  // Map each original line to its paragraph, in document order.
+  // Map each original line to its paragraph. Lines the file stores elsewhere (tables, text
+  // boxes, headers, line breaks) stay unmapped: they are left untouched, and only a line
+  // that actually changes must be found, so one odd paragraph no longer blocks the download.
+  const used = new Set<number>();
   const at: number[] = [];
   let k = 0;
   for (const l of orig) {
     const n = norm(l);
-    while (k < paras.length && norm(paraText(paras[k]!.xml)) !== n) k++;
-    if (k >= paras.length) return null;
-    at.push(k++);
+    let hit = -1;
+    for (let i = k; i < paras.length; i++) if (!used.has(i) && norm(paraText(paras[i]!.xml)) === n) { hit = i; break; }
+    if (hit < 0) for (let i = 0; i < k; i++) if (!used.has(i) && norm(paraText(paras[i]!.xml)) === n) { hit = i; break; }
+    at.push(hit);
+    if (hit >= 0) { used.add(hit); k = hit + 1; }
   }
   const out = paras.map((p) => p.xml);
   const after = new Map<number, string[]>(); // paragraph index -> inserted paragraphs after it
@@ -104,6 +109,7 @@ export function patchDocumentXml(xml: string, originalText: string, draft: strin
     const op = ops[x]!;
     if (op.kind === "keep") { last = op.o; continue; }
     if (op.kind === "del") {
+      if (at[op.o]! < 0) return null; // a changed line we can't locate: refuse rather than guess
       const nxt = ops[x + 1];
       if (nxt?.kind === "add") { out[at[op.o]!] = setParaText(paras[at[op.o]!]!.xml, content(nxt.text)); x++; }
       else out[at[op.o]!] = "";
@@ -111,10 +117,13 @@ export function patchDocumentXml(xml: string, originalText: string, draft: strin
       continue;
     }
     // Pure insertion: copy the neighbouring paragraph's formatting (bullet, font, spacing).
-    const ref = last >= 0 ? at[last]! : at[0];
-    if (ref === undefined) return null;
+    let prev = last;
+    while (prev >= 0 && at[prev]! < 0) prev--;
+    const ref = prev >= 0 ? at[prev]! : at.find((a) => a >= 0);
+    if (ref === undefined || ref < 0) return null;
+    last = prev;
     const model = /^\s*(?:[-•*▪●–]|\d+[.)])\s+/.test(op.text)
-      ? paras[(last >= 0 ? [...orig.keys()].slice(0, last + 1).reverse().map((o) => at[o]!).find((p) => /<w:numPr>/.test(paras[p]!.xml)) : undefined) ?? ref]!.xml
+      ? paras[(last >= 0 ? [...orig.keys()].slice(0, last + 1).reverse().map((o) => at[o]!).find((p) => p >= 0 && /<w:numPr>/.test(paras[p]!.xml)) : undefined) ?? ref]!.xml
       : paras[ref]!.xml;
     const clean = model.replace(/<w:hyperlink\b[^>]*>([\s\S]*?)<\/w:hyperlink>/g, "$1");
     const key = last >= 0 ? ref : -1;

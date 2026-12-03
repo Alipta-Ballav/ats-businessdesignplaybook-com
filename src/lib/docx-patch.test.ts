@@ -27,7 +27,15 @@ describe("patchDocumentXml", () => {
     expect(patchDocumentXml(xml, text, text)).toBe(xml);
   });
   it("gives up when the text does not match the file", () => {
-    expect(patchDocumentXml(xml, "Someone else", "Someone else")).toBeNull();
+    expect(patchDocumentXml(xml, "Someone else", "Someone new")).toBeNull();
+  });
+  it("still edits a bullet when another line can't be located (table, text box or header)", () => {
+    const withExtra = "Jane Doe\nPortfolio · jane.design\n- AI and Product: Built a framework\n- Led a team";
+    const out = patchDocumentXml(xml, withExtra, withExtra.replace("Led a team", "Led a team of 6 designers"))!;
+    const paras = out.match(/<w:p>[\s\S]*?<\/w:p>/g)!;
+    expect(paras).toHaveLength(3);
+    expect(paraText(paras[2]!)).toBe("Led a team of 6 designers");
+    expect(paraText(paras[0]!)).toBe("Jane Doe");
   });
   it("keeps both adjacent revised bullets in their original paragraphs", () => {
     const out = patchDocumentXml(xml, text, text.replace("Built a framework", "Shipped a framework").replace("Led a team", "Managed a team"));

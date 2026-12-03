@@ -34,6 +34,7 @@ import { inferLevel, type Candidate, type Job, type Level } from "@/lib/scoring"
 import type { EditorSession } from "@/lib/editor-session";
 import { createRewriteCache } from "@/lib/rewrite-cache";
 import { downloadResumePdf } from "@/lib/export-pdf";
+const content = (t: string) => t.trim().replace(/^(?:[-•*▪●–]|\d+[.)])\s+/, "");
 import { inspectBullets } from "@/lib/diagnostics";
 
 /** Three-column workspace (queue · interviewer · resume) needs a wide screen. */
@@ -689,6 +690,17 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
                             >
                               <Check />
                               Apply to resume
+                            </Button>
+                            <Button
+                              variant="outline"
+                              disabled={!proposal.trim()}
+                              onClick={async () => {
+                                try { await navigator.clipboard.writeText(content(proposal)); toast.success("Revised bullet copied"); }
+                                catch { toast.error("Couldn't copy. Select the text and copy it instead."); }
+                              }}
+                            >
+                              <Copy />
+                              Copy revised bullet
                             </Button>
                             <Button variant="outline" onClick={askAi} disabled={busy === "ai"}>
                               <Wand2 />
