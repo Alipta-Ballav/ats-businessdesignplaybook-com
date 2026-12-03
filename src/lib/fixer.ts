@@ -50,19 +50,31 @@ export const ADDED_HEADING = "Additional evidence";
 /** Band where an 8-dimension score is shown as "Gap" in the talent profile. */
 export const GAP_BELOW = 45;
 
-/** Every dimension shown as a Gap becomes a Critical action, so findings always reach the queue. */
+/** Every Gap dimension reaches the queue: Critical when the resume has no evidence for it, High when evidence exists but lacks depth. */
 export function dimensionGaps(c: Candidate, level?: Level): Suggestion[] {
   const lvl = level ?? inferLevel(c.years ?? 0, c.role ?? "");
   return futureTalentIndex(c, lvl)
     .dims.filter((d) => d.score < GAP_BELOW)
     .sort((a, b) => b.weight * (GAP_BELOW - b.score) - a.weight * (GAP_BELOW - a.score))
-    .map((d) => ({
-      id: `g:${d.id}`,
-      kind: "add" as const,
-      title: `Close your ${d.name} gap`,
-      detail: `Scored ${d.score} (Gap) · weight ${d.weight}%. ${d.tip} Skills checked: ${d.skills.slice(0, 4).join(", ")}.`,
-      tier: "critical" as const,
-    }));
+    .map((d) => {
+      const quote = d.quotes[0];
+      const skills = `Skills checked: ${d.skills.slice(0, 4).join(", ")}.`;
+      return quote
+        ? {
+            id: `g:${d.id}`,
+            kind: "add" as const,
+            title: `Strengthen your ${d.name} evidence`,
+            detail: `We found: "${quote}". It reads as an activity, so it scores ${d.score} · weight ${d.weight}%. ${d.tip} ${skills}`,
+            tier: "impact" as const,
+          }
+        : {
+            id: `g:${d.id}`,
+            kind: "add" as const,
+            title: `Add evidence for ${d.name}`,
+            detail: `No mention found in your resume (score ${d.score} · weight ${d.weight}%). If you have this experience, add a concrete bullet. ${d.tip} ${skills}`,
+            tier: "critical" as const,
+          };
+    });
 }
 
 export function buildQueue(job: Job, c: Candidate, resume: string, level?: Level): Suggestion[] {

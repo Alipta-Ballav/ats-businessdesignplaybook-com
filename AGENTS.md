@@ -58,9 +58,9 @@ use the editor.
 - Word export reuses upload typography (resume-style.ts); .docx text keeps list bullets.
 - Editor list navigation uses an explicit exit callback within My resumes; save-and-return exits only after a successful in-place save — same-route links must not leave edit mode stuck or hide failed saves.
 - My resumes groups the existing oldest master separately from variants, defaults to document preview, and discloses comparison and secondary actions on demand; focused editing keeps the editor mounted and uses one back control to preserve draft sessions.
-- Benchmark UI: Current level → Target role, no manual weight tuning (moves scores without improving resumes). Rubric lenses (src/lib/weights.ts: role archetypes; emphasis kept internal, normalised to 100 by largest remainder) only change dimension weights, never evidence; the level-weight score stays the shown baseline — users can tune focus without altering verified evidence or comparisons.
+- Benchmark: Current level → Target role, no manual weights; lenses (weights.ts) change dimension weights only, never evidence; level-weight score stays the baseline.
 - FTI dimension scores use dimensionEvidenceScore (70% strongest competency, 30% breadth) so one missed extraction tag cannot zero a dimension.
-- Every 8-dimension score in the Gap band (<45) becomes a Critical priority-queue item via dimensionGaps() in fixer.ts — talent-profile findings must always translate into actions.
+- Gap dims (<45) → queue: Critical if no quote, High quoting shallow evidence — never label mentioned work missing.
 - Benchmark controls preserve level/preset/emphasis math; queue navigation switches the report tab or saved-resume editor and focuses Critical actions without applying edits, so findings have a non-destructive next step.
 - Word download patches edits into the uploaded .docx (docx-patch.ts); the rebuilt layout is only a fallback — uploaded formatting must survive.
-- LEVEL_LADDER is display-only; parsing checks live in formatRisks/parserView — ladders vary, so they guide advice, not scores.
+- LEVEL_LADDER is display-only.

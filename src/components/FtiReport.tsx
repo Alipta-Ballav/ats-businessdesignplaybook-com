@@ -94,10 +94,10 @@ export function FtiReport({
         <section aria-label="Next step" className="space-y-3 border-t p-4 sm:p-6">
           <div>
             <h3 className="font-semibold">{weak.length ? `${weak.length} evidence gap${weak.length === 1 ? "" : "s"} to address` : "No critical dimension gaps"}</h3>
-            <p className="mt-1 text-xs text-muted-foreground">{weak.length ? "These dimensions score below 45. Add a real example of your work, then rescore your edited resume." : "Review the remaining recommendations before exporting your resume."}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{weak.length ? "These dimensions score below 45. \"No evidence\" means nothing was found; \"Needs depth\" means it is mentioned but needs a method, decision or result." : "Review the remaining recommendations before exporting your resume."}</p>
           </div>
           {weak.length > 0 && <ul className="divide-y" aria-live="polite">
-            {weak.slice(0, 3).map((d) => <li key={d.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-2 text-sm"><span className="min-w-0">{d.name}</span><span className="font-mono text-xs text-destructive">{d.score} · Gap</span></li>)}
+            {weak.slice(0, 3).map((d) => <li key={d.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-2 text-sm"><span className="min-w-0">{d.name}</span><span className="font-mono text-xs text-destructive">{d.score} · {d.quotes.length ? "Needs depth" : "No evidence"}</span></li>)}
           </ul>}
           {weak.length > 3 && <p className="text-xs text-muted-foreground">{weak.length - 3} more dimension gaps in the queue.</p>}
           <Button className="h-10 max-w-full whitespace-normal" onClick={onFix ?? navigateQueue}>{weak.length ? "Review gaps in Priority queue" : "Review Priority queue"}<ArrowRight className="shrink-0" /></Button>

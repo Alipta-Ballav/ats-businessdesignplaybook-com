@@ -93,6 +93,12 @@ describe("dimension gaps reach the priority queue", () => {
     expect(gaps.every((g) => g.tier === "critical")).toBe(true);
     expect(buildQueue(job, c, "- Worked on designs.")[0]?.id.startsWith("g:")).toBe(true);
   });
+  it("puts shallow but present evidence in High and quotes it", () => {
+    const shallow = { flexibility: { proficiency: 2, level: 2, transferable: false, quote: "Contributed as a researcher on projects", source: "s" } };
+    const g = dimensionGaps({ ...c, competencies: shallow } as never, "Senior Product Designer").find((x) => x.id === "g:research");
+    expect(g?.tier).toBe("impact");
+    expect(g?.detail).toContain("Contributed as a researcher on projects");
+  });
   it("adds nothing for dimensions at or above the gap line", () => {
     const strong = Object.fromEntries(
       ["functional","domain","execution","relevance","outcomes","ai","systems","learning","flexibility","problem","creative","strategic","social","decision","growth"].map((id) => [id, { proficiency: 5, level: 4, transferable: false, quote: "q", source: "s" }]),
