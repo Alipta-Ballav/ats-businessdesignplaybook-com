@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { TrustPillars } from "@/components/trust/Trust";
 import { ATS_SYSTEMS, FTI_DIMENSIONS, LEVELS, LEVEL_WEIGHTS, LEVEL_EXAMPLES } from "@/lib/scoring";
 import { LAUNCH_BANNER, POWER_INR, POWER_DAYS, POWER_SCANS, PASS_DAYS, PASS_SCANS, LAUNCH_INR, REGULAR_INR } from "@/lib/plans";
-import { approximateUsd } from "@/lib/display-currency";
+import { CurrencyToggle, PriceTag, PriceNote } from "@/components/CurrencyToggle";
 
 const TITLE = "Designer ATS & Multi-Resume Workspace — FutureTalent AI";
 const DESC =
@@ -434,6 +434,10 @@ function Landing() {
           One free audit, no account. Paid passes are one-time — each ends on its own date and never
           charges you again.
         </p>
+        <div className="mt-5 flex flex-col items-center gap-1.5">
+          <CurrencyToggle />
+          <p className="text-xs text-muted-foreground">Indian &amp; international cards accepted. Charged in INR; USD is an estimate.</p>
+        </div>
         <div className="mt-10 grid items-start gap-5 md:grid-cols-3">
           <div className="rounded-2xl border bg-card p-6">
             <p className="text-sm text-muted-foreground">Free audit</p>
@@ -467,10 +471,10 @@ function Landing() {
               </span>
             </div>
             <p className="mt-1 font-mono text-4xl">
-              ₹{LAUNCH_INR} <span className="text-lg text-muted-foreground line-through">₹{REGULAR_INR}</span>{" "}
+              <PriceTag inr={LAUNCH_INR} strikeInr={REGULAR_INR} />{" "}
               <span className="text-sm text-muted-foreground">one-time</span>
             </p>
-            <p className="mt-1 text-xs text-muted-foreground">Approx. ${approximateUsd(LAUNCH_INR)} USD</p>
+            <p className="mt-1 text-xs text-muted-foreground"><PriceNote inr={LAUNCH_INR} /></p>
             <p className="mt-1 text-xs font-semibold text-primary">{LAUNCH_BANNER}</p>
             <ul className="mt-5 space-y-2 text-sm">
               {[
@@ -505,9 +509,9 @@ function Landing() {
               </span>
             </div>
             <p className="mt-1 font-mono text-4xl">
-              ₹{POWER_INR} <span className="text-sm text-muted-foreground">one-time</span>
+              <PriceTag inr={POWER_INR} /> <span className="text-sm text-muted-foreground">one-time</span>
             </p>
-            <p className="mt-1 text-xs text-muted-foreground">Approx. ${approximateUsd(POWER_INR)} USD</p>
+            <p className="mt-1 text-xs text-muted-foreground"><PriceNote inr={POWER_INR} /></p>
             <p className="mt-1 text-xs font-semibold text-primary">
               {POWER_SCANS} verified scores · {POWER_DAYS} days · no auto-renewal
             </p>

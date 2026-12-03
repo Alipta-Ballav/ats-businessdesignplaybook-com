@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Lock, Globe } from "lucide-react";
-import { approximateUsd } from "@/lib/display-currency";
+import { CurrencyToggle, PriceTag, PriceNote } from "@/components/CurrencyToggle";
 import {
   Dialog,
   DialogContent,
@@ -140,6 +140,7 @@ export function PaywallModal({
         <p className="rounded-md bg-primary/10 px-3 py-2 text-center text-xs font-semibold text-primary">
           {LAUNCH_BANNER}
         </p>
+        <div className="flex justify-center"><CurrencyToggle /></div>
         <div className="grid gap-4 md:grid-cols-2">
           {PLANS.map((p) => (
             <div
@@ -151,10 +152,10 @@ export function PaywallModal({
                 <p className="text-xs text-muted-foreground">{p.blurb}</p>
               </div>
               <p>
-                <span className="text-3xl font-semibold">₹{p.id === "power_60" ? p.inr : (price ?? p.inr)}</span>
+                <PriceTag className="text-3xl font-semibold" inr={p.id === "power_60" ? p.inr : (price ?? p.inr)} />
                 <span className="ml-2 text-sm text-muted-foreground">/ {p.days} days</span>
               </p>
-              <p className="text-xs text-muted-foreground">Approx. ${approximateUsd(p.id === "power_60" ? p.inr : (price ?? p.inr))} USD</p>
+              <p className="text-xs text-muted-foreground"><PriceNote inr={p.id === "power_60" ? p.inr : (price ?? p.inr)} /></p>
               <ul className="flex-1 space-y-1 text-sm">
                 {p.perks.map((x) => (
                   <li key={x} className="flex gap-2">

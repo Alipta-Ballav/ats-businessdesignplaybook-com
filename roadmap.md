@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Show prices in INR or USD by visitor location (edge country, then time zone) with a remembered INR/USD toggle on homepage and checkout; charges stay INR.
+- [x] Simplify the benchmark card copy; ladder guidance moved behind a disclosure. Scoring unchanged.
 - [x] Show approximate USD prices and international-card acceptance on homepage pricing without changing INR checkout; desktop/mobile browser checks pass.
 - [x] Strengthen all eight design rubrics with deeper competencies, measurable-impact safeguards for new and saved resumes, level expectations and actionable gap prompts; real free scan verified, 167 tests pass.
 - [x] Word preview now uses the patched upload; real upload Apply, tier switching, undo, reload and unchanged Word package verified; browser fonts/pagination limitations disclosed. PDF originals remain separate from edited text.

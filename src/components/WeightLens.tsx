@@ -25,13 +25,10 @@ export function WeightLens({ level, onLevel, detected, readAs, lens, onLens, emp
   const leading = ordered.slice(0, 2);
   return (
     <section aria-label="Benchmark target" className="space-y-4 border-t p-4 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
         <div className="min-w-0">
-          <h3 className="text-base font-semibold">Where you are vs. where you're aiming</h3>
-          <p className="mt-1 text-sm text-muted-foreground">Your current level comes from your CV. Pick the role you're targeting to see which skills it expects most — your resume and evidence stay the same.</p>
-          <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">
-            Now: {level} → {NAMES[lens]}
-          </p>
+          <h3 className="text-base font-semibold">Benchmark</h3>
+          <p className="mt-1 text-sm text-muted-foreground">Compare your resume with the role you want next.</p>
         </div>
         {custom && <Button variant="ghost" className="h-10" onClick={() => { onLens("level"); onEmphasis({}); }}>
           <RotateCcw className="size-4" />Reset
@@ -39,9 +36,9 @@ export function WeightLens({ level, onLevel, detected, readAs, lens, onLens, emp
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="min-w-0 space-y-1.5">
-          <label htmlFor={`${id}-level`} className="text-sm font-medium">Current level (from your CV)</label>
+          <label htmlFor={`${id}-level`} className="text-sm font-medium">Current level</label>
           <select id={`${id}-level`} className="h-10 w-full min-w-0 rounded-md border bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring" value={level} onChange={(e) => onLevel(e.target.value as Level)}>
-            {LEVELS.map((l) => <option key={l} value={l}>{l}{l === detected ? " (detected)" : ""}</option>)}
+            {LEVELS.map((l) => <option key={l} value={l}>{l}{l === detected ? " (from your CV)" : ""}</option>)}
           </select>
         </div>
         <div className="min-w-0 space-y-1.5">
@@ -52,25 +49,20 @@ export function WeightLens({ level, onLevel, detected, readAs, lens, onLens, emp
           </select>
         </div>
       </div>
-      <div className="space-y-2 text-sm" aria-live="polite">
-        {lens !== "level" && <p className="text-xs text-muted-foreground">{ARCHETYPES.find((a) => a.id === lens)?.blurb} These count more.</p>}
-        <div className="flex h-3 w-full overflow-hidden rounded-full border" aria-hidden>
+      <div className="space-y-2 rounded-md bg-muted/40 p-3 text-sm" aria-live="polite">
+        <div className="flex h-2 w-full overflow-hidden rounded-full" aria-hidden>
           {ordered.map((d, i) => <div key={d.id} title={`${d.name} ${weights[d.id] ?? 0}%`} className={i < 2 ? "bg-primary" : "bg-muted-foreground/30"} style={{ width: `${weights[d.id] ?? 0}%`, borderRight: "1px solid var(--background)" }} />)}
         </div>
-        <p>For this role, <strong>{leading.map((d) => `${d.name} (${weights[d.id] ?? 0}%)`).join(" and ")}</strong> matter most.</p>
-        {custom ? <p className="text-xs">Your score for this role: <strong>{total}</strong> (was {baseline} with your current role type, {delta > 0 ? "+" : ""}{delta}). Your resume didn't change — only what's being prioritised.</p>
-          : <p className="text-xs text-muted-foreground">Priorities follow your level. Changing them changes the overall score only — never your resume or the eight evidence scores.</p>}
+        <p>Matters most: <strong>{leading.map((d) => `${d.name} (${weights[d.id] ?? 0}%)`).join(", ")}</strong></p>
+        {custom && <p className="text-xs">Score for this role: <strong>{total}</strong> <span className="text-muted-foreground">(was {baseline}, {delta > 0 ? "+" : ""}{delta})</span></p>}
+        <p className="text-xs text-muted-foreground">Your resume and evidence don't change.</p>
       </div>
-      <div className="rounded-md border p-3 text-xs">
-        <p className="font-medium text-foreground">What design career ladders expect at {level}</p>
-        <ul className="mt-1 list-disc space-y-0.5 pl-4 text-muted-foreground">
+      <details className="text-sm">
+        <summary className="flex min-h-10 cursor-pointer items-center font-medium">What {level} roles usually expect</summary>
+        <ul className="list-disc space-y-0.5 pl-5 text-xs text-muted-foreground">
           {LEVEL_LADDER[level].map((x) => <li key={x}>{x}</li>)}
         </ul>
-        <p className="mt-1 text-muted-foreground">Common themes in public company ladders (e.g. progression.fyi). Guidance only — it doesn't change your score.</p>
-      </div>
-      <details className="text-xs text-muted-foreground">
-        <summary className="flex min-h-10 cursor-pointer items-center">Why this level?</summary>
-        <p className="py-2">Detected from {readAs}: {detected}. This is an estimate from your resume, not a seniority assessment.</p>
+        <p className="mt-2 text-xs text-muted-foreground">From public design career ladders (e.g. progression.fyi). Level detected from {readAs} — an estimate, not a seniority assessment.</p>
       </details>
     </section>
   );
