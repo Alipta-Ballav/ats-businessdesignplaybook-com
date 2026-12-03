@@ -188,8 +188,8 @@
   --shadow-glow: 0 20px 60px -20px oklch(0.52 0.2 262 / 0.35);
 }
 @theme inline {
-  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
   --color-success: var(--success);
   --color-warning: var(--warning);
@@ -293,4 +293,63 @@
   --gradient-primary: linear-gradient(90deg, oklch(0.8 0.14 210), oklch(0.6 0.22 265), oklch(0.6 0.25 300));
   --gradient-hero: radial-gradient(50% 50% at 20% 0%, oklch(0.6 0.25 300 / 0.25), transparent 70%), radial-gradient(50% 50% at 85% 10%, oklch(0.75 0.15 220 / 0.18), transparent 70%);
   --shadow-glow: 0 20px 60px -20px oklch(0.6 0.25 290 / 0.6);
+}
+
+/* Sleek product theme (Linear-style): neutral graphite, hairline borders, one indigo accent */
+:root {
+  --radius: 0.5rem;
+  --background: oklch(0.99 0.001 270);
+  --foreground: oklch(0.2 0.008 270);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.008 270);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.008 270);
+  --primary: oklch(0.54 0.15 275);
+  --primary-foreground: oklch(0.99 0 0);
+  --primary-glow: oklch(0.66 0.13 280);
+  --secondary: oklch(0.965 0.002 270);
+  --secondary-foreground: oklch(0.25 0.008 270);
+  --muted: oklch(0.965 0.002 270);
+  --muted-foreground: oklch(0.5 0.008 270);
+  --accent: oklch(0.955 0.012 275);
+  --accent-foreground: oklch(0.42 0.14 275);
+  --border: oklch(0.92 0.003 270);
+  --input: oklch(0.9 0.004 270);
+  --ring: oklch(0.54 0.15 275);
+  --jr: oklch(0.54 0.15 275);
+  --gradient-primary: linear-gradient(180deg, oklch(0.6 0.15 276), oklch(0.52 0.15 274));
+  --gradient-hero: radial-gradient(55% 45% at 50% 0%, oklch(0.54 0.15 275 / 0.08), transparent 70%);
+  --shadow-sheet: 0 0 0 1px oklch(0.2 0.008 270 / 0.04), 0 1px 2px oklch(0.2 0.008 270 / 0.05), 0 6px 16px -8px oklch(0.2 0.008 270 / 0.1);
+  --shadow-glow: 0 12px 32px -14px oklch(0.54 0.15 275 / 0.45);
+}
+.dark {
+  --background: oklch(0.145 0.004 270);
+  --foreground: oklch(0.95 0.003 270);
+  --card: oklch(0.18 0.005 270);
+  --card-foreground: oklch(0.95 0.003 270);
+  --popover: oklch(0.19 0.005 270);
+  --popover-foreground: oklch(0.95 0.003 270);
+  --primary: oklch(0.65 0.14 278);
+  --primary-foreground: oklch(0.99 0 0);
+  --primary-glow: oklch(0.74 0.12 282);
+  --secondary: oklch(0.22 0.005 270);
+  --secondary-foreground: oklch(0.92 0.003 270);
+  --muted: oklch(0.21 0.005 270);
+  --muted-foreground: oklch(0.66 0.006 270);
+  --accent: oklch(0.24 0.03 278);
+  --accent-foreground: oklch(0.85 0.08 278);
+  --border: oklch(1 0 0 / 8%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.65 0.14 278);
+  --jr: oklch(0.68 0.14 278);
+  --gradient-primary: linear-gradient(180deg, oklch(0.7 0.14 279), oklch(0.6 0.14 276));
+  --gradient-hero: radial-gradient(55% 45% at 50% 0%, oklch(0.65 0.14 278 / 0.14), transparent 70%);
+  --shadow-sheet: 0 0 0 1px oklch(1 0 0 / 0.04), 0 8px 24px -12px oklch(0 0 0 / 0.6);
+  --shadow-glow: 0 12px 32px -14px oklch(0.65 0.14 278 / 0.5);
+}
+@layer base {
+  body { font-feature-settings: "cv11", "ss01", "ss03"; }
+  h1, h2, h3, .font-display { letter-spacing: -0.025em; }
+  h1 { letter-spacing: -0.035em; }
+  ::selection { background: color-mix(in oklab, var(--primary) 22%, transparent); }
 }
