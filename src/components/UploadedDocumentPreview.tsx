@@ -10,7 +10,9 @@ export function UploadedDocumentPreview({
   focus,
   targets = [],
   onPick,
+  onError,
 }: {
+  onError?: (() => void) | undefined;
   source: UploadedDocument;
   draft: string;
   focus?: string | undefined;
@@ -116,10 +118,14 @@ export function UploadedDocumentPreview({
         }
         if (cancelled) return;
         const css = document.createElement("style");
-        css.textContent = `:host{display:block;font-family:Arial,sans-serif;line-height:normal;letter-spacing:normal} section.uploaded-word,canvas{display:block;margin:0 0 16px;box-shadow:var(--shadow-sheet);background:var(--document-paper)} .review-target{cursor:pointer;outline:1px dotted var(--warning)} .review-target:focus-visible{outline:2px solid var(--ring)} .review-focus{outline:2px solid var(--warning)} .review-changed{outline:1px solid var(--primary)} a{cursor:pointer}`;
+        css.textContent = `:host{display:block;font-family:Arial,sans-serif;line-height:normal;letter-spacing:normal} section.uploaded-word,canvas{display:block;margin:0 0 16px;box-shadow:var(--shadow-sheet);background:var(--document-paper)} .review-target{cursor:pointer;outline:1px dotted var(--warning)} .review-target:focus-visible{outline:2px solid var(--ring)} .review-focus{outline:2px solid var(--warning)} .review-changed{outline:2px solid var(--primary);background:color-mix(in oklab,var(--primary) 16%,transparent);border-radius:2px} a{cursor:pointer}`;
         shadow.replaceChildren(styles, css, body);
       } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : "Unable to display this file.");
+        if (!cancelled) {
+          setError(e instanceof Error ? e.message : "Unable to display this file.");
+          // Fall back to the edited text view so applied changes stay visible.
+          if (source.kind !== "pdf") onError?.();
+        }
       } finally {
         if (!cancelled) setBusy(false);
       }

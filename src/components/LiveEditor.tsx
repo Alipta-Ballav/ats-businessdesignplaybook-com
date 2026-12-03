@@ -36,6 +36,18 @@ import { createRewriteCache } from "@/lib/rewrite-cache";
 import { downloadResumePdf } from "@/lib/export-pdf";
 import { inspectBullets } from "@/lib/diagnostics";
 
+/** Three-column workspace (queue · interviewer · resume) needs a wide screen. */
+function useWide() {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1280px)");
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return wide;
+}
 type Fix = FixEntry & { title: string };
 const EXAMPLES = {
   action: "e.g. Redesigned the 5-step checkout into 2 steps",
@@ -108,6 +120,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
   const [parked, setParked] = useState<Record<string, Parked>>(initialSession?.parked ?? {});
   const [showFacts, setShowFacts] = useState(false);
   const [agentOpen, setAgentOpen] = useState(false);
+  const wide = useWide();
   const [agentKey, setAgentKey] = useState("");
   useEffect(() => {
     let alive = true;
@@ -443,9 +456,10 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
     setProposal(suggestion.text); setWritingManually(false); setAgentOpen(false);
     toast("Draft ready to review. It is not applied to your resume.");
   };
-  const left = agentOpen && agentKey ? <CareerAgent key={agentKey} resumeKey={agentKey} active={active} onClose={() => setAgentOpen(false)} onDraft={reviewAgentDraft} /> : (
+  const agentPanel = agentKey ? <CareerAgent key={agentKey} resumeKey={agentKey} active={active} onDraft={reviewAgentDraft} {...(wide ? { className: "h-[calc(100vh-19rem)] min-h-[360px]" } : { onClose: () => setAgentOpen(false) })} /> : null;
+  const queuePanel = (
     <div className="space-y-4">
-      {active && <div className="flex justify-end"><Button variant="outline" className="h-10" disabled={!agentKey} onClick={() => setAgentOpen(true)}><MessageSquareText />Talk through this gap</Button></div>}
+      {active && !wide && <div className="flex justify-end"><Button variant="outline" className="h-10" disabled={!agentKey} onClick={() => setAgentOpen(true)}><MessageSquareText />Talk through this gap</Button></div>}
       <Card className="space-y-3 p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div className="flex items-baseline gap-2">
@@ -929,6 +943,16 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
     </div>
   );
 
+  const left = agentOpen && agentPanel && !wide ? agentPanel : queuePanel;
+  const lastApplied = justDone ? fixes.find((f) => f.id === justDone) : fixes.at(-1);
+  const statusBar = (
+    <div role="status" aria-live="polite" className="grid gap-2 rounded-lg border bg-card p-3 text-xs sm:grid-cols-4">
+      <p className="min-w-0"><span className="block text-[10px] uppercase tracking-wider text-muted-foreground">In your resume</span><b className="text-sm tabular-nums text-success">{fixes.length} applied</b>{lastApplied && <span className="block truncate text-muted-foreground" title={lastApplied.title}>Last: {lastApplied.title}</span>}</p>
+      <p className="min-w-0"><span className="block text-[10px] uppercase tracking-wider text-muted-foreground">Working on</span>{active ? <><b className="block truncate text-sm" title={active.title}>{active.title}</b><span className={proposal.trim() ? "text-warning" : "text-muted-foreground"}>{proposal.trim() ? "Draft ready · not applied yet" : "No draft yet"}</span></> : <b className="text-sm">Nothing open</b>}</p>
+      <p className="min-w-0"><span className="block text-[10px] uppercase tracking-wider text-muted-foreground">Left to review</span><b className="text-sm tabular-nums">{open.length}</b><span className="block text-muted-foreground">{counts.critical} critical · {counts.impact} high · {counts.polish} polish</span></p>
+      <p className="min-w-0"><span className="block text-[10px] uppercase tracking-wider text-muted-foreground">Score</span><b className="text-sm tabular-nums">{stale ? `~${estimate} estimated` : `${official.score} verified`}</b><span className="block text-muted-foreground">{stale ? `Last verified ${official.score} · rescore to confirm` : "Matches your resume"}</span></p>
+    </div>
+  );
   const right = (
     <div className="space-y-3 md:sticky md:top-20 md:self-start">
       <ResumePreview
@@ -958,7 +982,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
   );
 
   return (
-    <section className="space-y-4">
+    <section className={`space-y-4 ${wide ? "mx-[calc(50%-50vw)] px-6" : ""}`}>
       {!onBackToList && <div>
         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
           Live editor · {job.description.trim() ? "job match score" : "generic resume score"}
@@ -975,6 +999,14 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
         <p className="text-sm font-medium">{job.description.trim() ? "Role Fit score" : "Future Talent Index"}</p>
         <p className="font-mono text-xl">{official.score}<span className="text-xs text-muted-foreground"> / 100 · {stale ? "last verified · draft changed" : "verified resume"}</span></p>
       </div>
+      {statusBar}
+      {wide ? (
+        <div className="grid items-start gap-4 grid-cols-[minmax(0,4fr)_minmax(0,3fr)_minmax(0,5fr)]">
+          {queuePanel}
+          <div className="sticky top-20 self-start">{agentPanel ?? <p className="rounded-md border p-4 text-sm text-muted-foreground">Loading career interviewer…</p>}</div>
+          {right}
+        </div>
+      ) : <>
       <div className="hidden items-start gap-6 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         {left}
         {right}
@@ -991,6 +1023,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
         <TabsContent value="edit">{left}</TabsContent>
         <TabsContent value="preview">{right}</TabsContent>
       </Tabs>
+      </>}
       <PaywallModal open={!!wall} onOpenChange={(o) => !o && setWall(null)} reason={wall ?? ""} />
     </section>
   );

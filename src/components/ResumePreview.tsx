@@ -279,19 +279,27 @@ function TextResumePreview({
 export function ResumePreview(props: Parameters<typeof TextResumePreview>[0]) {
   const [source, setSource] = useState<UploadedDocument | null>(null);
   const [view, setView] = useState<"document" | "text">("document");
+  const [failed, setFailed] = useState(false);
+  // An original PDF can't show edits, so jump to the edited view as soon as a change is applied.
+  const lastDraft = useRef(props.draft);
+  useEffect(() => {
+    if (lastDraft.current === props.draft) return;
+    lastDraft.current = props.draft;
+    if (source?.kind === "pdf" && props.draft !== source.text) setView("text");
+  }, [props.draft, source]);
   useEffect(() => {
     let active = true;
-    setSource(null); setView("document");
+    setSource(null); setView("document"); setFailed(false);
     void findUploadedDocument(props.original).then((document) => { if (active) setSource(document); });
     return () => { active = false; };
   }, [props.original]);
-  if (!source) return <TextResumePreview {...props} />;
+  if (!source || failed) return <TextResumePreview {...props} />;
   return <div className="min-w-0 space-y-2">
     <div role="radiogroup" aria-label="Resume view" className="flex flex-wrap gap-1">
       <Button role="radio" aria-checked={view === "document"} variant={view === "document" ? "secondary" : "ghost"} className="h-10" onClick={() => setView("document")}>{source.kind === "pdf" ? "Original PDF" : "Word layout"}</Button>
       <Button role="radio" aria-checked={view === "text"} variant={view === "text" ? "secondary" : "ghost"} className="h-10" onClick={() => setView("text")}>Edited text</Button>
     </div>
     {source.kind === "pdf" && props.draft !== source.text && view === "document" && <p className="text-xs text-muted-foreground" role="status">This is your original PDF. Applied changes are in Edited text and the clean ATS downloads.</p>}
-    {view === "document" ? <UploadedDocumentPreview source={source} draft={props.draft} focus={props.focus} targets={props.targets} onPick={props.onPick} /> : <TextResumePreview {...props} />}
+    {view === "document" ? <UploadedDocumentPreview source={source} draft={props.draft} focus={props.focus} targets={props.targets} onPick={props.onPick} onError={() => setFailed(true)} /> : <TextResumePreview {...props} />}
   </div>;
 }

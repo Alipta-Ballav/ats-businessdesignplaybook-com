@@ -26,10 +26,12 @@ export function CareerAgent({
   active,
   onClose,
   onDraft,
+  className = "h-[420px]",
 }: {
   resumeKey: string;
   active: Suggestion | undefined;
-  onClose: () => void;
+  onClose?: () => void;
+  className?: string;
   onDraft: (suggestion: NonNullable<AgentMessage["suggestion"]>) => void;
 }) {
   const interview = useServerFn(interviewCareer);
@@ -129,7 +131,7 @@ export function CareerAgent({
             {active?.title ?? "No open recommendation"}
           </p>
         </div>
-        <Button
+        {onClose && <Button
           variant="ghost"
           size="icon"
           className="h-10 w-10"
@@ -139,7 +141,7 @@ export function CareerAgent({
           onClick={onClose}
         >
           <ArrowLeft />
-        </Button>
+        </Button>}
       </div>
       {loading ? (
         <p role="status" className="p-4 text-sm text-muted-foreground">
@@ -156,7 +158,7 @@ export function CareerAgent({
         </div>
       ) : (
         <>
-          <Conversation className="h-[420px]">
+          <Conversation className={className}>
             <ConversationContent className="gap-5 p-4">
               {!messages.length && (
                 <Message from="assistant">

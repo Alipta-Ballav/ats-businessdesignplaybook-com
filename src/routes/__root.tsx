@@ -149,7 +149,7 @@ function RootComponent() {
   }, []);
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="min-h-screen font-sans">
+      <div className="min-h-screen overflow-x-clip font-sans">
         <Header />
         <main className="mx-auto max-w-6xl px-6 py-8">
           <Outlet />
