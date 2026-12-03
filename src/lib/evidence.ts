@@ -1,4 +1,4 @@
-import { COMPETENCIES, type CompEvidence, type EvidenceLevel, type Requirement } from "./scoring";
+import { COMPETENCIES, validatedEvidenceLevel, type CompEvidence, type EvidenceLevel, type Requirement } from "./scoring";
 
 export type Extracted = {
   name: string;
@@ -50,7 +50,10 @@ export function normalizeExtraction(
     if (!ids.has(c.id) || competencies[c.id] || !isGrounded(c.quote, resume)) continue;
     competencies[c.id] = {
       proficiency: Math.max(1, Math.min(5, Math.round(c.proficiency))),
-      level: Math.max(1, Math.min(5, Math.round(c.level))) as EvidenceLevel,
+      level: validatedEvidenceLevel(
+        Math.max(1, Math.min(5, Math.round(c.level))) as EvidenceLevel,
+        c.quote,
+      ),
       transferable: !!c.transferable,
       quote: c.quote.trim().slice(0, 300),
       source: (c.source || "Resume").slice(0, 60),

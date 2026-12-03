@@ -141,6 +141,9 @@ export function FtiReport({
                     <p className="text-[11px] leading-relaxed text-muted-foreground">
                       {d.skills.join(" · ")}
                     </p>
+                    <p className="rounded-md bg-secondary px-3 py-2 text-xs leading-relaxed text-secondary-foreground">
+                      <strong>Evidence expected at {level}:</strong> {d.expectations[level]}
+                    </p>
                     <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                       <div
                         className={`h-full rounded-full ${b.bar}`}

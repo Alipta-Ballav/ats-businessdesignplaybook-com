@@ -67,10 +67,10 @@ describe("career rules", () => {
         social: {
           proficiency: 5,
           level: 4,
-          quote: "Led cross-functional design",
+          quote: "Aligned 4 teams, reducing rework 20%",
           source: "Resume",
         },
-        growth: { proficiency: 5, level: 4, quote: "Mentored the design team", source: "Resume" },
+        growth: { proficiency: 5, level: 4, quote: "Mentored 5 designers, improving delivery speed 15%", source: "Resume" },
       },
     };
     expect(headlineScore(j, candidate, "Head / Director of Design")).toBe(30);

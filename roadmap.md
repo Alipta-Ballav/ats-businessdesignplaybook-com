@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Show approximate USD prices and international-card acceptance on homepage pricing without changing INR checkout; desktop/mobile browser checks pass.
+- [x] Strengthen all eight design rubrics with deeper competencies, measurable-impact safeguards for new and saved resumes, level expectations and actionable gap prompts; real free scan verified, 167 tests pass.
 - [x] Word preview now uses the patched upload; real upload Apply, tier switching, undo, reload and unchanged Word package verified; browser fonts/pagination limitations disclosed. PDF originals remain separate from edited text.
 - [x] Approximate USD and international-card labels verified; INR charges unchanged.
 - [x] One account-saved career-agent conversation per resume; real AI draft, close/reopen, reload, review and Apply verified at desktop/mobile. No score changes until existing paid rescore. 163 tests pass; full lint timed out.

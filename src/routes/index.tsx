@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowRight, CheckCircle2, Gauge, Quote, Wand2, Layers, BookOpen, FileText, Target } from "lucide-react";
+import { ArrowRight, CheckCircle2, Gauge, Globe, Quote, Wand2, Layers, BookOpen, FileText, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TrustPillars } from "@/components/trust/Trust";
 import { ATS_SYSTEMS, FTI_DIMENSIONS, LEVELS, LEVEL_WEIGHTS, LEVEL_EXAMPLES } from "@/lib/scoring";
 import { LAUNCH_BANNER, POWER_INR, POWER_DAYS, POWER_SCANS, PASS_DAYS, PASS_SCANS, LAUNCH_INR, REGULAR_INR } from "@/lib/plans";
+import { approximateUsd } from "@/lib/display-currency";
 
 const TITLE = "Designer ATS & Multi-Resume Workspace — FutureTalent AI";
 const DESC =
@@ -469,6 +470,7 @@ function Landing() {
               ₹{LAUNCH_INR} <span className="text-lg text-muted-foreground line-through">₹{REGULAR_INR}</span>{" "}
               <span className="text-sm text-muted-foreground">one-time</span>
             </p>
+            <p className="mt-1 text-xs text-muted-foreground">Approx. ${approximateUsd(LAUNCH_INR)} USD</p>
             <p className="mt-1 text-xs font-semibold text-primary">{LAUNCH_BANNER}</p>
             <ul className="mt-5 space-y-2 text-sm">
               {[
@@ -476,7 +478,7 @@ function Landing() {
                 "Download ATS-clean Word (.docx) and PDF",
                 "Free live estimated score while you edit",
                 "Custom ATS tuning",
-                "UPI or card · no auto-renewal, ever",
+                "UPI + Indian & international cards · no auto-renewal",
               ].map((t) => (
                 <li key={t} className="flex gap-2">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
@@ -505,6 +507,7 @@ function Landing() {
             <p className="mt-1 font-mono text-4xl">
               ₹{POWER_INR} <span className="text-sm text-muted-foreground">one-time</span>
             </p>
+            <p className="mt-1 text-xs text-muted-foreground">Approx. ${approximateUsd(POWER_INR)} USD</p>
             <p className="mt-1 text-xs font-semibold text-primary">
               {POWER_SCANS} verified scores · {POWER_DAYS} days · no auto-renewal
             </p>
@@ -515,7 +518,7 @@ function Landing() {
                 "Tailor and rescore for many job posts",
                 "Download ATS-clean Word (.docx) and PDF",
                 "Custom ATS tuning",
-                "UPI or card · no auto-renewal, ever",
+                "UPI + Indian & international cards · no auto-renewal",
               ].map((t) => (
                 <li key={t} className="flex gap-2">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
@@ -533,6 +536,15 @@ function Landing() {
               </Link>
             </Button>
           </div>
+        </div>
+        <div className="mt-5 rounded-xl border bg-card px-5 py-4 text-center shadow-sheet">
+          <p className="flex flex-wrap items-center justify-center gap-2 text-sm font-medium">
+            <Globe className="h-4 w-4 text-primary" />
+            International cards accepted worldwide · UPI for India
+          </p>
+          <p className="mx-auto mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">
+            Charged in INR. USD amounts are indicative; your bank sets the exchange rate and may add fees. Available card methods appear in Razorpay.
+          </p>
         </div>
         <div className="mt-10 overflow-hidden rounded-2xl border bg-card">
           <div className="border-b bg-muted/40 px-6 py-4">
@@ -570,6 +582,7 @@ function Landing() {
                 ["Save a master resume (account required)", "Yes", "Yes", "Yes"],
                 ["Create & switch role variants", "No", "No", "Yes · while pass is active"],
                 ["Bullet examples & career resources", "Yes", "Yes", "Yes"],
+                ["Payment methods", "No payment", "UPI + international cards", "UPI + international cards"],
                 ["Charged again automatically", "Never", "Never", "Never"],
               ].map(([b, f, p, w]) => (
                 <tr key={b} className="border-b last:border-0">

@@ -70,6 +70,14 @@ export const EVIDENCE_FACTOR: Record<EvidenceLevel, number> = {
   4: 1,
   5: 1,
 };
+/**
+ * Impact credit needs measurable detail in the grounded quote itself. AI classifies the evidence;
+ * this deterministic guard prevents an unmeasured activity from receiving full Impact weight.
+ */
+export function validatedEvidenceLevel(level: EvidenceLevel, quote: string): EvidenceLevel {
+  if (level === 4 && !/\d|\bhalved\b|\bdoubled\b|\btripled\b/i.test(quote)) return 3;
+  return level;
+}
 export const MIN_COVERAGE = 0.6;
 
 export function matchMode(flex: number) {
@@ -85,7 +93,7 @@ export const transferCredit = (flex: number) =>
 
 export function competencyScore(e: CompEvidence | undefined, flex: number): number | null {
   if (!e) return null;
-  let s = (e.proficiency / 5) * 100 * EVIDENCE_FACTOR[e.level];
+  let s = (e.proficiency / 5) * 100 * EVIDENCE_FACTOR[validatedEvidenceLevel(e.level, e.quote)];
   if (e.transferable) s *= transferCredit(flex);
   return Math.round(s);
 }
@@ -373,6 +381,7 @@ export const FTI_DIMENSIONS: {
   comps: string[];
   skills: string[];
   tip: string;
+  expectations: Record<Level, string>;
 }[] = [
   {
     id: "craft",
@@ -384,14 +393,22 @@ export const FTI_DIMENSIONS: {
       "Visual design",
       "Information architecture",
       "Wireframing & prototyping",
-      "Design systems",
-      "Responsive design",
-      "Accessibility & inclusive design",
+      "Micro-interactions & motion",
+      "Responsive & fluid layouts",
+      "Design tokens & theming",
+      "WCAG 2.2 & inclusive design",
       "UX writing & content design",
-      "UX engineering",
-      "Design quality & craft",
+      "Design engineering & handoff",
+      "Multi-platform design",
+      "Design quality & critique",
     ],
-    tip: "Show a shipped flow: the interaction, IA or accessibility decisions you made and how it reached production.",
+    tip: "Which flow did you ship? Name the interaction, responsive or accessibility decision you owned, the constraint you handled, and any validation or user outcome.",
+    expectations: {
+      "Senior Product Designer": "Own a shipped flow end to end, with explicit interaction, responsive and accessibility decisions plus validation or an outcome.",
+      "Staff / Principal Designer": "Set reusable craft standards across teams and show improvements in quality, accessibility or delivery.",
+      "Design Manager / Lead": "Raise team quality through critique and coaching while helping designers ship consistent, accessible work.",
+      "Head / Director of Design": "Set organisation-wide experience and accessibility standards, connecting craft investment to company goals.",
+    },
   },
   {
     id: "research",
@@ -399,18 +416,26 @@ export const FTI_DIMENSIONS: {
     weight: 10,
     comps: ["flexibility"],
     skills: [
-      "User research",
+      "Generative & evaluative research",
       "Qualitative research",
       "Quantitative research",
-      "User behavior analysis",
+      "Mixed-methods synthesis",
+      "Continuous discovery",
       "Usability testing",
       "Journey mapping",
-      "Persona development",
-      "Research synthesis",
+      "Behavioural data triangulation",
+      "Research repositories & operations",
       "Insight generation",
+      "Accessibility research",
       "Human-centered design",
     ],
-    tip: "Name a study you ran and the insight that changed what the team built.",
+    tip: "What question were you answering, who participated, and which insight changed a product decision? Add sample size, method or outcome only if you know it.",
+    expectations: {
+      "Senior Product Designer": "Choose an appropriate method, involve users directly and show an insight changing a design or product decision.",
+      "Staff / Principal Designer": "Shape research strategy across teams, triangulate evidence and make insights reusable beyond one project.",
+      "Design Manager / Lead": "Build a rigorous research practice through planning, critique, coaching and shared customer knowledge.",
+      "Head / Director of Design": "Make customer evidence an organisational input to strategy, investment and product quality.",
+    },
   },
   {
     id: "product",
@@ -421,15 +446,24 @@ export const FTI_DIMENSIONS: {
       "Product thinking",
       "Business acumen",
       "Product strategy",
-      "Product discovery",
+      "Zero-to-one discovery",
       "Business model understanding",
       "Value proposition design",
       "Product metrics & KPIs",
-      "Prioritization & trade-offs",
-      "Commercial awareness",
+      "Funnel instrumentation",
+      "Experiment design",
+      "Unit economics awareness",
+      "Prioritisation & trade-offs",
+      "Commercial viability",
       "Outcome-driven design",
     ],
-    tip: "Tie a design decision to a product metric: conversion, activation, retention, revenue or cost.",
+    tip: "Which user or business metric were you trying to move? State the trade-off you made and the actual result—conversion, activation, retention, revenue, cost or another verified measure.",
+    expectations: {
+      "Senior Product Designer": "Connect a design decision to a product metric and explain the user, technical or commercial trade-off.",
+      "Staff / Principal Designer": "Shape multi-team product strategy with evidence of commercial reasoning and measurable outcomes.",
+      "Design Manager / Lead": "Align roadmap, team capacity and design investment to measurable customer and business results.",
+      "Head / Director of Design": "Connect design vision and portfolio investment to company strategy, unit economics and growth.",
+    },
   },
   {
     id: "systems",
@@ -443,12 +477,22 @@ export const FTI_DIMENSIONS: {
       "Service design",
       "Information modeling",
       "Design architecture",
-      "Data visualization",
+      "Data visualisation",
       "Dependency mapping",
-      "State & exception management",
+      "State machines & exception handling",
+      "API & data-contract UX",
+      "Permissions & localisation",
+      "Design-system governance",
+      "Token architecture & adoption",
       "End-to-end experience design",
     ],
-    tip: "Describe a complex workflow, platform or multi-team system you untangled, including edge and error states.",
+    tip: "Which workflow, platform or multi-team system did you simplify? Name the states, dependencies, governance or error cases you owned and any adoption or efficiency result.",
+    expectations: {
+      "Senior Product Designer": "Model a complex workflow, including dependencies, permissions, edge cases and recovery states.",
+      "Staff / Principal Designer": "Create reusable architecture or governance adopted across products or teams, with evidence of leverage.",
+      "Design Manager / Lead": "Coordinate systems roadmaps and shared standards across disciplines while measuring adoption and quality.",
+      "Head / Director of Design": "Guide platform and service-ecosystem investments that reduce organisational complexity at scale.",
+    },
   },
   {
     id: "ai",
@@ -460,16 +504,24 @@ export const FTI_DIMENSIONS: {
       "AI experience design",
       "Agentic UX design",
       "Human-AI interaction",
-      "Prompt engineering",
-      "Context engineering",
+      "Prompt & context engineering",
       "AI memory & context design",
-      "AI agent orchestration",
-      "AI evaluation & testing",
-      "Responsible AI design",
+      "Agent orchestration",
+      "Human-in-the-loop oversight",
+      "Fallback & error recovery UX",
+      "Model uncertainty & explainability",
+      "AI evaluation benchmarks",
+      "Responsible AI, privacy & consent",
       "AI-assisted prototyping",
-      "Vibe coding",
+      "Technical prototyping with AI",
     ],
-    tip: "Show a concrete AI product or agent experience you designed, or how you prototyped with AI tools.",
+    tip: "What AI experience or prototype did you actually build? Describe the human oversight, fallback, evaluation or responsible-design decision—not just the tool name—and any tested result.",
+    expectations: {
+      "Senior Product Designer": "Show a concrete AI feature or prototype with explicit human oversight, fallback behaviour and evaluation.",
+      "Staff / Principal Designer": "Define reusable human-AI patterns and evaluation approaches across teams, including risk and failure handling.",
+      "Design Manager / Lead": "Help a team adopt AI responsibly through critique, evaluation rituals and clear quality standards.",
+      "Head / Director of Design": "Set an AI experience strategy with governance, risk ownership and evidence of customer or business value.",
+    },
   },
   {
     id: "critical",
@@ -483,12 +535,22 @@ export const FTI_DIMENSIONS: {
       "Computational thinking",
       "First-principles thinking",
       "Hypothesis formation",
+      "Assumption mapping",
       "Root cause analysis",
+      "Evidence triangulation",
       "Decision making",
+      "Trade-off analysis",
       "Ambiguity navigation",
+      "Risk & pre-mortem analysis",
       "Second-order thinking",
     ],
-    tip: "Explain how you reframed a problem, tested a hypothesis or found the root cause before designing.",
+    tip: "What assumption or root cause did you test? Explain the options, evidence and trade-off behind your decision, including what changed afterward.",
+    expectations: {
+      "Senior Product Designer": "Frame a problem, test assumptions and make an evidence-based trade-off rather than jumping to a solution.",
+      "Staff / Principal Designer": "Resolve ambiguous, multi-team problems while addressing risks, dependencies and second-order effects.",
+      "Design Manager / Lead": "Create clear decision frames for the team and prioritise scope, people and risk using evidence.",
+      "Head / Director of Design": "Make strategic bets and investment trade-offs with explicit assumptions, risk and organisational consequences.",
+    },
   },
   {
     id: "leadership",
@@ -499,15 +561,24 @@ export const FTI_DIMENSIONS: {
       "Cross-functional collaboration",
       "Stakeholder management",
       "Communication & storytelling",
-      "Design facilitation",
+      "Design facilitation & critique",
       "Negotiation & influence",
+      "Conflict resolution",
       "Design advocacy",
       "Mentoring & coaching",
-      "Team leadership",
+      "Hiring & team development",
       "Design operations",
-      "Organizational influence",
+      "Quality bars & rituals",
+      "Executive communication",
+      "Organisational influence",
     ],
-    tip: "Show how you aligned PM, engineering or leadership, ran workshops, or grew designers.",
+    tip: "Who did you align, coach or influence? Describe the disagreement or organisational barrier, what you changed, and any delivery, quality or team outcome.",
+    expectations: {
+      "Senior Product Designer": "Align product and engineering partners, facilitate decisions and communicate the reasoning behind the work.",
+      "Staff / Principal Designer": "Influence across teams without direct authority and raise shared standards or direction.",
+      "Design Manager / Lead": "Hire, mentor and grow designers while creating effective critique, planning and partnership rituals.",
+      "Head / Director of Design": "Build and scale the design organisation, influence executives and connect design leadership to company outcomes.",
+    },
   },
   {
     id: "learning",
@@ -522,11 +593,20 @@ export const FTI_DIMENSIONS: {
       "Experimentation",
       "Adaptability",
       "Unlearning & relearning",
-      "Intellectual curiosity",
+      "Domain immersion",
+      "Technical prototyping",
+      "Reflective practice",
       "Innovation management",
-      "Knowledge transfer",
+      "Knowledge transfer & teaching",
+      "Experiment evaluation",
     ],
-    tip: "Mention a new domain or tool you learned fast, or an experiment you ran and what it taught you.",
+    tip: "What new domain, method or technology did you learn, and what did you do differently as a result? Include an experiment, lesson or knowledge-sharing outcome.",
+    expectations: {
+      "Senior Product Designer": "Learn a new domain or method quickly and show how an experiment changed your approach.",
+      "Staff / Principal Designer": "Turn learning into reusable practices, prototypes or knowledge that accelerate other teams.",
+      "Design Manager / Lead": "Create a learning culture through coaching, experimentation and structured knowledge sharing.",
+      "Head / Director of Design": "Build organisational capability for responsible innovation and adapt the design practice as technology changes.",
+    },
   },
 ];
 

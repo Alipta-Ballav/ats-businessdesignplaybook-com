@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluate, matchMode, transferCredit } from "./scoring";
+import { competencyScore, evaluate, matchMode, transferCredit } from "./scoring";
 import { SEED_CANDIDATES, SEED_JOBS } from "./seed";
 
 const job = SEED_JOBS[0]!;
@@ -95,18 +95,34 @@ describe("target ATS", () => {
   });
 });
 
-import { FTI_DIMENSIONS, futureTalentIndex } from "./scoring";
+import { FTI_DIMENSIONS, futureTalentIndex, validatedEvidenceLevel } from "./scoring";
 describe("Future Talent Index", () => {
   it("weights total 100 across 8 dimensions", () => {
     expect(FTI_DIMENSIONS).toHaveLength(8);
     expect(FTI_DIMENSIONS.reduce((a, d) => a + d.weight, 0)).toBe(100);
+  });
+  it("defines a deep competency taxonomy and specific expectations at every level", () => {
+    for (const d of FTI_DIMENSIONS) {
+      expect(d.skills.length).toBeGreaterThanOrEqual(12);
+      expect(Object.keys(d.expectations).sort()).toEqual([...LEVELS].sort());
+      expect(d.tip).toContain("?");
+    }
+  });
+  it("reserves full Impact credit for quotes containing measurable evidence", () => {
+    expect(validatedEvidenceLevel(4, "Redesigned checkout and improved the experience")).toBe(3);
+    expect(validatedEvidenceLevel(4, "Redesigned checkout, lifting conversion 18%")).toBe(4);
+    expect(validatedEvidenceLevel(4, "Halved support rework after simplifying the flow")).toBe(4);
+    const activity = { proficiency: 5, level: 4 as const, quote: "Redesigned checkout and improved the experience", source: "" };
+    const impact = { ...activity, quote: "Redesigned checkout, lifting conversion 18%" };
+    expect(competencyScore(activity, 50)).toBe(85);
+    expect(competencyScore(impact, 50)).toBe(100);
   });
   it("empty resume scores 0, full impact evidence scores 100", () => {
     expect(futureTalentIndex({ competencies: {} }).total).toBe(0);
     const all = Object.fromEntries(
       FTI_DIMENSIONS.flatMap((d) => d.comps).map((id) => [
         id,
-        { proficiency: 5, level: 4 as const, quote: "x", source: "" },
+        { proficiency: 5, level: 4 as const, quote: "Delivered 20% growth", source: "" },
       ]),
     );
     expect(futureTalentIndex({ competencies: all }).total).toBe(100);

@@ -37,6 +37,44 @@ describe("evidence grounding", () => {
     );
     expect(out.competencies["outcomes"]).toBeUndefined();
   });
+  it("downgrades unmeasured AI Impact claims to Demonstrated", () => {
+    const out = normalizeExtraction(
+      {
+        ...base,
+        competencies: [
+          {
+            id: "outcomes",
+            proficiency: 5,
+            level: 4,
+            transferable: false,
+            quote: "Built prototypes in Figma",
+            source: "Experience",
+          },
+        ],
+      },
+      resume,
+    );
+    expect(out.competencies["outcomes"]).toMatchObject({ level: 3 });
+  });
+  it("keeps Impact when the grounded quote includes a measured result", () => {
+    const out = normalizeExtraction(
+      {
+        ...base,
+        competencies: [
+          {
+            id: "outcomes",
+            proficiency: 5,
+            level: 4,
+            transferable: false,
+            quote: "increasing conversion by 12%",
+            source: "Experience",
+          },
+        ],
+      },
+      resume,
+    );
+    expect(out.competencies["outcomes"]).toMatchObject({ level: 4 });
+  });
   it("clamps AI levels to 1-5", () => {
     const out = normalizeExtraction(
       {
