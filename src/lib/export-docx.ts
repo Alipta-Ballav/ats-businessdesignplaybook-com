@@ -15,6 +15,7 @@ import {
   ExternalHyperlink,
 } from "docx";
 import { DEFAULT_STYLE, getResumeStyle, type ResumeStyle } from "@/lib/resume-style";
+import { getResumeFont } from "@/lib/resume-font";
 import { getResumeSource, patchedDocx } from "@/lib/docx-patch";
 import { findUploadedDocument } from "@/lib/uploaded-document";
 import { getResumeLinks, linkSegments, type ResumeLinks } from "@/lib/resume-links";
@@ -393,7 +394,7 @@ export async function downloadResumeDocx(text: string, filename = "resume-revise
   const kept = await patchedDocx(text, src);
   if (src && !kept) throw new Error("This edit could not be matched safely to your Word file. Download cancelled to protect your formatting.");
   if (kept && src) filename = src.name.replace(/\.docx$/i, "") + "-revised.docx";
-  const blob = kept ?? (await Packer.toBlob(resumeToDocx(text, getResumeImages(), getResumeLinks(), getResumeStyle())));
+  const blob = kept ?? (await Packer.toBlob(resumeToDocx(text, getResumeImages(), getResumeLinks(), { ...(getResumeStyle() ?? DEFAULT_STYLE), font: getResumeFont() })));
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

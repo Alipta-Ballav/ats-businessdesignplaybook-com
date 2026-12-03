@@ -71,7 +71,35 @@ export function UploadedDocumentPreview({
                 canvas,
                 viewport: page.getViewport({ scale: 2 }),
               }).promise;
-              body.append(canvas);
+              // Canvas pixels are not clickable: lay the PDF's own link areas over the page.
+              const sheet = document.createElement("div");
+              sheet.className = "pdf-page";
+              sheet.style.width = `${view.width}px`;
+              sheet.style.height = `${view.height}px`;
+              sheet.append(canvas);
+              const notes = await page.getAnnotations().catch(() => []);
+              for (const a of notes as Array<{ subtype?: string; url?: string; unsafeUrl?: string; rect?: number[] }>) {
+                const url = a.url ?? a.unsafeUrl;
+                if (a.subtype !== "Link" || !url || !/^(https?:|mailto:)/i.test(url) || !a.rect) continue;
+                const [vx = 0, , , vy = 0] = page.view;
+                const k = 96 / 72;
+                const [r0 = 0, r1 = 0, r2 = 0, r3 = 0] = a.rect;
+                const x1 = (r0 - vx) * k, x2 = (r2 - vx) * k, y1 = (vy - r1) * k, y2 = (vy - r3) * k;
+                const link = document.createElement("a");
+                link.href = url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.title = url;
+                link.className = "pdf-link";
+                Object.assign(link.style, {
+                  left: `${Math.min(x1, x2)}px`,
+                  top: `${Math.min(y1, y2)}px`,
+                  width: `${Math.abs(x2 - x1)}px`,
+                  height: `${Math.abs(y2 - y1)}px`,
+                });
+                sheet.append(link);
+              }
+              body.append(sheet);
               if (i === 1 && !cancelled) setWidth(view.width);
             }
             if (!cancelled) setPages(pdf.numPages);
@@ -103,6 +131,13 @@ export function UploadedDocumentPreview({
           body.querySelectorAll<HTMLElement>("[style]").forEach((element) => {
             if (element.style.fontFamily) element.style.fontFamily += ", Arial, sans-serif";
           });
+          body.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((a) => {
+            if (/^(https?:|mailto:)/i.test(a.getAttribute("href") ?? "")) {
+              a.target = "_blank";
+              a.rel = "noopener noreferrer";
+              a.addEventListener("click", (e) => e.stopPropagation());
+            }
+          });
           const sheets = body.querySelectorAll<HTMLElement>("section.uploaded-word");
           if (!sheets.length) throw new Error("Unable to display your Word document.");
           const first = sheets[0];
@@ -118,7 +153,7 @@ export function UploadedDocumentPreview({
         }
         if (cancelled) return;
         const css = document.createElement("style");
-        css.textContent = `:host{display:block;font-family:Arial,sans-serif;line-height:normal;letter-spacing:normal} section.uploaded-word,canvas{display:block;margin:0 0 16px;box-shadow:var(--shadow-sheet);background:var(--document-paper)} .review-target{cursor:pointer;outline:1px dotted var(--warning)} .review-target:focus-visible{outline:2px solid var(--ring)} .review-focus{outline:2px solid var(--warning)} .review-changed{outline:2px solid var(--primary);background:color-mix(in oklab,var(--primary) 16%,transparent);border-radius:2px} a{cursor:pointer}`;
+        css.textContent = `:host{display:block;font-family:Arial,sans-serif;line-height:normal;letter-spacing:normal} section.uploaded-word,.pdf-page{display:block;margin:0 0 16px;box-shadow:var(--shadow-sheet);background:var(--document-paper)} .review-target{cursor:pointer;outline:1px dotted var(--warning)} .review-target:focus-visible{outline:2px solid var(--ring)} .review-focus{outline:2px solid var(--warning)} .review-changed{outline:2px solid var(--primary);background:color-mix(in oklab,var(--primary) 16%,transparent);border-radius:2px} a{cursor:pointer} .pdf-page{position:relative} .pdf-page canvas{display:block} .pdf-link{position:absolute;display:block} .pdf-link:hover{background:color-mix(in oklab,var(--primary) 14%,transparent);outline:1px solid var(--primary)}`;
         shadow.replaceChildren(styles, css, body);
       } catch (e) {
         if (!cancelled) {

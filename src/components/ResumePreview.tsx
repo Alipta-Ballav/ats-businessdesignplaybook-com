@@ -3,17 +3,42 @@ import { useEffect, useRef, useState } from "react";
 import { BULLET, inlineRuns, resumeBlocks, RESUME_PAGE } from "@/lib/export-docx";
 import { Button } from "@/components/ui/button";
 import { UploadedDocumentPreview } from "@/components/UploadedDocumentPreview";
+import { linkSegments, useResumeLinks } from "@/lib/resume-links";
+import { RESUME_FONTS, fontCss, setResumeFont, useResumeFont } from "@/lib/resume-font";
 import { findUploadedDocument, type UploadedDocument } from "@/lib/uploaded-document";
 
+const Linked = ({ text }: { text: string }) => {
+  const links = useResumeLinks();
+  return (
+    <>
+      {linkSegments(text, links).map((seg, k) =>
+        seg.url ? (
+          <a
+            key={k}
+            href={seg.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
+            className="text-[#1F4E9E] underline underline-offset-2"
+          >
+            {seg.text}
+          </a>
+        ) : (
+          <span key={k}>{seg.text}</span>
+        ),
+      )}
+    </>
+  );
+};
 const Rich = ({ t }: { t: string }) => (
   <>
     {inlineRuns(t).map((r, k) =>
       r.bold ? (
-        <b key={k}>{r.text}</b>
+        <b key={k}><Linked text={r.text} /></b>
       ) : r.italic ? (
-        <i key={k}>{r.text}</i>
+        <i key={k}><Linked text={r.text} /></i>
       ) : (
-        <span key={k}>{r.text}</span>
+        <Linked key={k} text={r.text} />
       ),
     )}
   </>
@@ -65,6 +90,7 @@ function TextResumePreview({
     return !!a && !!b && (a === b || a.includes(b) || b.includes(a));
   };
   const imgs = useResumeImages();
+  const font = useResumeFont();
   const showToggle = withImages && hasImages(imgs);
   const on = showToggle && imgs.on;
   const lines = diffLines(original, draft);
@@ -110,7 +136,23 @@ function TextResumePreview({
           <p className="truncate text-xs font-medium">Edited text · Clean ATS layout</p>
         </div>
         <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
-          <span className="hidden sm:inline font-mono">Calibri · 11pt · A4</span>
+          <label className="flex items-center gap-1">
+            <span className="sr-only">Font</span>
+            <select
+              aria-label="Font"
+              value={font}
+              onChange={(e) => setResumeFont(e.target.value)}
+              className="h-6 rounded border bg-background px-1 text-[11px] text-foreground"
+            >
+              {!RESUME_FONTS.some((f) => f.name === font) && <option value={font}>{font} (upload)</option>}
+              {RESUME_FONTS.map((f) => (
+                <option key={f.name} value={f.name} style={{ fontFamily: f.css }}>
+                  {f.name}
+                </option>
+              ))}
+            </select>
+            <span className="hidden font-mono sm:inline">· 11pt · A4</span>
+          </label>
           {showToggle && (
             <label className="flex cursor-pointer items-center gap-1">
               <input
@@ -155,7 +197,7 @@ function TextResumePreview({
             ref={box}
             className="relative max-w-none bg-background text-foreground shadow-sheet"
             style={{
-              fontFamily: "Calibri, Carlito, 'Segoe UI', Arial, sans-serif",
+              fontFamily: fontCss(font),
               width: RESUME_PAGE.width / 15,
               padding: RESUME_PAGE.margin / 15,
               fontSize: 44 / 3,
