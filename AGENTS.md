@@ -64,4 +64,3 @@ use the editor.
 - Benchmark controls preserve level/preset/emphasis math; queue navigation switches the report tab or saved-resume editor and focuses Critical actions without applying edits, so findings have a non-destructive next step.
 - Word download patches edits into the uploaded .docx (docx-patch.ts); the rebuilt layout is only a fallback — uploaded formatting must survive.
 - LEVEL_LADDER is display-only; parsing checks live in formatRisks/parserView — ladders vary, so they guide advice, not scores.
-- Visual theme: the last :root/.dark block in src/styles.css (Linear-style, Inter) overrides earlier theme blocks — change tokens there, not in components.
