@@ -287,21 +287,6 @@ function Landing() {
               Check your design resume, match it to a job, and improve your bullets using your own facts.
               Keep a master resume and tailored role variants with Power Searcher.
             </p>
-            <ul className="hidden flex-wrap gap-2 sm:flex">
-              {[
-                ["8", "Design dimensions"],
-                ["AI", "Fact-grounded rewrites"],
-                ["PDF", "& Word exports with a pass"],
-              ].map(([n, t]) => (
-                <li
-                  key={t}
-                  className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm shadow-sheet"
-                >
-                  <span className="font-mono font-semibold text-primary">{n}</span>
-                  <span className="text-muted-foreground">{t}</span>
-                </li>
-              ))}
-            </ul>
             <div className="flex flex-wrap items-center gap-3">
               <Button asChild size="lg" className="bg-gradient-primary shadow-glow">
                 <Link to="/check" search={{ job: undefined }}>
@@ -312,21 +297,10 @@ function Landing() {
                 <Link to="/pass">Explore passes</Link>
               </Button>
             </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border bg-card px-4 py-3 text-sm shadow-sheet">
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-success" />
-                <b>1st audit free</b>
-                <span className="text-muted-foreground">· no signup</span>
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-xs font-semibold text-primary">
-                  Paid passes
-                </span>
-                <span className="text-muted-foreground">
-                  to verify edits & export · no auto-renewal
-                </span>
-              </span>
-            </div>
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+              <CheckCircle2 className="h-4 w-4 text-success" />
+              <span><b className="font-medium text-foreground">First audit free</b> · no signup · passes never auto-renew</span>
+            </p>
           </div>
           <div className="rounded-2xl border bg-card p-6 shadow-glow">
             <div className="flex items-center justify-between">
@@ -347,12 +321,12 @@ function Landing() {
               <div className="flex-1 text-sm">
                 <p className="font-medium">Overall design score</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Weighted across all 8 dimensions, then re-scored on every ATS engine below.
+                  Weighted across 8 design dimensions for your level.
                 </p>
               </div>
             </div>
             <div className="mt-5 grid gap-x-6 gap-y-2 sm:grid-cols-2">
-              {FTI_DIMENSIONS.map((d) => {
+              {FTI_DIMENSIONS.slice(0, 4).map((d) => {
                 const v = SAMPLE[d.id] ?? 0;
                 return (
                   <div key={d.id}>
@@ -370,28 +344,6 @@ function Landing() {
                 );
               })}
             </div>
-            <div className="mt-5 flex flex-wrap gap-1.5">
-              {[
-                ["Taleo", 62],
-                ["Workday", 71],
-                ["iCIMS", 69],
-                ["SuccessFactors", 68],
-                ["Lever", 77],
-                ["Greenhouse", 80],
-                ["BambooHR", 79],
-                ["Ashby", 84],
-              ].map(([a, v]) => (
-                <span
-                  key={a}
-                  className="rounded-md border bg-secondary px-2 py-1 font-mono text-[11px]"
-                >
-                  {a} {v}
-                </span>
-              ))}
-            </div>
-            <p className="mt-2 text-[11px] text-muted-foreground">
-              All 8 engines, scored separately on one resume.
-            </p>
             <blockquote className="mt-5 border-l-2 border-primary pl-3 text-sm text-muted-foreground">
               “Led the design system migration across 4 product teams, cutting UI defects 32%.”
               <span className="mt-1 block text-xs text-success">✓ Verified verbatim in resume</span>
@@ -541,23 +493,12 @@ function Landing() {
             </Button>
           </div>
         </div>
-        <div className="mt-5 rounded-xl border bg-card px-5 py-4 text-center shadow-sheet">
-          <p className="flex flex-wrap items-center justify-center gap-2 text-sm font-medium">
-            <Globe className="h-4 w-4 text-primary" />
-            International cards accepted worldwide · UPI for India
-          </p>
-          <p className="mx-auto mt-1 max-w-2xl text-xs leading-relaxed text-muted-foreground">
-            Charged in INR. USD amounts are indicative; your bank sets the exchange rate and may add fees. Available card methods appear in Razorpay.
-          </p>
-        </div>
-        <div className="mt-10 overflow-hidden rounded-2xl border bg-card">
-          <div className="border-b bg-muted/40 px-6 py-4">
-            <h3 className="text-lg font-semibold">Free and paid passes, side by side</h3>
-            <p className="text-sm text-muted-foreground">
-              Start free. Pay once only if you want more. Each pass ends on its own date and never
-              charges you again.
-            </p>
-          </div>
+        <details className="group mt-8 overflow-hidden rounded-2xl border bg-card">
+          <summary className="flex h-12 cursor-pointer list-none items-center justify-between px-6 text-sm font-medium [&::-webkit-details-marker]:hidden">
+            Compare all pass features
+            <ArrowRight className="h-4 w-4 transition group-open:rotate-90" />
+          </summary>
+          <div className="border-t" />
           <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <thead>
@@ -599,7 +540,7 @@ function Landing() {
             </tbody>
           </table>
           </div>
-        </div>
+        </details>
         <div className="mt-8 text-center">
           <Button asChild size="lg" className="bg-gradient-primary shadow-glow">
             <Link to="/check" search={{ job: undefined }}>
@@ -616,7 +557,7 @@ function Landing() {
           {pillars.map(({ icon: I, t, d }) => (
             <div
               key={t}
-              className="rounded-xl border bg-card p-6 shadow-sheet transition hover:-translate-y-0.5 hover:border-primary/40"
+              className="border-t pt-6"
             >
               <div className="grid h-10 w-10 place-items-center rounded-lg bg-accent text-accent-foreground">
                 <I className="h-5 w-5" />
@@ -714,33 +655,6 @@ function Landing() {
         {tab === "ats" && <Engines />}
       </section>
 
-      <section className="w-full px-4 sm:px-6 lg:px-10">
-        <p className="text-sm font-medium text-primary">How we compare</p>
-        <h2 className="mt-2 text-3xl">Generic scanners vs. FutureTalent</h2>
-        <div className="mt-8 overflow-x-auto rounded-xl border bg-card shadow-sheet">
-          <table className="w-full text-sm">
-            <thead className="bg-secondary text-left">
-              <tr>
-                <th className="p-4 font-medium"></th>
-                <th className="p-4 font-medium text-muted-foreground">Generic tools</th>
-                <th className="p-4 font-medium text-primary">FutureTalent</th>
-              </tr>
-            </thead>
-            <tbody>
-              {compare.map(([k, a, b]) => (
-                <tr key={k} className="border-t">
-                  <td className="p-4 font-medium">{k}</td>
-                  <td className="p-4 text-muted-foreground">{a}</td>
-                  <td className="p-4">
-                    <CheckCircle2 className="mr-2 inline h-4 w-4 text-success" />
-                    {b}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
 
       <section className="w-full px-4 sm:px-6 lg:px-10">
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card p-6 shadow-sheet">

@@ -62,8 +62,11 @@ export function FtiReport({
           </div>
           <ScoreRing value={total} label="FTI score" tone="ink" />
         </div>
-        <section aria-label="How your score is made" className="border-t px-6 py-4">
-          <h3 className="text-sm font-semibold">How your score is made</h3>
+        <details aria-label="How your score is made" className="group border-t px-6 py-3">
+          <summary className="flex h-10 cursor-pointer list-none items-center justify-between text-sm font-medium [&::-webkit-details-marker]:hidden">
+            <span>How your score is made <span className="font-normal text-muted-foreground">· AI finds evidence, the rubric sets 100% of the number</span></span>
+            <ArrowRight className="h-4 w-4 shrink-0 transition group-open:rotate-90" />
+          </summary>
           <ol className="mt-3 grid gap-3 sm:grid-cols-3">
             {[
               ["1 · AI reads", "Finds and quotes lines from your resume. It never gives a number."],
@@ -77,7 +80,7 @@ export function FtiReport({
             ))}
           </ol>
           <p className="mt-3 text-xs text-muted-foreground"><strong className="text-foreground">AI: 0% of the score</strong> — it only finds evidence. <strong className="text-foreground">Rubric: 100% of every number.</strong></p>
-        </section>
+        </details>
         <WeightLens
           level={level}
           onLevel={setLevel}
@@ -101,7 +104,6 @@ export function FtiReport({
           </ul>}
           {weak.length > 3 && <p className="text-xs text-muted-foreground">{weak.length - 3} more dimension gaps in the queue.</p>}
           <Button className="h-10 max-w-full whitespace-normal" onClick={onFix ?? navigateQueue}>{weak.length ? "Review gaps in Priority queue" : "Review Priority queue"}<ArrowRight className="shrink-0" /></Button>
-          <p className="text-xs text-muted-foreground">Changing weights alone does not close gaps. The queue keeps its level-based order; no resume edits are applied automatically.</p>
         </section>
         <div className="grid grid-cols-1 divide-y border-t bg-muted/40 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
           <Stat k="Verified dimensions" v={`${verified} / 8`} />
@@ -138,12 +140,6 @@ export function FtiReport({
                         </span>
                       </div>
                     </div>
-                    <p className="text-[11px] leading-relaxed text-muted-foreground">
-                      {d.skills.join(" · ")}
-                    </p>
-                    <p className="rounded-md bg-secondary px-3 py-2 text-xs leading-relaxed text-secondary-foreground">
-                      <strong>Evidence expected at {level}:</strong> {d.expectations[level]}
-                    </p>
                     <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                       <div
                         className={`h-full rounded-full ${b.bar}`}
@@ -163,6 +159,14 @@ export function FtiReport({
                       </p>
                     )}
                     {d.quotes[0] && d.score < 60 && <p className="text-xs text-muted-foreground">Evidence to strengthen: {d.tip}</p>}
+                    <details className="group text-xs">
+                      <summary className="flex h-9 cursor-pointer list-none items-center gap-1.5 font-medium text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+                        <ArrowRight className="h-3.5 w-3.5 transition group-open:rotate-90" />
+                        What's expected at {level}
+                      </summary>
+                      <p className="mt-1 rounded-md bg-secondary px-3 py-2 leading-relaxed text-secondary-foreground">{d.expectations[level]}</p>
+                      <p className="mt-2 leading-relaxed text-muted-foreground">Skills checked: {d.skills.join(" · ")}</p>
+                    </details>
                   </Card>
                 );
               })}
