@@ -18,6 +18,7 @@ import { PlanBadge } from "@/components/PassStatus";
 import { Footer } from "@/components/trust/Trust";
 import { supabase } from "@/integrations/supabase/client";
 import { q } from "@/lib/db";
+import { clearLocalResumeData } from "@/lib/sign-out-cleanup";
 import { useNavigate } from "@tanstack/react-router";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -142,6 +143,7 @@ function RootComponent() {
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      if (event === "SIGNED_OUT") { queryClient.clear(); void clearLocalResumeData(); }
       router.invalidate();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
     });
@@ -168,6 +170,7 @@ function Header() {
   const signOut = async () => {
     await queryClient.cancelQueries();
     queryClient.clear();
+    await clearLocalResumeData();
     await supabase.auth.signOut();
     nav({ to: "/auth", replace: true });
   };

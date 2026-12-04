@@ -90,3 +90,16 @@ export async function findUploadedDocument(original: string): Promise<UploadedDo
     return null;
   }
 }
+/** Sign-out: drop in-memory and cached original uploads so the next person sees nothing. */
+export async function forgetUploadedDocuments() {
+  current = null;
+  documents.clear();
+  try {
+    const db = await openCache();
+    await new Promise<void>((resolve) => {
+      const tx = db.transaction("uploads", "readwrite");
+      tx.objectStore("uploads").clear();
+      tx.oncomplete = tx.onerror = () => { db.close(); resolve(); };
+    });
+  } catch { /* storage unavailable */ }
+}
