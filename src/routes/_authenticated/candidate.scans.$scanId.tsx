@@ -39,6 +39,18 @@ export const Route = createFileRoute("/_authenticated/candidate/scans/$scanId")(
   component: ScanResult,
 });
 
+function ReportHeader({ subtitle, onConfirm }: { subtitle: string; onConfirm: () => void }) {
+  return (
+    <header className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+      <div className="min-w-0">
+        <h1 className="text-xl font-semibold">Resume check</h1>
+        <p className="mt-0.5 break-words text-xs text-muted-foreground">{subtitle}</p>
+      </div>
+      <NewCheckButton note="Your current check stays saved in your history. Unsaved edits here will be lost." onConfirm={onConfirm} />
+    </header>
+  );
+}
+
 function ScanResult() {
   const { scanId } = Route.useParams();
   const nav = useNavigate();
@@ -57,98 +69,121 @@ function ScanResult() {
       </p>
     );
   const { job, cand } = scanToPair(s);
-  const ev = evaluate(job, verified ?? cand);
+  const current = verified ?? cand;
+  const ev = evaluate(job, current);
   const tips = resumeTips(job, cand);
+  const risks = formatRisks(s.resume_text ?? "").length;
+  const startNew = () => nav({ to: "/candidate" });
+  const editor = (
+    <LiveEditor compact key={scanId} job={job} cand={cand} resume={s.resume_text ?? ""} onRescored={setVerified} initialSession={handoff} onSessionChange={() => clearEditorHandoff()} />
+  );
+
   if (!s.job_description.trim())
     return (
-      <div className="space-y-6">
-        <div className="flex justify-end">
-          <NewCheckButton note="Your current check stays saved in your history. Unsaved edits here will be lost." onConfirm={() => nav({ to: "/candidate" })} />
-        </div>
-        <FtiReport c={verified ?? cand} />
+      <div className="w-full space-y-4">
+        <ReportHeader subtitle={current.name || "Your design resume"} onConfirm={startNew} />
+        <ReportTabs journey stacked tabs={[
+          {
+            id: "profile",
+            label: "Your score",
+            content: <>
+              <QuickVerdict c={current} risks={risks} />
+              <details className="rounded-xl border bg-card">
+                <summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">See the full 8-dimension breakdown</summary>
+                <div className="border-t p-5"><FtiReport c={current} fixLabel="Next: fix these gaps" /></div>
+              </details>
+            </>,
+          },
+          { id: "fix", label: "Fix, rescore & download", content: editor },
+        ]} />
         <BusinessPlaybook />
-        <LiveEditor key={scanId} job={job} cand={cand} resume={s.resume_text ?? ""} onRescored={setVerified} initialSession={handoff} onSessionChange={() => clearEditorHandoff()} />
       </div>
     );
+
   return (
-    <div className="space-y-6">
-      <div className="flex justify-end">
-        <NewCheckButton note="Your current check stays saved in your history. Unsaved edits here will be lost." onConfirm={() => nav({ to: "/candidate" })} />
-      </div>
-      <Card className="flex flex-wrap items-center justify-between gap-6">
-        <div>
-          <p className="text-sm text-muted-foreground">Your fit for</p>
-          <h1 className="font-display text-3xl">{s.job_title}</h1>
-          <div className="mt-2">
-            <StatusBadge status={ev.status} />
-          </div>
-        </div>
-        <ScoreHeader job={job} c={verified ?? cand} />
-      </Card>
-      <BusinessPlaybook />
+    <div className="w-full space-y-4">
+      <ReportHeader subtitle={s.job_title} onConfirm={startNew} />
       <ReportTabs
         journey
+        stacked
         tabs={[
-          { id: "profile", label: "1 · Your score", content: <><QuickVerdict c={verified ?? cand} risks={formatRisks(s.resume_text ?? "").length} /><details className="rounded-xl border bg-card"><summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">See the full 8-dimension breakdown</summary><div className="border-t p-5"><FtiReport c={verified ?? cand} fixLabel="Next: fix these gaps" /></div></details></> },
+          {
+            id: "profile",
+            label: "Your score",
+            content: <>
+              <QuickVerdict c={current} risks={risks} />
+              <Card className="flex flex-wrap items-center justify-between gap-4 p-4">
+                <div>
+                  <p className="text-xs text-muted-foreground">Role fit result</p>
+                  <div className="mt-2"><StatusBadge status={ev.status} /></div>
+                </div>
+                <ScoreHeader job={job} c={current} />
+              </Card>
+              <details className="rounded-xl border bg-card">
+                <summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">See the full 8-dimension breakdown</summary>
+                <div className="border-t p-5"><FtiReport c={current} fixLabel="Next: fix these gaps" /></div>
+              </details>
+            </>,
+          },
           {
             id: "fix",
-            label: "2 · Fix, rescore & download",
-            content: (
-              <>
-                <LiveEditor key={scanId} job={job} cand={cand} resume={s.resume_text ?? ""} onRescored={setVerified} initialSession={handoff} onSessionChange={() => clearEditorHandoff()} />
-                <Card>
-                  <h2 className="mb-1 font-display text-lg">How to improve your resume</h2>
-                  <p className="mb-4 text-xs text-muted-foreground">Ordered by impact.</p>
-                  {tips.length === 0 ? (
-                    <p className="text-sm">Your resume shows strong evidence across the board.</p>
-                  ) : (
-                    <ol className="divide-y">
-                      {tips.slice(0, 6).map((t, i) => (
-                        <li key={i} className="flex gap-4 py-3 text-sm">
-                          <span className="font-mono text-xs text-muted-foreground">
-                            {String(i + 1).padStart(2, "0")}
-                          </span>
-                          <div>
-                            <p className="font-medium">
-                              {t.title}
-                              {t.kind === "requirement" && (
-                                <span className="ml-2 font-mono text-[10px] uppercase text-destructive">
-                                  must-have
-                                </span>
-                              )}
-                            </p>
-                            <p className="mt-0.5 text-muted-foreground">{t.detail}</p>
-                          </div>
-                        </li>
-                      ))}
-                    </ol>
-                  )}
-                </Card>
-              </>
-            ),
+            label: "Fix, rescore & download",
+            content: <>
+              {editor}
+              <Card>
+                <h2 className="mb-1 font-display text-lg">How to improve your resume</h2>
+                <p className="mb-4 text-xs text-muted-foreground">Ordered by impact.</p>
+                {tips.length === 0 ? (
+                  <p className="text-sm">Your resume shows strong evidence across the board.</p>
+                ) : (
+                  <ol className="divide-y">
+                    {tips.slice(0, 6).map((tip, index) => (
+                      <li key={index} className="flex gap-4 py-3 text-sm">
+                        <span className="font-mono text-xs text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
+                        <div>
+                          <p className="font-medium">
+                            {tip.title}
+                            {tip.kind === "requirement" && <span className="ml-2 font-mono text-[10px] uppercase text-destructive">must-have</span>}
+                          </p>
+                          <p className="mt-0.5 text-muted-foreground">{tip.detail}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </Card>
+            </>,
           },
           {
             id: "ats",
             label: "8 ATS engines",
-            content: (
-              <>
+            content: <details className="rounded-xl border bg-card">
+              <summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">8 ATS engines</summary>
+              <div className="space-y-6 border-t p-5">
                 <AtsTarget job={job} c={cand} resume={s.resume_text ?? ""} />
                 <AtsSimulator job={job} c={cand} />
-              </>
-            ),
+              </div>
+            </details>,
           },
           {
             id: "role",
             label: "The role",
-            content: <JobDiagnostics title={s.job_title} description={s.job_description} />,
+            content: <details className="rounded-xl border bg-card">
+              <summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">The role</summary>
+              <div className="border-t p-5"><JobDiagnostics title={s.job_title} description={s.job_description} /></div>
+            </details>,
           },
           {
             id: "evidence",
             label: "Evidence",
-            content: <ScoreDetails job={job} c={cand} audience="candidate" />,
+            content: <details className="rounded-xl border bg-card">
+              <summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">Evidence</summary>
+              <div className="border-t p-5"><ScoreDetails job={job} c={cand} audience="candidate" /></div>
+            </details>,
           },
         ]}
       />
+      <BusinessPlaybook />
       <p className="text-xs text-muted-foreground">
         Scores use a balanced policy. Each employer may weigh things differently. AI only finds
         quotes from your resume; scores come from fixed, published rules.

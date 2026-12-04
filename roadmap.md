@@ -1,4 +1,9 @@
 # Roadmap
+- [x] Check-page step 1: one live allowance source and accurate refresh behavior.
+- [x] Check-page step 2: prominent confirmed New check action; guest replacement and saved-history preservation verified.
+- [x] Check-page step 3: compact header/progress strip and continuous score-to-fix flow without score/fix sub-tabs; guest and real saved reports verified on desktop/mobile.
+- [ ] Check-page step 4: tighten the eight-rubric presentation (waiting for owner permission).
+- [ ] Check-page step 5: correct the "8 ATS engines" claim so it describes simulated profiles rather than real engine integrations (waiting for owner permission).
 - [x] Make resume check Studio-first with three focused tabs, compact editing status, and no promotional banners in the editing view; real upload, Apply, tab-switch draft retention, reload recovery and desktop/mobile verified; 49 regression tests pass.
 - [x] Show prices in INR or USD by visitor location (edge country, then time zone) with a remembered INR/USD toggle on homepage and checkout; charges stay INR.
 - [x] Simplify the benchmark card copy; ladder guidance moved behind a disclosure. Scoring unchanged.

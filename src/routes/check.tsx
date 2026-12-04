@@ -163,10 +163,10 @@ function CheckPage() {
     const risks = formatRisks(result.resume);
     return (
       <div className="w-full space-y-4">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
           <div className="min-w-0">
-            <h1 className="text-2xl font-semibold">Resume studio</h1>
-            <p className="mt-1 break-words text-sm text-muted-foreground">
+            <h1 className="text-xl font-semibold">Resume check</h1>
+            <p className="mt-0.5 break-words text-xs text-muted-foreground">
               {roleMode ? result.jobTitle : current.name || "Your design resume"}
             </p>
           </div>
@@ -175,7 +175,7 @@ function CheckPage() {
             window.scrollTo({ top: 0 });
           }} />
         </header>
-        <ReportTabs journey tabs={[
+        <ReportTabs journey stacked tabs={[
           {
             id: "profile", label: "1 · Your score",
             content: <>
@@ -221,7 +221,6 @@ function CheckPage() {
               </details>
             </section></div>
               </details>
-              <BusinessPlaybook />
             </>,
           },
           {
@@ -229,6 +228,7 @@ function CheckPage() {
             content: <LiveEditor compact key={result.createdAt} job={job} cand={cand} resume={result.resume} onRescored={setVerified} initialSession={result.editor} onSessionChange={(state) => saveGuestEditor(result.createdAt, state)} />,
           },
         ]} />
+        <BusinessPlaybook />
       </div>
     );
   }

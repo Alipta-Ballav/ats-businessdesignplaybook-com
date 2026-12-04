@@ -31,3 +31,15 @@ it("retains both an unapplied proposal and applied resume across audit and parsi
   fireEvent.click(screen.getByRole("tab", { name: "Fix & polish" }));
   expect(screen.getByLabelText("Applied resume")).toHaveTextContent("Conducted five interviews");
 });
+
+it("keeps the draft usable while the score remains visible in the continuous flow", () => {
+  render(<ReportTabs stacked journey tabs={[
+    { id: "profile", label: "Score", content: <p>Score summary</p> },
+    { id: "fix", label: "Fix", content: <Draft /> },
+  ]} />);
+  expect(screen.getByText("Score summary")).toBeVisible();
+  fireEvent.change(screen.getByRole("textbox", { name: "Proposal" }), { target: { value: "Led eight customer interviews" } });
+  fireEvent.click(screen.getByRole("button", { name: /^Apply$/ }));
+  expect(screen.getByLabelText("Applied resume")).toHaveTextContent("Led eight customer interviews");
+  expect(screen.getByRole("textbox", { name: "Proposal" })).toHaveValue("Led eight customer interviews");
+});
