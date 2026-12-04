@@ -19,7 +19,7 @@ import { ReportTabs } from "@/components/ReportTabs";
 import { QuickVerdict } from "@/components/QuickVerdict";
 import { BusinessPlaybook } from "@/components/BusinessPlaybook";
 import { PaywallModal } from "@/components/PaywallModal";
-import { usePro, passAllowance, recordPassScan } from "@/lib/pro";
+import { usePro, passAllowance } from "@/lib/pro";
 import { FREE_SCANS, canScan, countScan, scansUsed } from "@/lib/plans";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle2, Loader2, RotateCcw, ScanText, Target } from "lucide-react";

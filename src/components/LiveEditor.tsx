@@ -22,12 +22,12 @@ import { CareerAgent } from "@/components/CareerAgent";
 import { resumeConversationKey, type AgentMessage } from "@/lib/career-agent";
 import { PaywallModal } from "@/components/PaywallModal";
 import { ResumeWorkspace } from "@/components/ResumeWorkspace";
-import { readResumeGuest } from "@/lib/evaluate.functions";
+import { verifyRescore } from "@/lib/evaluate.functions";
 import { suggestRewrite } from "@/lib/rewrite.functions";
 import { applySuggestion, buildQueue, cleanLine, headlineScore, insertionLocations, TIERS, type Suggestion, type Tier } from "@/lib/fixer";
 import { estimateCandidate, fixesUsed, proposalFlags, revertFix, type FixEntry } from "@/lib/editor";
 import { downloadResumeDocx, resumeBlocks } from "@/lib/export-docx";
-import { usePro, usePowerPass, passAllowance, recordPassScan } from "@/lib/pro";
+import { usePro, usePowerPass, passAllowance } from "@/lib/pro";
 import { PAID_HINT } from "@/lib/features";
 import { FREE_FIXES, PLANS, planTerms, canApplyFix, canDownloadWord, canRescore } from "@/lib/plans";
 import { numberSteps } from "@/lib/queue-steps";
@@ -83,7 +83,7 @@ export function LiveEditor(props: LiveEditorProps) {
   </ResumeWorkspace>;
 }
 function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescored, initialSession, onSessionChange, onBackToList, toolbar, compact = false }: LiveEditorProps & { toolbar: ReactNode }) {
-  const read = useServerFn(readResumeGuest);
+  const read = useServerFn(verifyRescore);
   const ai = useServerFn(suggestRewrite);
   const pro = usePro();
   const power = usePowerPass();
@@ -323,7 +323,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
     }
     setBusy("score");
     try {
-      const ev = await read({
+      const { evidence: ev, left } = await read({
         data: {
           resume: draft,
           jobTitle: job.title,
@@ -352,10 +352,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
         dims: job.description.trim() ? [] : after.map((d, i) => ({ name: d.name, from: before[i]?.score ?? 0, to: d.score })).filter((d) => d.from !== d.to),
       });
       onRescored?.(c);
-      if (allowed !== null) {
-        await recordPassScan();
-        setPassLeft(allowed - 1);
-      }
+      setPassLeft(left);
     } catch (e) {
       toast.error((e as Error).message);
     }

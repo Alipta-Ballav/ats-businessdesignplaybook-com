@@ -21,6 +21,8 @@ export const readResume = createServerFn({ method: "POST" })
     return { ...d, requirements: Array.isArray(d.requirements) ? d.requirements : [] };
   })
   .handler(async ({ data }) => {
+    const { checkFreeScanLimit } = await import("./rate-limit.server");
+    await checkFreeScanLimit();
     const { extractEvidence } = await import("./ai/extract.server");
     const raw = await extractEvidence(data);
     if (data.requirements.length) raw.requirements = data.requirements;
@@ -48,8 +50,32 @@ export const readResumeGuest = createServerFn({ method: "POST" })
     };
   })
   .handler(async ({ data }) => {
+    const { checkFreeScanLimit } = await import("./rate-limit.server");
+    await checkFreeScanLimit();
     const { extractEvidence } = await import("./ai/extract.server");
     const raw = await extractEvidence(data);
     if (data.requirements.length) raw.requirements = data.requirements;
     return normalizeExtraction(raw, data.resume);
+  });
+
+/** Paid "Verify final score": pass and remaining scans are checked here and usage is recorded here, never trusted from the browser. */
+export const verifyRescore = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: Input) => {
+    if (typeof d?.resume !== "string" || d.resume.trim().length < 80 || d.resume.length > 30000)
+      throw new Error("Resume text is missing or too long.");
+    if (typeof d.jobDescription !== "string" || d.jobDescription.length > 10000 || typeof d.jobTitle !== "string" || d.jobTitle.length > 200)
+      throw new Error("Missing job details.");
+    return { resume: d.resume, jobTitle: d.jobTitle, jobDescription: d.jobDescription, requirements: Array.isArray(d.requirements) ? d.requirements.slice(0, 12) : [] };
+  })
+  .handler(async ({ data, context }) => {
+    const { serverAllowance } = await import("./entitlement.server");
+    const left = await serverAllowance(context.supabase, context.userId);
+    if (left === 0) throw new Error("A Job Hunt or Power Searcher Pass with scans left is needed to verify your score.");
+    const { extractEvidence } = await import("./ai/extract.server");
+    const raw = await extractEvidence(data);
+    if (data.requirements.length) raw.requirements = data.requirements;
+    const evidence = normalizeExtraction(raw, data.resume);
+    if (left !== null) await context.supabase.from("pass_scans").insert({ user_id: context.userId });
+    return { evidence, left: left === null ? null : left - 1 };
   });

@@ -90,6 +90,25 @@ export type Database = {
         }
         Relationships: []
       }
+      free_scan_log: {
+        Row: {
+          created_at: string
+          id: string
+          visitor: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          visitor: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          visitor?: string
+        }
+        Relationships: []
+      }
       jobs: {
         Row: {
           created_at: string
