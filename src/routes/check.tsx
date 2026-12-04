@@ -19,8 +19,8 @@ import { ReportTabs } from "@/components/ReportTabs";
 import { QuickVerdict } from "@/components/QuickVerdict";
 import { BusinessPlaybook } from "@/components/BusinessPlaybook";
 import { PaywallModal } from "@/components/PaywallModal";
-import { usePro, passAllowance } from "@/lib/pro";
-import { FREE_SCANS, PASS_MATCHES, POWER_MATCHES, canScan, countScan, scansUsed } from "@/lib/plans";
+import { usePro, usePassAllowance, notifyProChanged } from "@/lib/pro";
+import { PASS_MATCHES, POWER_MATCHES } from "@/lib/plans";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle2, Loader2, RotateCcw, ScanText, Target } from "lucide-react";
 
@@ -92,29 +92,9 @@ function CheckPage() {
   useEffect(() => setVerified(null), [result]);
   const read = useServerFn(readResumeGuest);
   const readMatch = useServerFn(readResume);
-  const [matchesLeft, setMatchesLeft] = useState<number | null>(0);
+  const matchesLeft = usePassAllowance("job_match");
   const [matchWall, setMatchWall] = useState(false);
   const pro = usePro();
-  const [wall, setWall] = useState(false);
-  const [used, setUsed] = useState(0);
-  const [left, setLeft] = useState<number | null>(0);
-  const [renew, setRenew] = useState(false);
-  useEffect(() => {
-    const on = () => {
-      void passAllowance().then(setLeft);
-    };
-    window.addEventListener("ft-pro-changed", on);
-    return () => window.removeEventListener("ft-pro-changed", on);
-  }, []);
-  useEffect(() => {
-    setUsed(scansUsed());
-  }, []);
-  useEffect(() => {
-    if (pro) {
-      void passAllowance().then(setLeft);
-      void passAllowance("job_match").then(setMatchesLeft);
-    }
-  }, [pro]);
   useEffect(() => {
     // Job matching is a pass feature: prefill always, switch mode only for pass holders.
     if (picked) {
@@ -161,9 +141,7 @@ function CheckPage() {
         createdAt: new Date().toISOString(),
       };
       saveGuestScan(g);
-      if (!prof) void passAllowance("job_match").then(setMatchesLeft);
-      countScan();
-      setUsed(scansUsed());
+      if (!prof) notifyProChanged();
       setResult(g);
       window.__lovableEvents?.track?.("project.report_opened", {
         mode: prof ? "generic" : "job_target",
@@ -290,13 +268,13 @@ function CheckPage() {
           size="sm"
           variant={mode === "role" ? "outline" : "ghost"}
           aria-pressed={mode === "role"}
-          onClick={() => (pro ? setMode("role") : setMatchWall(true))}
+          onClick={() => (pro && matchesLeft !== 0 ? setMode("role") : setMatchWall(true))}
           className="text-xs sm:text-sm"
         >
           <Target />
           Match to a job
           <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
-            {pro ? (matchesLeft === null ? "Pass" : `${matchesLeft} left`) : "Pass"}
+            {!pro ? "Pass" : matchesLeft === undefined ? "…" : matchesLeft === null ? "Pass" : `${matchesLeft} left`}
           </span>
         </Button>
       </div>
@@ -367,18 +345,6 @@ function CheckPage() {
         open={matchWall}
         onOpenChange={setMatchWall}
         reason={`Matching your resume to a job description is part of a pass: ${PASS_MATCHES} job matches with the Job Hunt Pass, ${POWER_MATCHES} with the Power Searcher Pass. Your free profile audit stays free.`}
-      />
-      <PaywallModal
-        open={wall}
-        onOpenChange={(o) => {
-          setWall(o);
-          if (!o) setRenew(false);
-        }}
-        reason={
-          renew
-            ? "You've used all 5 scans in your pass. Renew for ₹99 to add 5 more verified scores and 30 days of access."
-            : "You have used your free scan. The ₹99 Job Hunt Pass unlocks 5 scans, verified rescoring and Word downloads for 30 days."
-        }
       />
     </div>
   );

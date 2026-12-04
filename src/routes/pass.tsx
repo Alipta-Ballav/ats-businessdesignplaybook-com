@@ -54,7 +54,11 @@ function PassPage() {
     };
     void load();
     window.addEventListener(PRO_EVENT, load);
-    return () => window.removeEventListener(PRO_EVENT, load);
+    window.addEventListener("focus", load);
+    return () => {
+      window.removeEventListener(PRO_EVENT, load);
+      window.removeEventListener("focus", load);
+    };
   }, []);
   const active = pays.filter((p) => hasPaidAccess(p));
   const expiry = active
@@ -65,7 +69,7 @@ function PassPage() {
     : left === null
       ? "No score limit on this account"
       : active.length
-        ? `${left} of ${active.reduce((n, p) => n + planTerms(p.plan).scans, 0)} scans left · expires ${new Date(expiry!).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`
+        ? `${left} of ${active.reduce((n, p) => n + planTerms(p.plan).scans, 0)} verified rescores left · expires ${new Date(expiry!).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`
         : pays.length
           ? "Your pass has expired"
           : "You don't have a pass yet";

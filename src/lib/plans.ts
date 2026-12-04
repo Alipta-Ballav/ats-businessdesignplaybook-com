@@ -107,10 +107,6 @@ export function hasPaidAccess(payment: AccessPayment, now = Date.now()): boolean
   const paidAt = Date.parse(payment.paid_at);
   return Number.isFinite(paidAt) && now >= paidAt && now < paidAt + PASS_DURATION_MS;
 }
-const KEY = "ft-scans-used";
-export const scansUsed = () =>
-  typeof window === "undefined" ? 0 : Number(localStorage.getItem(KEY) ?? 0) || 0;
-export const countScan = () => localStorage.setItem(KEY, String(scansUsed() + 1));
 
 /** A 30-day pass includes PASS_SCANS new scans counted from the pass start; admins are uncapped. */
 export function passScansLeft(scansSincePass: number, activePasses: number | string[] = 1) {

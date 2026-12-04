@@ -7,3 +7,4 @@
 
 - Verified rescoring goes through verifyRescore, which checks the pass allowance (entitlement.server.ts) and records pass_scans on the server; free checks are capped per hashed IP per day (rate-limit.server.ts) — paid features must not rely on browser gates.
 - Job-description matches are a separate per-pass allowance (pass_scans.kind = job_match), checked and recorded in readResume; readResumeGuest refuses job descriptions — matches can't be unlocked from the browser.
+- Pass counts on every screen come from usePassAllowance/usePassStatus (pro.ts), which reload on PRO_EVENT, focus and sign-in; anything that uses a rescore or job match calls notifyProChanged — keeps header, editor, check and pass page counts identical after refresh.

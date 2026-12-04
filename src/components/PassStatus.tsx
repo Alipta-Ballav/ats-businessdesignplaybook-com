@@ -18,7 +18,7 @@ export function PlanBadge() {
   const s = usePassStatus();
   if (!s) return null;
   const paid = s.tier === "power" || s.tier === "job_hunt";
-  const detail = paid ? `${s.left ?? 0} scans left · ${s.daysLeft}d` : null;
+  const detail = paid ? `${s.left ?? 0} rescores left · ${s.daysLeft}d` : null;
   return (
     <Link
       to="/pass"
@@ -58,7 +58,7 @@ export function PassCard() {
       </div>
       {paid && (
         <dl className="grid grid-cols-2 gap-3 text-sm">
-          <div className="rounded-md bg-muted/50 p-3"><dt className="text-xs text-muted-foreground">Scans left</dt><dd className="mt-1 font-mono text-lg font-semibold">{s.left ?? 0}</dd></div>
+          <div className="rounded-md bg-muted/50 p-3"><dt className="text-xs text-muted-foreground">Rescores left</dt><dd className="mt-1 font-mono text-lg font-semibold">{s.left ?? 0}</dd></div>
           <div className="rounded-md bg-muted/50 p-3"><dt className="text-xs text-muted-foreground">Expires</dt><dd className="mt-1 font-mono text-sm font-semibold">{s.endsAt ? fmt(s.endsAt) : "—"}</dd><dd className="text-xs text-muted-foreground">{s.daysLeft} days left</dd></div>
         </dl>
       )}

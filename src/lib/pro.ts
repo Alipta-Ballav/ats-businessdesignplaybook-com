@@ -112,10 +112,29 @@ export async function passAllowance(kind: "rescore" | "job_match" = "rescore"): 
   const plans = active.map((p) => p.plan);
   return kind === "job_match" ? passMatchesLeft(count ?? 0, plans) : passScansLeft(count ?? 0, plans);
 }
-export async function recordPassScan() {
-  const { data: s } = await supabase.auth.getSession();
-  const uid = s.session?.user.id;
-  if (uid) await supabase.from("pass_scans").insert({ user_id: uid });
+/**
+ * Live pass allowance shared by every screen: undefined while loading, null = uncapped, else uses left.
+ * Reloads on PRO_EVENT (payment, rescore, job match), sign-in changes and window focus so all counts agree.
+ */
+export function usePassAllowance(kind: "rescore" | "job_match" = "rescore"): number | null | undefined {
+  const [left, setLeft] = useState<number | null | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    const load = () => {
+      void passAllowance(kind).then((n) => live && setLeft(n)).catch(() => undefined);
+    };
+    load();
+    window.addEventListener(PRO_EVENT, load);
+    window.addEventListener("focus", load);
+    const { data: sub } = supabase.auth.onAuthStateChange(() => load());
+    return () => {
+      live = false;
+      window.removeEventListener(PRO_EVENT, load);
+      window.removeEventListener("focus", load);
+      sub.subscription.unsubscribe();
+    };
+  }, [kind]);
+  return left;
 }
 
 /** Power Searcher entitlement (admins included) for the Multi-Resume Workspace. */
@@ -123,7 +142,7 @@ export function usePowerPass(): boolean | null {
   const [power, setPower] = useState<boolean | null>(null);
   useEffect(() => {
     let live = true;
-    void (async () => {
+    const load = async () => {
       const { data: s } = await supabase.auth.getSession();
       const uid = s.session?.user.id;
       if (!uid) return live && setPower(false);
@@ -134,9 +153,13 @@ export function usePowerPass(): boolean | null {
         .eq("user_id", uid)
         .eq("status", "completed");
       if (live) setPower(hasPowerAccess(data ?? []));
-    })();
+    };
+    void load();
+    const on = () => void load();
+    window.addEventListener(PRO_EVENT, on);
     return () => {
       live = false;
+      window.removeEventListener(PRO_EVENT, on);
     };
   }, []);
   return power;
@@ -160,8 +183,9 @@ export function usePassStatus(): PassStatus | null {
     };
     void load();
     window.addEventListener(PRO_EVENT, load);
+    window.addEventListener("focus", load);
     const { data: sub } = supabase.auth.onAuthStateChange(() => void load());
-    return () => { live = false; window.removeEventListener(PRO_EVENT, load); sub.subscription.unsubscribe(); };
+    return () => { live = false; window.removeEventListener(PRO_EVENT, load); window.removeEventListener("focus", load); sub.subscription.unsubscribe(); };
   }, []);
   return status;
 }

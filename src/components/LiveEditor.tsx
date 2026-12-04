@@ -27,7 +27,7 @@ import { suggestRewrite } from "@/lib/rewrite.functions";
 import { applySuggestion, buildQueue, cleanLine, headlineScore, insertionLocations, TIERS, type Suggestion, type Tier } from "@/lib/fixer";
 import { estimateCandidate, fixesUsed, proposalFlags, revertFix, type FixEntry } from "@/lib/editor";
 import { downloadResumeDocx, resumeBlocks } from "@/lib/export-docx";
-import { usePro, usePowerPass, passAllowance } from "@/lib/pro";
+import { usePro, usePowerPass, passAllowance, usePassAllowance, notifyProChanged } from "@/lib/pro";
 import { PAID_HINT } from "@/lib/features";
 import { FREE_FIXES, PLANS, planTerms, canApplyFix, canDownloadWord, canRescore } from "@/lib/plans";
 import { numberSteps } from "@/lib/queue-steps";
@@ -91,15 +91,9 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
   const renewalTerms = planTerms(renewalPlan);
   const renewalPrice = power ? PLANS.find((plan) => plan.id === renewalPlan)?.inr : undefined;
   const renewalOffer = `${power ? "Power Searcher" : "Job Hunt"} Pass${renewalPrice === undefined ? "" : ` · ₹${renewalPrice}`} · ${renewalTerms.scans} verified scores for ${renewalTerms.days} days`;
-  const [passLeft, setPassLeft] = useState<number | null>(null);
-  useEffect(() => {
-    if (pro) passAllowance().then(setPassLeft);
-    const on = () => {
-      void passAllowance().then(setPassLeft);
-    };
-    window.addEventListener("ft-pro-changed", on);
-    return () => window.removeEventListener("ft-pro-changed", on);
-  }, [pro]);
+  const liveLeft = usePassAllowance();
+  // Uncapped (null) and still-loading both hide the count; never flash 0 on refresh.
+  const passLeft = liveLeft === undefined ? null : liveLeft;
   const level = scoringLevel ?? inferLevel(cand.years, cand.role);
   const base = headlineScore(job, cand, level);
   const [draft, setDraft] = useState(initialSession?.draft ?? initialDraft ?? resume);
@@ -314,7 +308,6 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
       return;
     }
     const allowed = await passAllowance();
-    setPassLeft(allowed);
     if (allowed === 0) {
       setWall(
         `You've used all verified scans in your active passes. Renew your ${renewalOffer}.`,
@@ -323,7 +316,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
     }
     setBusy("score");
     try {
-      const { evidence: ev, left } = await read({
+      const { evidence: ev } = await read({
         data: {
           resume: draft,
           jobTitle: job.title,
@@ -352,7 +345,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
         dims: job.description.trim() ? [] : after.map((d, i) => ({ name: d.name, from: before[i]?.score ?? 0, to: d.score })).filter((d) => d.from !== d.to),
       });
       onRescored?.(c);
-      setPassLeft(left);
+      notifyProChanged();
     } catch (e) {
       toast.error((e as Error).message);
     }
@@ -924,7 +917,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               {lastResult.fixes} change{lastResult.fixes === 1 ? "" : "s"} checked by AI
-              {passLeft !== null ? ` · ${passLeft} scan${passLeft === 1 ? "" : "s"} left in your pass` : ""}
+              {passLeft !== null ? ` · ${passLeft} verified rescore${passLeft === 1 ? "" : "s"} left in your pass` : ""}
               {" "}· the score at the top of the page is updated too
             </p>
             {lastResult.dims.length > 0 && (
@@ -956,13 +949,13 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
               ? passLeft === null
                 ? "Verify final score"
                 : passLeft === 0
-                  ? "Verify final score · 0 scans left"
+                  ? "Verify final score · 0 rescores left"
                   : `Verify final score · uses 1 of ${passLeft} left`
               : `Verify final score · ${PAID_HINT.rescore}`}
         </Button>
         {pro && passLeft === 0 && (
           <p className="mt-2 text-center text-xs text-muted-foreground">
-            No scans left.{" "}
+            No verified rescores left.{" "}
             <a
               href="/pass"
               target="_blank"

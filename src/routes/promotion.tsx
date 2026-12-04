@@ -8,15 +8,12 @@ import { Button } from "@/components/ui/button";
 import { CareerNav } from "@/components/CareerNav";
 import { ResumeInput } from "@/components/ResumeInput";
 import { SaveResumeVersion } from "@/components/SaveResumeVersion";
-import { PaywallModal } from "@/components/PaywallModal";
 import { q, scanToPair } from "@/lib/db";
 import { careerQueries } from "@/lib/career/db";
 import { promotionAudit } from "@/lib/career/logic";
 import { careerHead } from "@/lib/career/meta";
 import { readResumeGuest } from "@/lib/evaluate.functions";
 import { LEVELS, inferLevel, type Candidate, type Job, type Level } from "@/lib/scoring";
-import { canScan, countScan, scansUsed } from "@/lib/plans";
-import { usePro } from "@/lib/pro";
 export const Route = createFileRoute("/promotion")({
   head: () =>
     careerHead(
@@ -36,9 +33,7 @@ function Promotion() {
   const [pair, setPair] = useState<{ candidate: Candidate; job: Job; text: string } | null>(null);
   const [level, setLevel] = useState<Level>("Staff / Principal Designer");
   const [busy, setBusy] = useState(false);
-  const [wall, setWall] = useState(false);
   const read = useServerFn(readResumeGuest);
-  const pro = usePro();
   const loadSaved = (id: string) => {
     if (!id) {
       setPair(null);
@@ -62,10 +57,6 @@ function Promotion() {
     setPair({ candidate: p.cand, job: p.job, text: scan.resume_text });
   };
   const audit = async () => {
-    if (!canScan(scansUsed(), pro)) {
-      setWall(true);
-      return;
-    }
     setBusy(true);
     try {
       const evidence = await read({
@@ -85,7 +76,6 @@ function Promotion() {
         createdAt: new Date().toISOString(),
       };
       setPair({ candidate: { ...evidence, id: "promotion", jobId: job.id }, job, text: resume });
-      countScan();
       window.__lovableEvents?.track?.("project.promotion_audited", { level });
     } catch (e) {
       toast.error((e as Error).message);
@@ -243,11 +233,6 @@ function Promotion() {
           />
         </div>
       )}
-      <PaywallModal
-        open={wall}
-        onOpenChange={setWall}
-        reason="Your free scan is used. Get 5 scans and all features for 30 days with the ₹99 Job Hunt Pass."
-      />
     </div>
   );
 }

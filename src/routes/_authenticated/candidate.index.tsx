@@ -16,8 +16,8 @@ import { Card, StatusBadge } from "@/components/ui-bits";
 import { useQueryClient } from "@tanstack/react-query";
 import { Trash2, ArrowRight, CheckCircle2, Loader2, ScanText, Target } from "lucide-react";
 import { PaywallModal } from "@/components/PaywallModal";
-import { usePro, passAllowance, recordPassScan } from "@/lib/pro";
-import { FREE_SCANS, canScan, countScan, scansUsed } from "@/lib/plans";
+import { usePro, usePassAllowance, notifyProChanged } from "@/lib/pro";
+import { PASS_MATCHES, POWER_MATCHES } from "@/lib/plans";
 
 export const Route = createFileRoute("/_authenticated/candidate/")({
   validateSearch: (s: Record<string, unknown>): { job?: string | undefined } => ({
@@ -116,26 +116,7 @@ function CandidateHome() {
 
   const pro = usePro();
   const [wall, setWall] = useState(false);
-  const [used, setUsed] = useState(0);
-  const [left, setLeft] = useState<number | null>(0);
-  const [matchesLeft, setMatchesLeft] = useState<number | null>(0);
-  const [renew, setRenew] = useState(false);
-  useEffect(() => {
-    const on = () => {
-      void passAllowance().then(setLeft);
-    };
-    window.addEventListener("ft-pro-changed", on);
-    return () => window.removeEventListener("ft-pro-changed", on);
-  }, []);
-  useEffect(() => {
-    setUsed(scansUsed());
-  }, []);
-  useEffect(() => {
-    if (pro) {
-      void passAllowance().then(setLeft);
-      void passAllowance("job_match").then(setMatchesLeft);
-    }
-  }, [pro]);
+  const matchesLeft = usePassAllowance("job_match");
   const run = async () => {
     if (!me) return;
     setBusy(true);
@@ -160,7 +141,7 @@ function CandidateHome() {
           .single(),
       );
       if (!r) throw new Error("The report could not be saved. Please try again.");
-      countScan();
+      if (mode !== "profile") notifyProChanged();
       nav({ to: "/candidate/scans/$scanId", params: { scanId: r.id } });
     } catch (e) {
       toast.error((e as Error).message);
@@ -201,13 +182,13 @@ function CandidateHome() {
             size="sm"
             variant={mode === "role" ? "outline" : "ghost"}
             aria-pressed={mode === "role"}
-            onClick={() => setMode("role")}
+            onClick={() => (pro && matchesLeft !== 0 ? setMode("role") : setWall(true))}
             className="text-xs sm:text-sm"
           >
             <Target />
             Match to a job
             <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
-              {pro ? (matchesLeft === null ? "Pass" : `${matchesLeft} left`) : "Pass"}
+              {!pro ? "Pass" : matchesLeft === undefined ? "…" : matchesLeft === null ? "Pass" : `${matchesLeft} left`}
             </span>
           </Button>
         </div>
@@ -281,15 +262,8 @@ function CandidateHome() {
         )}
         <PaywallModal
           open={wall}
-          onOpenChange={(o) => {
-            setWall(o);
-            if (!o) setRenew(false);
-          }}
-          reason={
-            renew
-              ? "You've used all 5 scans in your pass. Renew for ₹99 to add 5 more verified scores and 30 days of access."
-              : "You have used your free scan. The ₹99 Job Hunt Pass unlocks 5 scans, verified rescoring and Word downloads for 30 days."
-          }
+          onOpenChange={setWall}
+          reason={`Matching your resume to a job description is part of a pass: ${PASS_MATCHES} job matches with the Job Hunt Pass, ${POWER_MATCHES} with the Power Searcher Pass. Your free profile audit stays free.`}
         />
       </div>
       {scans.length > 0 && (
