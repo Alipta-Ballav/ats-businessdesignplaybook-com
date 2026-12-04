@@ -31,7 +31,7 @@ import { usePro, usePowerPass, passAllowance, recordPassScan } from "@/lib/pro";
 import { PAID_HINT } from "@/lib/features";
 import { FREE_FIXES, PLANS, planTerms, canApplyFix, canDownloadWord, canRescore } from "@/lib/plans";
 import { numberSteps } from "@/lib/queue-steps";
-import { inferLevel, type Candidate, type Job, type Level } from "@/lib/scoring";
+import { futureTalentIndex, inferLevel, type Candidate, type Job, type Level } from "@/lib/scoring";
 import type { EditorSession } from "@/lib/editor-session";
 import { createRewriteCache } from "@/lib/rewrite-cache";
 import { downloadResumePdf } from "@/lib/export-pdf";
@@ -140,7 +140,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
     return () => window.removeEventListener("ft-open-priority-queue", openQueue);
   }, []);
   const [showAll, setShowAll] = useState(false);
-  const [lastResult, setLastResult] = useState<{ from: number; to: number; fixes: number } | null>(null);
+  const [lastResult, setLastResult] = useState<{ from: number; to: number; fixes: number; dims: { name: string; from: number; to: number }[] } | null>(null);
   const rewriteCache = useRef(createRewriteCache());
   const sessionCallback = useRef(onSessionChange);
   sessionCallback.current = onSessionChange;
@@ -343,7 +343,14 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
       const score = headlineScore(job, c, level);
       toast.success(`Score updated: ${official.score} → ${score}`);
       setOfficial({ cand: c, score, text: draft });
-      setLastResult({ from: official.score, to: score, fixes: fixes.length });
+      const before = futureTalentIndex(official.cand, level).dims;
+      const after = futureTalentIndex(c, level).dims;
+      setLastResult({
+        from: official.score,
+        to: score,
+        fixes: fixes.length,
+        dims: job.description.trim() ? [] : after.map((d, i) => ({ name: d.name, from: before[i]?.score ?? 0, to: d.score })).filter((d) => d.from !== d.to),
+      });
       onRescored?.(c);
       if (allowed !== null) {
         await recordPassScan();
@@ -923,6 +930,19 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
               {passLeft !== null ? ` · ${passLeft} scan${passLeft === 1 ? "" : "s"} left in your pass` : ""}
               {" "}· the score at the top of the page is updated too
             </p>
+            {lastResult.dims.length > 0 && (
+              <ul className="mt-3 space-y-1 text-left text-xs" aria-label="Dimensions that changed">
+                {lastResult.dims.map((d) => (
+                  <li key={d.name} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+                    <span className="truncate">{d.name}</span>
+                    <span className="tabular-nums">
+                      {d.from} → {d.to}{" "}
+                      <b className={d.to >= d.from ? "text-success" : "text-destructive"}>({d.to >= d.from ? "+" : ""}{d.to - d.from})</b>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
             {lastResult.to === lastResult.from && (
               <p className="mt-2 text-xs text-muted-foreground">
                 Score didn't move because no new measurable results or job requirements were found. Add real numbers or outcomes to gain points.
@@ -983,17 +1003,25 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
       <p className="text-[11px] text-muted-foreground">
         Tip: click an underlined line in the resume to open its recommendation.
       </p>
-      <div className="flex flex-wrap gap-2">
-        <Button size="sm" onClick={pdf}>
-          {pro ? <FileText /> : <Lock />}Download Clean ATS PDF
-        </Button>
-        <Button size="sm" onClick={word}>
-          {pro ? <FileText /> : <Lock />}Download Word (.docx)
-        </Button>
-        <Button size="sm" variant="outline" onClick={copy}>
-          <Copy />
-          Copy
-        </Button>
+      <div className="rounded-lg border bg-card p-3">
+        <p className="text-sm font-semibold">Download your resume</p>
+        <p className="text-[11px] text-muted-foreground">
+          {stale ? "Includes your applied changes · score not verified yet" : "Includes your applied changes"}
+        </p>
+        <ul className="mt-2 divide-y text-xs">
+          <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-2">
+            <span className="min-w-0"><b className="block">Word (.docx)</b><span className="text-muted-foreground">Your uploaded layout, with changes swapped in. Best for further editing.</span></span>
+            <Button size="sm" className="shrink-0" onClick={word}>{pro ? <FileText /> : <Lock />}Word</Button>
+          </li>
+          <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-2">
+            <span className="min-w-0"><b className="block">Clean ATS PDF</b><span className="text-muted-foreground">Simple text-first layout that hiring software reads reliably.</span></span>
+            <Button size="sm" className="shrink-0" onClick={pdf}>{pro ? <FileText /> : <Lock />}PDF</Button>
+          </li>
+          <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-2">
+            <span className="min-w-0"><b className="block">Copy text <span className="font-normal text-success">· Free</span></b><span className="text-muted-foreground">Paste into your own file or a job form.</span></span>
+            <Button size="sm" variant="outline" className="shrink-0" onClick={copy}><Copy />Copy</Button>
+          </li>
+        </ul>
       </div>
       {!pro && <p className="flex items-center gap-1 text-[11px] text-muted-foreground"><Lock className="h-3 w-3" />Downloads are {PAID_HINT.download}. Copy is free.</p>}
     </div>

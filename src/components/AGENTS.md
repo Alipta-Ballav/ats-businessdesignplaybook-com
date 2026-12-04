@@ -1,3 +1,4 @@
 - Live editor stays inside the page padding (no viewport breakout) so it lines up with the header; it uses a three-column layout at ≥1280px (queue · career interviewer · resume) with a status strip; narrower screens keep the toggle/tabs — keeps chat, recommendations and resume visible together.
 - Previews switch to Edited text when an original PDF can't show applied edits or a Word patch fails — applied changes must always be visible.
 - Reports open on a score-first QuickVerdict (score, top 3 gaps, readability) with the 8-dimension breakdown and readability checks collapsed; ReportTabs journey prop shows the fixed 5-step bar — an anxious first look needs one number and one action.
+- Rescore result card lists before→after per changed dimension (generic mode) using futureTalentIndex at the same level — shows where points moved without new math.
