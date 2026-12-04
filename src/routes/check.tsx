@@ -105,15 +105,22 @@ function CheckPage() {
     }
   }, [picked, pro]);
   useEffect(() => {
+    // Never show a previous resume on arrival; offer it behind an explicit prompt.
+    try { localStorage.removeItem("ft-guest-scan"); } catch { /* blocked storage */ }
     const saved = loadGuestScan();
-    if (saved && (!jobParam || saved.jobId === jobParam)) {
-      setResult(saved);
-      setResume(saved.resume);
-      setTitle(saved.jobTitle);
-      setJd(saved.jobDescription);
-      setMode(saved.jobDescription.trim() ? "role" : "profile");
-    }
+    if (saved && (!jobParam || saved.jobId === jobParam)) setPending(saved);
   }, []);
+  const [pending, setPending] = useState<GuestScan | null>(null);
+  const resumePending = () => {
+    if (!pending) return;
+    setResult(pending);
+    setResume(pending.resume);
+    setTitle(pending.jobTitle);
+    setJd(pending.jobDescription);
+    setMode(pending.jobDescription.trim() ? "role" : "profile");
+    setPending(null);
+  };
+  const discardPending = () => { clearGuestScan(); setPending(null); };
 
   const run = async () => {
     // Getting a score is always free; the pass gates only AI rescoring and Word export.
@@ -236,6 +243,15 @@ function CheckPage() {
     resume.trim().length >= 80 && (mode === "profile" || (title.trim() && jd.trim().length >= 40));
   return (
     <div className="w-full space-y-3 sm:space-y-5">
+      {pending && (
+        <div role="status" className="grid grid-cols-1 gap-2 rounded-xl border bg-card p-3 sm:flex sm:items-center sm:justify-between">
+          <p className="min-w-0 text-sm">You have an unsaved resume check from this session ({minutesAgo(pending.createdAt)}).</p>
+          <div className="flex shrink-0 gap-2">
+            <Button size="sm" className="h-10" onClick={resumePending}>Resume check</Button>
+            <Button size="sm" variant="outline" className="h-10" onClick={discardPending}>Discard</Button>
+          </div>
+        </div>
+      )}
       <header className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-2xl sm:text-3xl">Score your design resume</h1>
@@ -348,4 +364,9 @@ function CheckPage() {
       />
     </div>
   );
+}
+
+function minutesAgo(iso: string) {
+  const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  return m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`;
 }

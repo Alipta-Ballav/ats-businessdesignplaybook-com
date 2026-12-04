@@ -10,10 +10,11 @@ export type GuestScan = {
   evidence: Extracted;
   createdAt: string;
 };
+// Tab-scoped: closing the tab discards the unsaved check; /check never auto-shows it.
 const KEY = "ft-guest-scan";
 export const saveGuestScan = (s: GuestScan) => {
   s.id ??= crypto.randomUUID();
-  localStorage.setItem(KEY, JSON.stringify(s));
+  sessionStorage.setItem(KEY, JSON.stringify(s));
 };
 export const saveGuestEditor = (createdAt: string, editor: EditorSession) => {
   const scan = loadGuestScan();
@@ -22,9 +23,9 @@ export const saveGuestEditor = (createdAt: string, editor: EditorSession) => {
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 export const loadGuestScan = (): GuestScan | null => {
   try {
-    const g = JSON.parse(localStorage.getItem(KEY) ?? "null") as GuestScan | null;
+    const g = JSON.parse(sessionStorage.getItem(KEY) ?? "null") as GuestScan | null;
     if (g && (!Number.isFinite(new Date(g.createdAt).getTime()) || Date.now() - new Date(g.createdAt).getTime() > MAX_AGE_MS)) {
-      localStorage.removeItem(KEY);
+      sessionStorage.removeItem(KEY);
       return null;
     }
     return g;
@@ -32,4 +33,4 @@ export const loadGuestScan = (): GuestScan | null => {
     return null;
   }
 };
-export const clearGuestScan = () => localStorage.removeItem(KEY);
+export const clearGuestScan = () => sessionStorage.removeItem(KEY);
