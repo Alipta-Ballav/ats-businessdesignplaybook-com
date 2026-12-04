@@ -47,18 +47,10 @@ export function renderResumePdf(pdf: jsPDF, text: string, links: ResumeLinks = {
   return pdf;
 }
 
+/** Paid download: the server checks the pass and builds the PDF; the browser only saves it. */
 export async function downloadResumePdf(text: string) {
-  const { jsPDF } = await import("jspdf");
-  const pdf = new jsPDF({ unit: "pt", format: [PDF_PAGE.width, PDF_PAGE.height], compress: true });
-  await Promise.all((["Regular", "Bold"] as const).map(async weight => {
-    const response = await fetch(`/fonts/NotoSans-${weight}.ttf`);
-    if (!response.ok) throw new Error("Could not load the PDF font. Please try again.");
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    let binary = "";
-    for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
-    pdf.addFileToVFS(`${weight}.ttf`, btoa(binary));
-    pdf.addFont(`${weight}.ttf`, "NotoSans", weight === "Bold" ? "bold" : "normal");
-  }));
-  pdf.setProperties({ title: "Revised resume", creator: "FutureTalent AI" });
-  renderResumePdf(pdf, text, getResumeLinks()).save("resume-revised.pdf");
+  const { exportResume } = await import("./export.functions");
+  const { saveBase64 } = await import("./export-docx");
+  const out = await exportResume({ data: { format: "pdf", text, links: getResumeLinks() } });
+  saveBase64(out.base64, out.filename, "application/pdf");
 }

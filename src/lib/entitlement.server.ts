@@ -27,3 +27,17 @@ export async function serverAllowance(supabase: SupabaseClient<any>, uid: string
   const plans = active.map((p) => p.plan);
   return kind === "job_match" ? passMatchesLeft(count ?? 0, plans) : passScansLeft(count ?? 0, plans);
 }
+
+/** Paid downloads (Word / PDF): admin or any active verified pass — same rule as the browser's usePro. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function hasExportAccess(supabase: SupabaseClient<any>, uid: string): Promise<boolean> {
+  const { data: admin } = await supabase.rpc("has_role", { _user_id: uid, _role: "admin" });
+  if (admin) return true;
+  const { data: paid, error } = await supabase
+    .from("payments")
+    .select("plan, amount, status, paid_at")
+    .eq("user_id", uid)
+    .eq("status", "completed");
+  if (error) throw new Error("Couldn't check your pass. Please try again.");
+  return (paid ?? []).some((p) => hasPaidAccess(p));
+}

@@ -9,14 +9,13 @@ import {
   TableRow,
   VerticalAlign,
   WidthType,
-  Packer,
   Paragraph,
   TextRun,
   ExternalHyperlink,
 } from "docx";
 import { DEFAULT_STYLE, getResumeStyle, type ResumeStyle } from "@/lib/resume-style";
 import { getResumeFont } from "@/lib/resume-font";
-import { getResumeSource, patchedDocx } from "@/lib/docx-patch";
+import { getResumeSource } from "@/lib/docx-patch";
 import { findUploadedDocument } from "@/lib/uploaded-document";
 import { getResumeLinks, linkSegments, type ResumeLinks } from "@/lib/resume-links";
 import {
@@ -387,15 +386,23 @@ export function resumeToDocx(text: string, images?: ResumeImages, links: ResumeL
   });
 }
 
-export async function downloadResumeDocx(text: string, filename = "resume-revised.docx", original?: string) {
-  // An uploaded Word file is edited in place so its formatting stays exactly the same.
+/** Paid download: the server checks the pass and builds the file; the browser only saves it. */
+export async function downloadResumeDocx(text: string, _filename = "resume-revised.docx", original?: string) {
   const uploaded = original ? await findUploadedDocument(original) : getResumeSource();
   const src = uploaded?.kind === "pdf" ? null : uploaded;
-  const kept = await patchedDocx(text, src);
-  if (src && !kept) throw new Error("This edit could not be matched safely to your Word file. Download cancelled to protect your formatting.");
-  if (kept && src) filename = src.name.replace(/\.docx$/i, "") + "-revised.docx";
-  const blob = kept ?? (await Packer.toBlob(resumeToDocx(text, getResumeImages(), getResumeLinks(), { ...(getResumeStyle() ?? DEFAULT_STYLE), font: getResumeFont() })));
-  const url = URL.createObjectURL(blob);
+  const { exportResume } = await import("@/lib/export.functions");
+  const source = src ? { base64: bytesToBase64(new Uint8Array(src.buf)), text: src.text, name: src.name } : undefined;
+  const style = { ...(getResumeStyle() ?? DEFAULT_STYLE), font: getResumeFont() };
+  const out = await exportResume({ data: { format: "docx", text, links: getResumeLinks(), images: getResumeImages(), style, source } });
+  saveBase64(out.base64, out.filename, "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+}
+export function bytesToBase64(bytes: Uint8Array) {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return btoa(binary);
+}
+export function saveBase64(base64: string, filename: string, type: string) {
+  const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))], { type }));
   const a = document.createElement("a");
   a.href = url;
   a.download = filename;

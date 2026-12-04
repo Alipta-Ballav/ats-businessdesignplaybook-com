@@ -9,3 +9,4 @@
 - Job-description matches are a separate per-pass allowance (pass_scans.kind = job_match), checked and recorded in readResume; readResumeGuest refuses job descriptions — matches can't be unlocked from the browser.
 - Pass counts on every screen come from usePassAllowance/usePassStatus (pro.ts), which reload on PRO_EVENT, focus and sign-in; anything that uses a rescore or job match calls notifyProChanged — keeps header, editor, check and pass page counts identical after refresh.
 - ATS_SYSTEMS keys are legacy internal identifiers for fixed illustrative profiles; UI uses generic labels from ats-profiles.ts and explicit simulation disclosures — never claim vendor calibration, real ATS integrations/parsing or employer predictions.
+- Paid Word/PDF downloads are built by exportResume on the server after hasExportAccess; the browser only sends inputs (incl. the uploaded .docx bytes) and saves the result — paid exports must not be generated client-side.
