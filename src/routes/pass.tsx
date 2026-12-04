@@ -1,10 +1,11 @@
+import { FeatureTable } from "@/components/pricing/FeatureTable";
 import { PaymentPromise } from "@/components/trust/Trust";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PaywallModal } from "@/components/PaywallModal";
 import { supabase } from "@/integrations/supabase/client";
-import { hasPaidAccess, passEndsAt, planTerms, LAUNCH_BANNER, POWER_INR } from "@/lib/plans";
+import { hasPaidAccess, passEndsAt, planTerms, LAUNCH_BANNER, LAUNCH_INR, POWER_INR } from "@/lib/plans";
 import { passAllowance, PRO_EVENT, usePowerPass } from "@/lib/pro";
 
 export const Route = createFileRoute("/pass")({
@@ -102,6 +103,7 @@ function PassPage() {
           </Button>
         )}
         {signedIn && <WorkspaceLink />}
+        <div className="mt-6"><FeatureTable jobHuntInr={LAUNCH_INR} /></div>
         <PaymentPromise />
       </div>
       {pays.length > 0 && (

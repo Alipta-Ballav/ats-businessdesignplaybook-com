@@ -64,3 +64,4 @@ use the editor.
 - Benchmark controls preserve level/preset/emphasis math; queue navigation switches the report tab or saved-resume editor and focuses Critical actions without applying edits, so findings have a non-destructive next step.
 - Word download patches edits into the uploaded .docx (docx-patch.ts); the rebuilt layout is only a fallback — uploaded formatting must survive.
 - LEVEL_LADDER is display-only.
+- Free vs paid copy comes only from FEATURE_ROWS (src/lib/features.ts), rendered by FeatureTable on home, /pass and checkout; never advertise features that don't exist (mark phase-2 items Coming soon) — keeps every page consistent.

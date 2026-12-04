@@ -28,6 +28,7 @@ import { applySuggestion, buildQueue, cleanLine, headlineScore, insertionLocatio
 import { estimateCandidate, fixesUsed, proposalFlags, revertFix, type FixEntry } from "@/lib/editor";
 import { downloadResumeDocx, resumeBlocks } from "@/lib/export-docx";
 import { usePro, usePowerPass, passAllowance, recordPassScan } from "@/lib/pro";
+import { PAID_HINT } from "@/lib/features";
 import { FREE_FIXES, PLANS, planTerms, canApplyFix, canDownloadWord, canRescore } from "@/lib/plans";
 import { numberSteps } from "@/lib/queue-steps";
 import { inferLevel, type Candidate, type Job, type Level } from "@/lib/scoring";
@@ -940,7 +941,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
                 : passLeft === 0
                   ? "Verify final score · 0 scans left"
                   : `Verify final score · uses 1 of ${passLeft} left`
-              : "Verify final score · choose a pass"}
+              : `Verify final score · ${PAID_HINT.rescore}`}
         </Button>
         {pro && passLeft === 0 && (
           <p className="mt-2 text-center text-xs text-muted-foreground">
@@ -994,6 +995,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
           Copy
         </Button>
       </div>
+      {!pro && <p className="flex items-center gap-1 text-[11px] text-muted-foreground"><Lock className="h-3 w-3" />Downloads are {PAID_HINT.download}. Copy is free.</p>}
     </div>
   );
 

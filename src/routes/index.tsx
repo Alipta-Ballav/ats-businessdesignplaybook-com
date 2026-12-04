@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2, Gauge, Globe, Quote, Wand2, Layers, BookOpen,
 import { Button } from "@/components/ui/button";
 import { TrustPillars } from "@/components/trust/Trust";
 import { ATS_SYSTEMS, FTI_DIMENSIONS, LEVELS, LEVEL_WEIGHTS, LEVEL_EXAMPLES } from "@/lib/scoring";
+import { FeatureTable } from "@/components/pricing/FeatureTable";
 import { LAUNCH_BANNER, POWER_INR, POWER_DAYS, POWER_SCANS, PASS_DAYS, PASS_SCANS, LAUNCH_INR, REGULAR_INR } from "@/lib/plans";
 import { CurrencyToggle, PriceTag, PriceNote } from "@/components/CurrencyToggle";
 
@@ -433,7 +434,6 @@ function Landing() {
                 `${PASS_SCANS} verified scores in ${PASS_DAYS} days (new resumes or after edits)`,
                 "Download ATS-clean Word (.docx) and PDF",
                 "Free live estimated score while you edit",
-                "Custom ATS tuning",
                 "UPI + Indian & international cards · no auto-renewal",
               ].map((t) => (
                 <li key={t} className="flex gap-2">
@@ -473,7 +473,6 @@ function Landing() {
                 "Master resume + named role variants",
                 "Tailor and rescore for many job posts",
                 "Download ATS-clean Word (.docx) and PDF",
-                "Custom ATS tuning",
                 "UPI + Indian & international cards · no auto-renewal",
               ].map((t) => (
                 <li key={t} className="flex gap-2">
@@ -493,54 +492,7 @@ function Landing() {
             </Button>
           </div>
         </div>
-        <details className="group mt-8 overflow-hidden rounded-2xl border bg-card">
-          <summary className="flex h-12 cursor-pointer list-none items-center justify-between px-6 text-sm font-medium [&::-webkit-details-marker]:hidden">
-            Compare all pass features
-            <ArrowRight className="h-4 w-4 transition group-open:rotate-90" />
-          </summary>
-          <div className="border-t" />
-          <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm">
-            <thead>
-              <tr className="border-b text-left text-xs text-muted-foreground">
-                <th className="px-6 py-2 font-medium">What you can do</th>
-                <th className="px-4 py-2 font-medium">Free</th>
-                <th className="px-4 py-2 font-medium text-primary">Job Hunt · ₹{LAUNCH_INR} launch</th>
-                <th className="px-4 py-2 font-medium text-primary">
-                  Power Searcher · ₹{POWER_INR}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                ["First resume score", "1 free", "Included", "Included"],
-                [
-                  "Verified scores (new resume or after edits)",
-                  "No",
-                  `${PASS_SCANS} in ${PASS_DAYS} days`,
-                  `${POWER_SCANS} in ${POWER_DAYS} days`,
-                ],
-                ["Live estimated score while editing", "Yes", "Yes", "Yes"],
-                ["AI help to rewrite lines", "Yes", "Yes", "Yes"],
-                ["Download your resume as Word and PDF", "No", "Yes", "Yes"],
-                ["Custom ATS tuning", "No", "Yes", "Yes"],
-                ["Save a master resume (account required)", "Yes", "Yes", "Yes"],
-                ["Create & switch role variants", "No", "No", "Yes · while pass is active"],
-                ["Bullet examples & career resources", "Yes", "Yes", "Yes"],
-                ["Payment methods", "No payment", "UPI + international cards", "UPI + international cards"],
-                ["Charged again automatically", "Never", "Never", "Never"],
-              ].map(([b, f, p, w]) => (
-                <tr key={b} className="border-b last:border-0">
-                  <td className="px-6 py-3">{b}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{f}</td>
-                  <td className="px-4 py-3 font-medium">{p}</td>
-                  <td className="px-4 py-3 font-medium">{w}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          </div>
-        </details>
+        <div className="mt-8"><h3 className="mb-3 text-lg font-medium">Free vs paid, at a glance</h3><FeatureTable jobHuntInr={LAUNCH_INR} /></div>
         <div className="mt-8 text-center">
           <Button asChild size="lg" className="bg-gradient-primary shadow-glow">
             <Link to="/check" search={{ job: undefined }}>

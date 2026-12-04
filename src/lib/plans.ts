@@ -45,7 +45,7 @@ export const PLANS: {
     perks: [
       "5 verified scores in 30 days (new resumes or rescores)",
       "ATS-ready Word & PDF downloads",
-      "Custom ATS tuning",
+      "One master resume",
     ],
   },
   {
@@ -57,9 +57,8 @@ export const PLANS: {
     blurb: "20 scans + all features for 60 days. For tailoring to many roles. No auto-renewal.",
     perks: [
       "20 verified scores in 60 days (new resumes or rescores)",
-      "Tailor and rescore for many job posts",
+      "Master resume + multiple role variants",
       "ATS-ready Word & PDF downloads",
-      "Custom ATS tuning",
     ],
   },
 ];

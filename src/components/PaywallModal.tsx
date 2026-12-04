@@ -11,7 +11,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { PLANS, LAUNCH_BANNER, type PlanId } from "@/lib/plans";
+import { FeatureTable } from "@/components/pricing/FeatureTable";
+import { PLANS, LAUNCH_BANNER, LAUNCH_INR, type PlanId } from "@/lib/plans";
 import { notifyProChanged } from "@/lib/pro";
 import { supabase } from "@/integrations/supabase/client";
 import { createCheckout, confirmCheckout, getPassPrice } from "@/lib/payments.functions";
@@ -68,6 +69,7 @@ export function PaywallModal({
 }) {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
+  const [busyPlan, setBusyPlan] = useState<PlanId | null>(null);
   const create = useServerFn(createCheckout);
   const confirm = useServerFn(confirmCheckout);
   const navigate = useNavigate();
@@ -86,6 +88,7 @@ export function PaywallModal({
   const pay = async (plan: PlanId) => {
     window.__lovableEvents?.track?.("project.checkout_clicked", { plan });
     setBusy(true);
+    setBusyPlan(plan);
     try {
       await loadCheckoutJs();
       if (!window.Razorpay) throw new Error("The payment window failed to initialize.");
@@ -176,7 +179,7 @@ export function PaywallModal({
                   disabled={busy || signedIn === null}
                   onClick={() => void pay(p.id)}
                 >
-                  {busy ? "Waiting for payment…" : `Pay ₹${p.id === "power_60" ? p.inr : (price ?? p.inr)}`}
+                  {busy && busyPlan === p.id ? "Waiting for payment…" : `Pay ₹${p.id === "power_60" ? p.inr : (price ?? p.inr)}`}
                 </Button>
               )}
             </div>
@@ -186,6 +189,7 @@ export function PaywallModal({
           <p className="flex items-center justify-center gap-2 font-medium"><Globe className="h-4 w-4" />International cards accepted · UPI for India</p>
           <p className="text-muted-foreground">Charged in INR. USD estimates are indicative; your bank sets the exchange rate and may add fees. Available card methods appear in Razorpay.</p>
         </div>
+        <details className="text-sm"><summary className="cursor-pointer text-center text-xs font-medium">See everything that's free vs paid</summary><div className="mt-2"><FeatureTable compact jobHuntInr={price ?? LAUNCH_INR} /></div></details>
         <PaymentPromise />
         <p className="text-center text-xs text-muted-foreground">
           Secure payment by Razorpay · no auto-renewal
