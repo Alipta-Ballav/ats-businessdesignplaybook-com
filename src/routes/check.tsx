@@ -6,7 +6,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { q } from "@/lib/db";
-import { readResumeGuest } from "@/lib/evaluate.functions";
+import { readResume, readResumeGuest } from "@/lib/evaluate.functions";
 import { formatRisks, parserView, type Candidate, type Job } from "@/lib/scoring";
 import { clearGuestScan, loadGuestScan, saveGuestEditor, saveGuestScan, type GuestScan } from "@/lib/guest-scan";
 import { ResumeInput } from "@/components/ResumeInput";
@@ -20,7 +20,7 @@ import { QuickVerdict } from "@/components/QuickVerdict";
 import { BusinessPlaybook } from "@/components/BusinessPlaybook";
 import { PaywallModal } from "@/components/PaywallModal";
 import { usePro, passAllowance } from "@/lib/pro";
-import { FREE_SCANS, canScan, countScan, scansUsed } from "@/lib/plans";
+import { FREE_SCANS, PASS_MATCHES, POWER_MATCHES, canScan, countScan, scansUsed } from "@/lib/plans";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle2, Loader2, RotateCcw, ScanText, Target } from "lucide-react";
 

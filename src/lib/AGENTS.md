@@ -6,3 +6,4 @@
 - Resume font picker (resume-font.ts) is presentation-only: preview + rebuilt Word layout; patched uploads and the NotoSans PDF keep their own fonts.
 
 - Verified rescoring goes through verifyRescore, which checks the pass allowance (entitlement.server.ts) and records pass_scans on the server; free checks are capped per hashed IP per day (rate-limit.server.ts) — paid features must not rely on browser gates.
+- Job-description matches are a separate per-pass allowance (pass_scans.kind = job_match), checked and recorded in readResume; readResumeGuest refuses job descriptions — matches can't be unlocked from the browser.
