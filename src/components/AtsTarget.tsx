@@ -8,22 +8,23 @@ import {
   type Candidate,
   type Job,
 } from "@/lib/scoring";
+import { atsProfileLabel } from "@/lib/ats-profiles";
 import { Card, StatusBadge } from "@/components/ui-bits";
 
 const GROUPS = [
   {
     style: "legacy" as const,
-    label: "Strict parsers",
-    note: "Literal keyword matching — exact terms matter most.",
+    label: "Strict keyword assumptions",
+    note: "Hypothetical settings where exact terms and formatting carry more weight.",
   },
   {
     style: "semantic" as const,
-    label: "Semantic readers",
-    note: "Read context and transferable skills.",
+    label: "Context-aware assumptions",
+    note: "Hypothetical settings where related evidence and transferable skills carry more weight.",
   },
 ];
 
-/** Pick the ATS the employer uses; scores and formatting fixes adapt to it. */
+/** Compare fixed screening assumptions; never claim a vendor integration or reproduce an employer's ATS. */
 export function AtsTarget({ job, c, resume }: { job: Job; c: Candidate; resume: string }) {
   const [sys, setSys] = useState("Workday");
   const s = ATS_SYSTEMS[sys]!;
@@ -40,14 +41,13 @@ export function AtsTarget({ job, c, resume }: { job: Job; c: Candidate; resume: 
   return (
     <Card>
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-display text-lg">Which ATS is the employer using?</h2>
+        <h2 className="font-display text-lg">Compare screening assumptions</h2>
         <span className="rounded-full bg-accent px-2.5 py-0.5 font-mono text-xs text-accent-foreground">
-          {Object.keys(ATS_SYSTEMS).length} engines simulated
+          {Object.keys(ATS_SYSTEMS).length} illustrative profiles
         </span>
       </div>
-      <p className="mb-5 text-xs text-muted-foreground">
-        Every engine scores the same resume differently. Pick the one the employer runs — your score
-        and formatting fixes change with it.
+      <p className="mb-5 text-xs leading-relaxed text-muted-foreground">
+        <strong className="font-medium text-foreground">Simulation only.</strong> Each profile applies our fixed weights and formatting penalties to the same resume evidence. No external ATS is connected, and these results cannot predict an employer’s decision.
       </p>
       {GROUPS.map((g) => {
         const items = Object.entries(ATS_SYSTEMS).filter(([, x]) => x.style === g.style);
@@ -55,9 +55,7 @@ export function AtsTarget({ job, c, resume }: { job: Job; c: Candidate; resume: 
           <div key={g.label} className="mb-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-b pb-2">
               <div className="flex items-center gap-2">
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${g.style === "legacy" ? "bg-destructive" : "bg-success"}`}
-                />
+                <span className={`h-1.5 w-1.5 rounded-full ${g.style === "legacy" ? "bg-destructive" : "bg-success"}`} />
                 <h3 className="text-sm font-medium">{g.label}</h3>
                 <span className="font-mono text-[11px] text-muted-foreground">{items.length}</span>
               </div>
@@ -70,17 +68,15 @@ export function AtsTarget({ job, c, resume }: { job: Job; c: Candidate; resume: 
                   type="button"
                   onClick={() => {
                     setSys(name);
-                    window.__lovableEvents?.track?.("project.ats_system_selected", {
-                      system: name,
-                    });
+                    window.__lovableEvents?.track?.("project.ats_system_selected", { system: name });
                   }}
                   className={`rounded-md border p-3 text-left text-sm transition ${sys === name ? "border-primary bg-accent" : "bg-background hover:border-primary/40"}`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium">{name}</span>
+                    <span className="font-medium">{atsProfileLabel(name)}</span>
                     <span className="font-mono text-xs">{score(name).n ?? "—"}</span>
                   </div>
-                  <div className="mt-2 h-1 rounded-full bg-muted">
+                  <div className="mt-2 h-1 rounded-full bg-muted" aria-hidden="true">
                     <div
                       className={`h-1 rounded-full ${g.style === "legacy" ? "bg-destructive/70" : "bg-success/70"}`}
                       style={{ width: `${x.flexibility}%` }}
@@ -94,15 +90,13 @@ export function AtsTarget({ job, c, resume }: { job: Job; c: Candidate; resume: 
         );
       })}
       <div className="rounded-md border bg-secondary p-3 text-sm">
-        In <span className="font-medium">{sys}</span> you'd be rated:{" "}
+        Under the <span className="font-medium">{atsProfileLabel(sys)}</span> profile:{" "}
         <StatusBadge status={cur.e.status} />{" "}
         <span className="font-mono text-muted-foreground">{cur.n ?? "—"}</span>
       </div>
-      <h3 className="mt-4 text-sm font-medium">Formatting fixes for {sys}</h3>
+      <h3 className="mt-4 text-sm font-medium">Checks under this profile</h3>
       {risks.length === 0 ? (
-        <p className="mt-1 text-sm text-muted-foreground">
-          No formatting issues that {sys} would trip on.
-        </p>
+        <p className="mt-1 text-sm text-muted-foreground">No formatting risks flagged under this profile.</p>
       ) : (
         <ul className="mt-2 space-y-2">
           {risks.map((r) => (
@@ -114,12 +108,9 @@ export function AtsTarget({ job, c, resume }: { job: Job; c: Candidate; resume: 
         </ul>
       )}
       <details className="mt-4 rounded-md border text-sm">
-        <summary className="flex min-h-10 cursor-pointer items-center px-3 font-medium">
-          See how an ATS reads your resume
-        </summary>
+        <summary className="flex min-h-10 cursor-pointer items-center px-3 font-medium">See extracted plain text</summary>
         <p className="px-3 text-xs text-muted-foreground">
-          Plain text only — no fonts, colours, images or columns. If something looks jumbled here,
-          a parser sees it that way too.
+          This is our extracted-text view, not a preview of any specific ATS. If text looks jumbled here, it may be difficult for hiring software to read.
         </p>
         <pre className="m-3 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded bg-muted p-3 font-mono text-xs">
           {parserView(resume) || "No readable text."}

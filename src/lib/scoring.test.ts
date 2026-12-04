@@ -57,8 +57,8 @@ describe("design presets", () => {
 });
 
 import { ATS_SYSTEMS, atsFormatPenalty, formatRisks } from "./scoring";
-describe("target ATS", () => {
-  it("ships 8 engines: 4 strict parsers and 4 semantic readers", () => {
+describe("illustrative screening profiles", () => {
+  it("ships 8 fixed profiles: 4 strict and 4 context-aware", () => {
     expect(Object.keys(ATS_SYSTEMS).sort()).toEqual(
       [
         "Ashby",
@@ -77,18 +77,18 @@ describe("target ATS", () => {
     expect(semantic).toHaveLength(4);
     for (const [, s] of [...strict, ...semantic]) expect(s.how.length).toBeGreaterThan(10);
   });
-  it("Taleo is the strictest and Ashby the most flexible engine", () => {
+  it("keeps the strictest and most flexible profile settings deterministic", () => {
     const flex = Object.values(ATS_SYSTEMS).map((s) => s.flexibility);
     expect(ATS_SYSTEMS["Taleo"]!.flexibility).toBe(Math.min(...flex));
     expect(ATS_SYSTEMS["Ashby"]!.flexibility).toBe(Math.max(...flex));
   });
-  it("Workday is stricter than Greenhouse and Ashby", () => {
+  it("keeps strict profiles less flexible than contextual profiles", () => {
     expect(ATS_SYSTEMS["Workday"]!.flexibility).toBeLessThan(
       ATS_SYSTEMS["Greenhouse"]!.flexibility,
     );
     expect(ATS_SYSTEMS["Workday"]!.flexibility).toBeLessThan(ATS_SYSTEMS["Ashby"]!.flexibility);
   });
-  it("formatting risks cost more on Workday than on Ashby", () => {
+  it("applies a larger formatting penalty in the strict profile than the flexible profile", () => {
     const bad = "Jane  Designer\tPortfolio\t\tLead";
     expect(formatRisks(bad).length).toBeGreaterThan(0);
     expect(atsFormatPenalty("Workday", bad)).toBeGreaterThan(atsFormatPenalty("Ashby", bad));

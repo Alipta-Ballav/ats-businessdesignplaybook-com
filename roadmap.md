@@ -3,7 +3,7 @@
 - [x] Check-page step 2: prominent confirmed New check action; guest replacement and saved-history preservation verified.
 - [x] Check-page step 3: compact header/progress strip and continuous score-to-fix flow without score/fix sub-tabs; guest and real saved reports verified on desktop/mobile.
 - [x] Check-page step 4: compact eight-rubric cards with clear evidence status, next action and expandable detail; benchmark and deterministic scoring verified unchanged in a real saved report.
-- [ ] Check-page step 5: correct the "8 ATS engines" claim so it describes simulated profiles rather than real engine integrations (waiting for owner permission).
+- [x] Check-page step 5: replaced vendor ATS-engine claims with eight generic illustrative profiles and explicit no-integration/no-prediction disclosures on homepage and reports; profile selection and mobile layout verified.
 - [x] Make resume check Studio-first with three focused tabs, compact editing status, and no promotional banners in the editing view; real upload, Apply, tab-switch draft retention, reload recovery and desktop/mobile verified; 49 regression tests pass.
 - [x] Show prices in INR or USD by visitor location (edge country, then time zone) with a remembered INR/USD toggle on homepage and checkout; charges stay INR.
 - [x] Simplify the benchmark card copy; ladder guidance moved behind a disclosure. Scoring unchanged.
@@ -47,6 +47,6 @@
 - [x] Phase 1: test diagnostic rules and verify candidate/recruiter flows
 - Deferred: Phase 2 simulated reviewer deliberation; Phase 3 interview rehearsal and portfolio evidence
 - [x] Design-only focus: design skills, design levels, reviewer simulator
-- [x] Highlight all 8 ATS engines: home page section, grouped engine picker, report tab label
+- [x] Add eight illustrative screening profiles with fixed assumptions; never present them as external ATS integrations
 - [x] Explain the design-only positioning rationale to the user (positioning kept as-is)
 - Deferred: Pro checkout for custom ATS tuning (locked preview for now, per user)

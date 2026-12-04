@@ -156,9 +156,9 @@ function ScanResult() {
           },
           {
             id: "ats",
-            label: "8 ATS engines",
+            label: "8 screening profiles",
             content: <details className="rounded-xl border bg-card">
-              <summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">8 ATS engines</summary>
+              <summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">8 screening profiles</summary>
               <div className="space-y-6 border-t p-5">
                 <AtsTarget job={job} c={cand} resume={s.resume_text ?? ""} />
                 <AtsSimulator job={job} c={cand} />

@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2, Gauge, Globe, Quote, Wand2, Layers, BookOpen,
 import { Button } from "@/components/ui/button";
 import { TrustPillars } from "@/components/trust/Trust";
 import { ATS_SYSTEMS, FTI_DIMENSIONS, LEVELS, LEVEL_WEIGHTS, LEVEL_EXAMPLES } from "@/lib/scoring";
+import { atsProfileLabel } from "@/lib/ats-profiles";
 import { FeatureTable } from "@/components/pricing/FeatureTable";
 import { LAUNCH_BANNER, POWER_INR, POWER_DAYS, POWER_SCANS, PASS_DAYS, PASS_SCANS, LAUNCH_INR, REGULAR_INR } from "@/lib/plans";
 import { CurrencyToggle, PriceTag, PriceNote } from "@/components/CurrencyToggle";
@@ -34,8 +35,8 @@ const pillars = [
   },
   {
     icon: Gauge,
-    t: "Calibrated per ATS engine",
-    d: "Eight engines simulated separately — from rigid Workday and Taleo parsing to Greenhouse and Ashby context matching — before you apply.",
+    t: "Compare screening assumptions",
+    d: "Explore eight fixed profiles, from exact-match to context-aware review. These are illustrative simulations, not external ATS integrations or employer predictions.",
   },
   {
     icon: Wand2,
@@ -48,9 +49,9 @@ const compare = [
   ["Audience", "Every job under the sun", "Built only for UX, product & design leaders"],
   ["Scoring", "Black-box AI score", "Every point tied to a verbatim quote from your resume"],
   [
-    "ATS engines",
+    "Screening profiles",
     "One generic checklist",
-    "8 engines simulated separately — Workday, Greenhouse, Ashby, Taleo, iCIMS, SuccessFactors, Lever, BambooHR",
+    "8 illustrative profiles with fixed rules; no external ATS connection or vendor-specific claims",
   ],
   ["Fixes", '"Add more metrics"', "Rewrite a bullet with your real numbers, rescore live"],
   ["Export", "Broken layouts", "Clean Word and selectable-text PDF exports"],
@@ -170,30 +171,30 @@ function BeforeAfter() {
   );
 }
 
-const ENGINE_GROUPS = [
+const PROFILE_GROUPS = [
   {
     style: "legacy" as const,
-    label: "Strict parsers",
-    who: "Oracle, SAP, enterprise and large corporates",
-    note: "Literal keyword matching. A missing exact term can knock you out before a human sees the file.",
+    label: "Strict keyword assumptions",
+    who: "Exact terms and formatting carry more weight",
+    note: "A hypothetical strict reading of your evidence, not a vendor-specific parsing model.",
   },
   {
     style: "semantic" as const,
-    label: "Semantic readers",
-    who: "Startups, scale-ups, agencies and product teams",
-    note: "Read context and transferable skills. Craft evidence counts even when the wording differs.",
+    label: "Context-aware assumptions",
+    who: "Context and transferable evidence carry more weight",
+    note: "A contrasting fixed rule set, not a claim about how any employer or ATS behaves.",
   },
 ];
 
-function Engines() {
+function ScreeningProfiles() {
   return (
     <div>
       <p className="mt-4 max-w-2xl text-muted-foreground">
-        The same resume scores differently depending on which system parses it. We simulate all
-        eight and show you the spread — so you fix the resume that's actually reading you.
+        Explore eight fixed screening profiles and see how their assumptions change the same evidence.
+        These are illustrative simulations, not real ATS connections or employer predictions.
       </p>
       <div className="mt-6 space-y-8">
-        {ENGINE_GROUPS.map((g) => {
+        {PROFILE_GROUPS.map((g) => {
           const items = Object.entries(ATS_SYSTEMS).filter(([, s]) => s.style === g.style);
           return (
             <div key={g.label}>
@@ -204,7 +205,7 @@ function Engines() {
                   />
                   <h3 className="text-lg">{g.label}</h3>
                   <span className="font-mono text-xs text-muted-foreground">
-                    {items.length} engines
+                    {items.length} profiles
                   </span>
                 </div>
                 <p className="text-xs text-muted-foreground">{g.who}</p>
@@ -214,7 +215,7 @@ function Engines() {
                 {items.map(([name, s]) => (
                   <div key={name} className="bg-card p-5">
                     <div className="flex items-center justify-between">
-                      <p className="font-medium">{name}</p>
+                      <p className="font-medium">{atsProfileLabel(name)}</p>
                       <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
                         {s.flexibility}/100
                       </span>
@@ -234,8 +235,8 @@ function Engines() {
         })}
       </div>
       <p className="mt-4 text-xs text-muted-foreground">
-        Flexibility is the published strictness we apply per engine: 0 is exact-term matching, 100
-        gives full credit to transferable evidence.
+        Flexibility is our fixed setting for each illustrative profile: 0 favors exact-term matching,
+        while 100 gives more credit to transferable evidence. It is not a vendor-published setting.
       </p>
     </div>
   );
@@ -358,7 +359,7 @@ function Landing() {
         <h2 id="offerings-title" className="mt-2 text-3xl">One design career. Multiple opportunities.</h2>
         <div className="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { icon: Target, title: "Check & match", tag: "First audit free", text: "An eight-dimension design score, evidence from your resume, and ATS simulations. Add a job description for a separate Role Fit score." },
+            { icon: Target, title: "Check & match", tag: "First audit free", text: "An eight-dimension design score, evidence from your resume, and system-readability checks. Add a job description for a separate Role Fit score." },
             { icon: Wand2, title: "Improve & export", tag: "AI edits free · exports with a pass", text: "Fix priority gaps with your own facts, undo edits, then verify your final score and download clean Word or PDF files with a pass." },
             { icon: Layers, title: "Save & tailor resumes", tag: `Power Searcher · ₹${POWER_INR}`, text: "Save your master resume. Create named copies for different roles, switch between them, and keep each target job separate." },
             { icon: BookOpen, title: "Build your career story", tag: "Designer career resources", text: "Explore design bullet examples, evidence gaps for your next seniority level, and weekly breakdowns of public design job postings." },
@@ -398,7 +399,7 @@ function Landing() {
             <ul className="mt-5 space-y-2 text-sm">
               {[
                 "Full 8-dimension design score",
-                "Scores across all 8 ATS engines",
+                "System readability and plain-text checks",
                 "Seniority level check",
                 "All recommendations + free AI rewrites",
                 "Live estimated score as you edit",
@@ -531,7 +532,7 @@ function Landing() {
             [
               ["dims", "8 design dimensions"],
               ["level", "Weighted for your level"],
-              ["ats", "8 ATS engines"],
+              ["ats", "8 screening profiles"],
             ] as const
           ).map(([k, l]) => (
             <button
@@ -604,7 +605,7 @@ function Landing() {
             </div>
           </div>
         )}
-        {tab === "ats" && <Engines />}
+        {tab === "ats" && <ScreeningProfiles />}
       </section>
 
 

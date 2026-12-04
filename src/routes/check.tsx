@@ -196,7 +196,7 @@ function CheckPage() {
                 <div className="border-t p-5">roleMode ? <>
               <AtsTarget job={job} c={cand} resume={result.resume} />
               <details className="border-t pt-3">
-                <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium">Compare 8 simulated ATS engines</summary>
+                <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium">Compare 8 illustrative screening profiles</summary>
                 <AtsSimulator job={job} c={cand} />
               </details>
               <details className="border-t pt-3">

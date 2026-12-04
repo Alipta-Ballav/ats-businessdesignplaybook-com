@@ -208,7 +208,7 @@ export const SCREEN_LENSES: Record<
   },
 };
 
-/** Target ATS platforms: each is a fixed, published parsing + screening policy. */
+/** Fixed illustrative screening policies only. Legacy keys are retained for deterministic compatibility; they are not vendor models, published vendor rules or integrations. */
 export const ATS_SYSTEMS: Record<
   string,
   {
@@ -222,49 +222,49 @@ export const ATS_SYSTEMS: Record<
     flexibility: 10,
     weights: { JR: 65, FR: 20, HP: 15 },
     style: "legacy",
-    how: "Rigid parsing and strict keyword matching",
+    how: "High exact-term weighting and strict formatting penalties",
   },
   Greenhouse: {
     flexibility: 45,
     weights: { JR: 45, FR: 30, HP: 25 },
     style: "semantic",
-    how: "Structured scorecards, reads context",
+    how: "Balances role terms, evidence and outcomes",
   },
   Ashby: {
     flexibility: 55,
     weights: { JR: 40, FR: 35, HP: 25 },
     style: "semantic",
-    how: "Modern semantic matching, credits transferable skills",
+    how: "More credit for transferable evidence and outcomes",
   },
   Taleo: {
     flexibility: 5,
     weights: { JR: 70, FR: 18, HP: 12 },
     style: "legacy",
-    how: "Oracle Taleo: strictest parser, exact keyword knock-outs",
+    how: "Highest exact-term weighting and strictest formatting penalties",
   },
   iCIMS: {
     flexibility: 15,
     weights: { JR: 60, FR: 22, HP: 18 },
     style: "legacy",
-    how: "Enterprise knock-out questions and keyword filters",
+    how: "Structured role requirements with limited contextual credit",
   },
   SuccessFactors: {
     flexibility: 15,
     weights: { JR: 60, FR: 22, HP: 18 },
     style: "legacy",
-    how: "SAP SuccessFactors: structured fields, literal matching",
+    how: "Literal role requirements and standard structure",
   },
   Lever: {
     flexibility: 40,
     weights: { JR: 45, FR: 30, HP: 25 },
     style: "semantic",
-    how: "Tag and stage based, recruiter reads context",
+    how: "Moderate credit for context and related evidence",
   },
   BambooHR: {
     flexibility: 50,
     weights: { JR: 40, FR: 35, HP: 25 },
     style: "semantic",
-    how: "Light filtering, human review for agencies and mid-size teams",
+    how: "Balances exact terms with broader evidence",
   },
 };
 
