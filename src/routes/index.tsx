@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowRight, CheckCircle2, Gauge, Globe, Quote, Wand2, Layers, BookOpen, FileText, Target } from "lucide-react";
+import { ArrowRight, CheckCircle2, Globe, Quote, Wand2, Layers, BookOpen, FileText, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TrustPillars } from "@/components/trust/Trust";
 import { FTI_DIMENSIONS, LEVELS, LEVEL_WEIGHTS, LEVEL_EXAMPLES } from "@/lib/scoring";
@@ -33,11 +33,6 @@ const pillars = [
     d: "Every score links to an exact line in your resume. Anything we can't quote doesn't count.",
   },
   {
-    icon: Gauge,
-    t: "Compare screening assumptions",
-    d: "Explore eight fixed profiles, from exact-match to context-aware review. These are illustrative simulations, not external ATS integrations or employer predictions.",
-  },
-  {
     icon: Wand2,
     t: "Fix and rescore, line by line",
     d: "Turn vague bullets into proven impact with your own true details, then watch the score move.",
@@ -47,11 +42,6 @@ const pillars = [
 const compare = [
   ["Audience", "Every job under the sun", "Built only for UX, product & design leaders"],
   ["Scoring", "Black-box AI score", "Every point tied to a verbatim quote from your resume"],
-  [
-    "Screening profiles",
-    "One generic checklist",
-    "8 illustrative profiles with fixed rules; no external ATS connection or vendor-specific claims",
-  ],
   ["Fixes", '"Add more metrics"', "Rewrite a bullet with your real numbers, rescore live"],
   ["Export", "Broken layouts", "Clean Word and selectable-text PDF exports"],
   ["Price", "Often recurring", `1 free scan · ${LAUNCH_BANNER} · Power Searcher ₹${POWER_INR}`],
@@ -423,8 +413,8 @@ function Landing() {
 
       <section className="w-full px-4 sm:px-6 lg:px-10">
         <p className="text-sm font-medium text-primary">Why standard ATS fails designers</p>
-        <h2 className="mt-2 max-w-2xl text-3xl">Three things no keyword scanner does</h2>
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
+        <h2 className="mt-2 max-w-2xl text-3xl">Two things no keyword scanner does</h2>
+        <div className="mt-10 grid gap-5 md:grid-cols-2">
           {pillars.map(({ icon: I, t, d }) => (
             <div
               key={t}
