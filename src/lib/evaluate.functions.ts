@@ -3,6 +3,8 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizeExtraction } from "./evidence";
 import type { Requirement } from "./scoring";
 
+export const JOB_MATCH_LOCKED = "Matching to a job description needs a Job Hunt or Power Searcher Pass with job matches left.";
+
 type Input = {
   resume: string;
   jobTitle: string;
@@ -20,13 +22,25 @@ export const readResume = createServerFn({ method: "POST" })
       throw new Error("Missing job details.");
     return { ...d, requirements: Array.isArray(d.requirements) ? d.requirements : [] };
   })
-  .handler(async ({ data }) => {
-    const { checkFreeScanLimit } = await import("./rate-limit.server");
-    await checkFreeScanLimit();
+  .handler(async ({ data, context }) => {
+    // A job-description match is a paid pass feature: checked and recorded here, never in the browser.
+    const isMatch = !!data.jobDescription.trim();
+    let matchesLeft: number | null = null;
+    if (isMatch) {
+      const { serverAllowance } = await import("./entitlement.server");
+      matchesLeft = await serverAllowance(context.supabase, context.userId, "job_match");
+      if (matchesLeft === 0) throw new Error(JOB_MATCH_LOCKED);
+    } else {
+      const { checkFreeScanLimit } = await import("./rate-limit.server");
+      await checkFreeScanLimit();
+    }
     const { extractEvidence } = await import("./ai/extract.server");
     const raw = await extractEvidence(data);
     if (data.requirements.length) raw.requirements = data.requirements;
-    return normalizeExtraction(raw, data.resume);
+    const evidence = normalizeExtraction(raw, data.resume);
+    if (isMatch && matchesLeft !== null)
+      await context.supabase.from("pass_scans").insert({ user_id: context.userId, kind: "job_match" });
+    return evidence;
   });
 
 /** Guest version: no sign-in needed so job seekers see their report first. Size-capped to limit abuse. */
@@ -42,6 +56,7 @@ export const readResumeGuest = createServerFn({ method: "POST" })
       d.jobTitle.length > 200
     )
       throw new Error("Resume or job details are too long.");
+    if (d.jobDescription.trim()) throw new Error(JOB_MATCH_LOCKED);
     return {
       resume: d.resume,
       jobTitle: d.jobTitle,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { hasPaidAccess, hasPowerAccess, passScansLeft, passSummary } from "@/lib/plans";
+import { hasPaidAccess, hasPowerAccess, passMatchesLeft, passScansLeft, passSummary } from "@/lib/plans";
 
 /** A paid scan unlocks every Pro feature for the report it produced (this browser tab). */
 const UNLOCK_KEY = "ft-report-unlocked";
@@ -89,7 +89,7 @@ export async function isAdmin(): Promise<boolean> {
 }
 
 /** Pass scan allowance: null = no cap (admin or lifetime), else scans left in the active pass. */
-export async function passAllowance(): Promise<number | null> {
+export async function passAllowance(kind: "rescore" | "job_match" = "rescore"): Promise<number | null> {
   const { data: s } = await supabase.auth.getSession();
   const uid = s.session?.user.id;
   if (!uid) return 0;
@@ -107,8 +107,10 @@ export async function passAllowance(): Promise<number | null> {
     .from("pass_scans")
     .select("id", { count: "exact", head: true })
     .eq("user_id", uid)
+    .eq("kind", kind)
     .gte("created_at", since);
-  return passScansLeft(count ?? 0, active.map((p) => p.plan));
+  const plans = active.map((p) => p.plan);
+  return kind === "job_match" ? passMatchesLeft(count ?? 0, plans) : passScansLeft(count ?? 0, plans);
 }
 export async function recordPassScan() {
   const { data: s } = await supabase.auth.getSession();

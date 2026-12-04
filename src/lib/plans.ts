@@ -16,10 +16,15 @@ export function passPriceInr(completedPasses: number) {
 export const POWER_INR = 299;
 export const POWER_DAYS = 60;
 export const POWER_SCANS = 20;
+/** Job-description matches included per pass (separate from verified rescores). */
+export const PASS_MATCHES = 2;
+export const POWER_MATCHES = 5;
 export type PlanId = "job_hunt_30" | "power_60";
 /** Days and verified scans granted by each pass plan. */
-export function planTerms(plan: string): { days: number; scans: number } {
-  return plan === "power_60" ? { days: POWER_DAYS, scans: POWER_SCANS } : { days: PASS_DAYS, scans: PASS_SCANS };
+export function planTerms(plan: string): { days: number; scans: number; matches: number } {
+  return plan === "power_60"
+    ? { days: POWER_DAYS, scans: POWER_SCANS, matches: POWER_MATCHES }
+    : { days: PASS_DAYS, scans: PASS_SCANS, matches: PASS_MATCHES };
 }
 export function passEndsAt(p: { plan: string; paid_at: string | null }) {
   return Date.parse(p.paid_at ?? "") + planTerms(p.plan).days * 864e5;
@@ -132,4 +137,10 @@ export function passSummary(payments: AccessPayment[], now = Date.now()): { tier
   if (!active.length) return { tier: payments.some((p) => p.status === "completed") ? "expired" : "none", endsAt: null, daysLeft: null };
   const endsAt = Math.max(...active.map((p) => passEndsAt(p)));
   return { tier: active.some((p) => p.plan === "power_60") ? "power" : "job_hunt", endsAt, daysLeft: Math.max(1, Math.ceil((endsAt - now) / 864e5)) };
+}
+
+/** Job-description matches left: each active pass adds its included matches. */
+export function passMatchesLeft(matchesSincePass: number, activePlans: string[]) {
+  const total = activePlans.reduce((n, plan) => n + planTerms(plan).matches, 0);
+  return Math.max(0, total - matchesSincePass);
 }

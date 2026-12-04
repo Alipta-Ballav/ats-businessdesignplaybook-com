@@ -1,9 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { hasPaidAccess, passScansLeft } from "@/lib/plans";
+import { hasPaidAccess, passMatchesLeft, passScansLeft } from "@/lib/plans";
+
+export type UsageKind = "rescore" | "job_match";
 
 /** Server-side verified-scan allowance: null = uncapped (admin or lifetime), else scans left. Mirrors passAllowance in pro.ts. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function serverAllowance(supabase: SupabaseClient<any>, uid: string): Promise<number | null> {
+export async function serverAllowance(supabase: SupabaseClient<any>, uid: string, kind: UsageKind = "rescore"): Promise<number | null> {
   const { data: admin } = await supabase.rpc("has_role", { _user_id: uid, _role: "admin" });
   if (admin) return null;
   const { data: paid, error } = await supabase
@@ -20,6 +22,8 @@ export async function serverAllowance(supabase: SupabaseClient<any>, uid: string
     .from("pass_scans")
     .select("id", { count: "exact", head: true })
     .eq("user_id", uid)
+    .eq("kind", kind)
     .gte("created_at", since);
-  return passScansLeft(count ?? 0, active.map((p) => p.plan));
+  const plans = active.map((p) => p.plan);
+  return kind === "job_match" ? passMatchesLeft(count ?? 0, plans) : passScansLeft(count ?? 0, plans);
 }

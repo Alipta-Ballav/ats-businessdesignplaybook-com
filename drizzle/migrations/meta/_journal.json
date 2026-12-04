@@ -71,6 +71,13 @@
       "when": 1796394469824,
       "tag": "0009_free_scan_rate_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796395894983,
+      "tag": "0010_pass_scans_kind",
+      "breakpoints": true
     }
   ]
 }

@@ -91,6 +91,9 @@ function CheckPage() {
   const [verified, setVerified] = useState<Candidate | null>(null);
   useEffect(() => setVerified(null), [result]);
   const read = useServerFn(readResumeGuest);
+  const readMatch = useServerFn(readResume);
+  const [matchesLeft, setMatchesLeft] = useState<number | null>(0);
+  const [matchWall, setMatchWall] = useState(false);
   const pro = usePro();
   const [wall, setWall] = useState(false);
   const [used, setUsed] = useState(0);
@@ -107,15 +110,19 @@ function CheckPage() {
     setUsed(scansUsed());
   }, []);
   useEffect(() => {
-    if (pro) void passAllowance().then(setLeft);
+    if (pro) {
+      void passAllowance().then(setLeft);
+      void passAllowance("job_match").then(setMatchesLeft);
+    }
   }, [pro]);
   useEffect(() => {
-    // Job matching is coming soon (phase 2): keep the profile audit, prefill only.
+    // Job matching is a pass feature: prefill always, switch mode only for pass holders.
     if (picked) {
+      if (pro) setMode("role");
       setTitle(picked.job.title);
       setJd(picked.job.description);
     }
-  }, [picked]);
+  }, [picked, pro]);
   useEffect(() => {
     const saved = loadGuestScan();
     if (saved && (!jobParam || saved.jobId === jobParam)) {
@@ -137,7 +144,7 @@ function CheckPage() {
       window.__lovableEvents?.track?.("project.scan_started", {
         mode: prof ? "generic" : "job_target",
       });
-      const ev = await read({
+      const ev = await (prof ? read : readMatch)({
         data: {
           resume,
           jobTitle: jt,
@@ -154,6 +161,7 @@ function CheckPage() {
         createdAt: new Date().toISOString(),
       };
       saveGuestScan(g);
+      if (!prof) void passAllowance("job_match").then(setMatchesLeft);
       countScan();
       setUsed(scansUsed());
       setResult(g);
@@ -281,14 +289,15 @@ function CheckPage() {
         <Button
           size="sm"
           variant={mode === "role" ? "outline" : "ghost"}
-          aria-pressed={false}
-          disabled
-          title="Job matching is coming soon as part of a paid pass"
+          aria-pressed={mode === "role"}
+          onClick={() => (pro ? setMode("role") : setMatchWall(true))}
           className="text-xs sm:text-sm"
         >
           <Target />
           Match to a job
-          <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">Coming soon</span>
+          <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+            {pro ? (matchesLeft === null ? "Pass" : `${matchesLeft} left`) : "Pass"}
+          </span>
         </Button>
       </div>
 
@@ -346,7 +355,7 @@ function CheckPage() {
           className="w-full shrink-0 sm:w-auto"
         >
           {busy ? <Loader2 className="animate-spin" /> : <ArrowRight />}
-          {busy ? "Reading your resume…" : "Get my free score"}
+          {busy ? "Reading your resume…" : mode === "role" ? "Match to this job · uses 1 job match" : "Get my free score"}
         </Button>
       </div>
       {busy && (
@@ -354,6 +363,11 @@ function CheckPage() {
           Checking your evidence. This usually takes about 30 seconds.
         </p>
       )}
+      <PaywallModal
+        open={matchWall}
+        onOpenChange={setMatchWall}
+        reason={`Matching your resume to a job description is part of a pass: ${PASS_MATCHES} job matches with the Job Hunt Pass, ${POWER_MATCHES} with the Power Searcher Pass. Your free profile audit stays free.`}
+      />
       <PaywallModal
         open={wall}
         onOpenChange={(o) => {
