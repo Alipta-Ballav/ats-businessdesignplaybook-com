@@ -5,8 +5,11 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export const sendWelcomeEmail = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const email = context.claims.email;
-    if (typeof email !== "string" || !email) return { sent: false };
+    // Only email an address the auth service has confirmed for this account; never trust the token claim alone.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: found } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+    const email = found.user?.email;
+    if (!email || !found.user?.email_confirmed_at) return { sent: false };
     const metadata = context.claims.user_metadata;
     const fullName =
       typeof metadata === "object" && metadata !== null && "full_name" in metadata

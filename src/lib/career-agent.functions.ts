@@ -26,7 +26,8 @@ export const interviewCareer = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data, context }) => {
-    const db = context.supabase;
+    // Conversation writes are server-only so stored message roles can't be forged by the browser.
+    const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
     const { error: insertError } = await db
       .from("resume_conversations")
       .upsert(
@@ -57,6 +58,7 @@ export const interviewCareer = createServerFn({ method: "POST" })
         updated_at: new Date().toISOString(),
       })
       .eq("id", row.id)
+      .eq("user_id", context.userId)
       .eq("revision", row.revision)
       .select("id")
       .maybeSingle();
@@ -135,6 +137,7 @@ export const interviewCareer = createServerFn({ method: "POST" })
       .from("resume_conversations")
       .update({ messages: result as NonNullable<Json>, updated_at: new Date().toISOString() })
       .eq("id", row.id)
+      .eq("user_id", context.userId)
       .eq("revision", revision)
       .select("id")
       .maybeSingle();
