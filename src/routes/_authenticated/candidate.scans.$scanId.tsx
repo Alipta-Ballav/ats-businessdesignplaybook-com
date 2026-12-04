@@ -14,6 +14,8 @@ import { AtsSimulator } from "@/components/AtsSimulator";
 import { AtsTarget } from "@/components/AtsTarget";
 import { BusinessPlaybook } from "@/components/BusinessPlaybook";
 import { ReportTabs } from "@/components/ReportTabs";
+import { formatRisks } from "@/lib/scoring";
+import { QuickVerdict } from "@/components/QuickVerdict";
 import { clearEditorHandoff, loadEditorHandoff } from "@/lib/editor-session";
 
 export const Route = createFileRoute("/_authenticated/candidate/scans/$scanId")({
@@ -83,11 +85,12 @@ function ScanResult() {
       </Card>
       <BusinessPlaybook />
       <ReportTabs
+        journey
         tabs={[
-          { id: "profile", label: "1 · Your 8-dimension score", content: <FtiReport c={verified ?? cand} fixLabel="Next: fix these gaps" /> },
+          { id: "profile", label: "1 · Your score", content: <><QuickVerdict c={verified ?? cand} risks={formatRisks(s.resume_text ?? "").length} /><details className="rounded-xl border bg-card"><summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">See the full 8-dimension breakdown</summary><div className="border-t p-5"><FtiReport c={verified ?? cand} fixLabel="Next: fix these gaps" /></div></details></> },
           {
             id: "fix",
-            label: "2 · Fix & rescore",
+            label: "2 · Fix, rescore & download",
             content: (
               <>
                 <LiveEditor key={scanId} job={job} cand={cand} resume={s.resume_text ?? ""} onRescored={setVerified} initialSession={handoff} onSessionChange={() => clearEditorHandoff()} />

@@ -16,6 +16,7 @@ import { AtsSimulator } from "@/components/AtsSimulator";
 import { AtsTarget } from "@/components/AtsTarget";
 import { FtiReport } from "@/components/FtiReport";
 import { ReportTabs } from "@/components/ReportTabs";
+import { QuickVerdict } from "@/components/QuickVerdict";
 import { BusinessPlaybook } from "@/components/BusinessPlaybook";
 import { PaywallModal } from "@/components/PaywallModal";
 import { usePro, passAllowance, recordPassScan } from "@/lib/pro";
@@ -188,30 +189,25 @@ function CheckPage() {
             <RotateCcw className="h-4 w-4" /> New check
           </Button>
         </header>
-        <ReportTabs tabs={[
+        <ReportTabs journey tabs={[
           {
-            id: "profile", label: "1 · Your 8-dimension score",
+            id: "profile", label: "1 · Your score",
             content: <>
-              <FtiReport c={current} fixLabel="Next: fix these gaps" />
-              {roleMode && <details className="border-t pt-3">
-                <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium">Role fit evidence</summary>
-                <ScoreHeader job={job} c={cand} />
-                <ScoreDetails job={job} c={cand} audience="candidate" />
-              </details>}
-              <BusinessPlaybook />
-              {!roleMode && <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-                <p className="text-sm font-medium">Have a role in mind?</p>
-                <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">Job matching · coming soon</span>
-              </div>}
-            </>,
-          },
-          {
-            id: "fix", label: "2 · Fix & polish",
-            content: <LiveEditor compact key={result.createdAt} job={job} cand={cand} resume={result.resume} onRescored={setVerified} initialSession={result.editor} onSessionChange={(state) => saveGuestEditor(result.createdAt, state)} />,
-          },
-          {
-            id: "ats", label: "3 · ATS & parsing",
-            content: roleMode ? <>
+              <QuickVerdict c={current} risks={risks.length} />
+              <details className="group rounded-xl border bg-card">
+                <summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">See the full 8-dimension breakdown</summary>
+                <div className="space-y-6 border-t p-5">
+                  <FtiReport c={current} fixLabel="Next: fix these gaps" />
+                  {roleMode && <details className="border-t pt-3">
+                    <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium">Role fit evidence</summary>
+                    <ScoreHeader job={job} c={cand} />
+                    <ScoreDetails job={job} c={cand} audience="candidate" />
+                  </details>}
+                </div>
+              </details>
+              <details className="rounded-xl border bg-card">
+                <summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">Can hiring software read your file? ({risks.length ? `${risks.length} to check` : "looks good"})</summary>
+                <div className="border-t p-5">roleMode ? <>
               <AtsTarget job={job} c={cand} resume={result.resume} />
               <details className="border-t pt-3">
                 <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium">Compare 8 simulated ATS engines</summary>
@@ -223,7 +219,7 @@ function CheckPage() {
               </details>
             </> : <section className="space-y-6">
               <div>
-                <h2 className="text-xl font-semibold">Text parsing checks</h2>
+                <h2 className="text-base font-semibold">Readability checks</h2>
                 <p className="mt-1 text-sm text-muted-foreground">Checks on extracted text, not a guarantee of compatibility with an employer’s ATS.</p>
               </div>
               <ul className="divide-y">
@@ -234,10 +230,17 @@ function CheckPage() {
               </ul>
               {!risks.length && <p className="text-sm text-success">No text parsing risks detected.</p>}
               <details className="border-t pt-3">
-                <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium">Extracted resume text</summary>
+                <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium">What hiring software sees (plain text)</summary>
                 <pre className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted p-4 font-mono text-xs">{parserView(result.resume)}</pre>
               </details>
-            </section>,
+            </section></div>
+              </details>
+              <BusinessPlaybook />
+            </>,
+          },
+          {
+            id: "fix", label: "2 · Fix, rescore & download",
+            content: <LiveEditor compact key={result.createdAt} job={job} cand={cand} resume={result.resume} onRescored={setVerified} initialSession={result.editor} onSessionChange={(state) => saveGuestEditor(result.createdAt, state)} />,
           },
         ]} />
       </div>
