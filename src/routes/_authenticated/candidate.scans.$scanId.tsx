@@ -1,9 +1,10 @@
+import { NewCheckButton } from "@/components/NewCheckButton";
 import { useEffect, useState } from "react";
 import type { Candidate } from "@/lib/scoring";
 import { JobDiagnostics } from "@/components/JobDiagnostics";
 import { LiveEditor } from "@/components/LiveEditor";
 import { FtiReport } from "@/components/FtiReport";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { q, scanToPair } from "@/lib/db";
 import { evaluate } from "@/lib/scoring";
@@ -40,6 +41,7 @@ export const Route = createFileRoute("/_authenticated/candidate/scans/$scanId")(
 
 function ScanResult() {
   const { scanId } = Route.useParams();
+  const nav = useNavigate();
   const [handoff] = useState(() => loadEditorHandoff(scanId));
   const { data: s, isLoading } = useQuery(q.scan(scanId));
   const [verified, setVerified] = useState<Candidate | null>(null);
@@ -60,9 +62,9 @@ function ScanResult() {
   if (!s.job_description.trim())
     return (
       <div className="space-y-6">
-        <Link to="/candidate" className="text-sm text-muted-foreground">
-          ← New check
-        </Link>
+        <div className="flex justify-end">
+          <NewCheckButton note="Your current check stays saved in your history. Unsaved edits here will be lost." onConfirm={() => nav({ to: "/candidate" })} />
+        </div>
         <FtiReport c={verified ?? cand} />
         <BusinessPlaybook />
         <LiveEditor key={scanId} job={job} cand={cand} resume={s.resume_text ?? ""} onRescored={setVerified} initialSession={handoff} onSessionChange={() => clearEditorHandoff()} />
@@ -70,9 +72,9 @@ function ScanResult() {
     );
   return (
     <div className="space-y-6">
-      <Link to="/candidate" className="text-sm text-muted-foreground">
-        ← New check
-      </Link>
+      <div className="flex justify-end">
+        <NewCheckButton note="Your current check stays saved in your history. Unsaved edits here will be lost." onConfirm={() => nav({ to: "/candidate" })} />
+      </div>
       <Card className="flex flex-wrap items-center justify-between gap-6">
         <div>
           <p className="text-sm text-muted-foreground">Your fit for</p>

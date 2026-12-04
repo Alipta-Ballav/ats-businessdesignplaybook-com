@@ -18,11 +18,12 @@ import { FtiReport } from "@/components/FtiReport";
 import { ReportTabs } from "@/components/ReportTabs";
 import { QuickVerdict } from "@/components/QuickVerdict";
 import { BusinessPlaybook } from "@/components/BusinessPlaybook";
+import { NewCheckButton } from "@/components/NewCheckButton";
 import { PaywallModal } from "@/components/PaywallModal";
 import { usePro, usePassAllowance, notifyProChanged } from "@/lib/pro";
 import { PASS_MATCHES, POWER_MATCHES } from "@/lib/plans";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, CheckCircle2, Loader2, RotateCcw, ScanText, Target } from "lucide-react";
+import { ArrowRight, CheckCircle2, Loader2, ScanText, Target } from "lucide-react";
 
 export const Route = createFileRoute("/check")({
   validateSearch: (s: Record<string, unknown>): { job?: string | undefined } => ({
@@ -169,11 +170,10 @@ function CheckPage() {
               {roleMode ? result.jobTitle : current.name || "Your design resume"}
             </p>
           </div>
-          <Button variant="ghost" className="h-10" onClick={() => {
-            clearGuestScan(); setResult(null); setResume("");
-          }}>
-            <RotateCcw className="h-4 w-4" /> New check
-          </Button>
+          <NewCheckButton onConfirm={() => {
+            clearGuestScan(); setVerified(null); setResult(null); setResume(""); setTitle(""); setJd("");
+            window.scrollTo({ top: 0 });
+          }} />
         </header>
         <ReportTabs journey tabs={[
           {
