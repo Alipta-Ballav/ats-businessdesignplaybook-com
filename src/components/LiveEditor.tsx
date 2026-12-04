@@ -60,6 +60,7 @@ const blank = { action: "", constraint: "", outcome: "", text: "" };
 const TARGET = 75;
 
 type LiveEditorProps = {
+  compact?: boolean;
   job: Job;
   cand: Candidate;
   resume: string;
@@ -75,12 +76,12 @@ type LiveEditorProps = {
 export function LiveEditor(props: LiveEditorProps) {
   return <ResumeWorkspace seed={props} versionId={props.versionId} onSessionChange={props.onSessionChange} onActiveVersionChange={props.onActiveVersionChange} onBackToList={props.onBackToList}>
     {({ editorKey, toolbar, isOriginal, ...active }) => <EditorContent
-      key={editorKey} {...active} toolbar={toolbar} onBackToList={props.onBackToList}
+      key={editorKey} {...active} compact={props.compact ?? false} toolbar={toolbar} onBackToList={props.onBackToList}
       onRescored={isOriginal ? props.onRescored : undefined}
     />}
   </ResumeWorkspace>;
 }
-function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescored, initialSession, onSessionChange, onBackToList, toolbar }: LiveEditorProps & { toolbar: ReactNode }) {
+function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescored, initialSession, onSessionChange, onBackToList, toolbar, compact = false }: LiveEditorProps & { toolbar: ReactNode }) {
   const read = useServerFn(readResumeGuest);
   const ai = useServerFn(suggestRewrite);
   const pro = usePro();
@@ -461,7 +462,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
   const queuePanel = (
     <div className="space-y-4">
       {active && !wide && <div className="flex justify-end"><Button variant="outline" className="h-10" disabled={!agentKey} onClick={() => setAgentOpen(true)}><MessageSquareText />Talk through this gap</Button></div>}
-      <Card className="space-y-3 p-4">
+      {!compact && <Card className="space-y-3 p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div className="flex items-baseline gap-2">
             <p className="font-display text-3xl font-semibold tabular-nums">{official.score}</p>
@@ -504,7 +505,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
             : `${open.length} recommendation${open.length === 1 ? "" : "s"} left · ${fixes.length} applied`}
           {" "}· target is a guide, not an employer cutoff
         </p>
-      </Card>
+      </Card>}
 
       <Card className="overflow-hidden p-0">
         <div className="flex items-center justify-between border-b px-4 py-3">
@@ -524,7 +525,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
                 setShowAll(false);
                 setOpenId(null);
               }}
-              className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${tab === t.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}
+              className={`flex min-h-10 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${tab === t.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${t.id === "critical" ? "bg-destructive" : t.id === "impact" ? "bg-warning" : "bg-success"}`}
@@ -611,7 +612,10 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
                   {isActive && (
                     <div className="space-y-4 px-4 pb-5 pl-12">
                       {undoneId === s.id && <p role="status" className="text-xs font-medium text-primary">Undone · original text restored</p>}
-                      <p className="text-xs text-muted-foreground">{s.detail}</p>
+                      {compact ? <details className="text-xs text-muted-foreground">
+                        <summary className="flex min-h-10 cursor-pointer items-center font-medium">Why this matters</summary>
+                        <p className="mt-1">{s.detail}</p>
+                      </details> : <p className="text-xs text-muted-foreground">{s.detail}</p>}
                       {immediateFeedback.length > 0 && <div className="border-l-2 border-warning pl-2 text-xs text-muted-foreground"><p className="font-medium">Text checks · not a score</p>{immediateFeedback.map(issue => <p key={issue}>{issue}</p>)}</div>}
                       {busy === "ai" && <p role="status" className="text-xs text-primary">{facts.trim() ? "Drafting from your original line and supplied facts…" : "Rephrasing your original line without adding facts…"}</p>}
                       {s.kind === "add" && (
@@ -958,7 +962,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
   const left = agentOpen && agentPanel && !wide ? agentPanel : queuePanel;
   const lastApplied = justDone ? fixes.find((f) => f.id === justDone) : fixes.at(-1);
   const statusBar = (
-    <div role="status" aria-live="polite" className="grid gap-2 rounded-lg border bg-card p-3 text-xs sm:grid-cols-4">
+    <div role="status" aria-live="polite" className="grid grid-cols-2 gap-3 rounded-lg border bg-card p-3 text-xs sm:grid-cols-4">
       <p className="min-w-0"><span className="block text-[10px] uppercase tracking-wider text-muted-foreground">In your resume</span><b className="text-sm tabular-nums text-success">{fixes.length} applied</b>{lastApplied && <span className="block truncate text-muted-foreground" title={lastApplied.title}>Last: {lastApplied.title}</span>}</p>
       <p className="min-w-0"><span className="block text-[10px] uppercase tracking-wider text-muted-foreground">Working on</span>{active ? <><b className="block truncate text-sm" title={active.title}>{active.title}</b><span className={proposal.trim() ? "text-warning" : "text-muted-foreground"}>{proposal.trim() ? "Draft ready · not applied yet" : "No draft yet"}</span></> : <b className="text-sm">Nothing open</b>}</p>
       <p className="min-w-0"><span className="block text-[10px] uppercase tracking-wider text-muted-foreground">Left to review</span><b className="text-sm tabular-nums">{open.length}</b><span className="block text-muted-foreground">{counts.critical} critical · {counts.impact} high · {counts.polish} polish</span></p>
@@ -995,7 +999,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
 
   return (
     <section className={`space-y-4 ${wide ? "mx-[calc(50%-50vw)] px-6" : ""}`}>
-      {!onBackToList && <div>
+      {!onBackToList && !compact && <div>
         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
           Live editor · {job.description.trim() ? "job match score" : "generic resume score"}
         </p>
@@ -1007,10 +1011,10 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
         </p>
       </div>}
       {toolbar}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+      {!compact && <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <p className="text-sm font-medium">{job.description.trim() ? "Role Fit score" : "Future Talent Index"}</p>
         <p className="font-mono text-xl">{official.score}<span className="text-xs text-muted-foreground"> / 100 · {stale ? "last verified · draft changed" : "verified resume"}</span></p>
-      </div>
+      </div>}
       {statusBar}
       {wide ? (
         <div className="grid items-start gap-4 grid-cols-[minmax(0,4fr)_minmax(0,3fr)_minmax(0,5fr)]">

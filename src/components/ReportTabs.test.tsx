@@ -1,28 +1,33 @@
+import { afterEach, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
-import { ReportTabs, useQueueNavigation } from "./ReportTabs";
+import { ReportTabs } from "./ReportTabs";
 
-function Profile() {
-  const open = useQueueNavigation();
-  const [value, setValue] = useState("level");
-  return <><input aria-label="Selected weighting" value={value} onChange={(e) => setValue(e.target.value)} /><button onClick={open}>Open queue</button></>;
-}
 afterEach(cleanup);
-it("opens the queue and retains customised profile state when returning", async () => {
-  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { callback(0); return 0; });
-  vi.stubGlobal("matchMedia", () => ({ matches: true }));
-  const scroll = vi.fn();
-  vi.stubGlobal("scrollTo", scroll);
-  const rects = vi.spyOn(HTMLElement.prototype, "getClientRects").mockReturnValue({ length: 1 } as DOMRectList);
-  render(<ReportTabs tabs={[{ id: "fix", label: "Fix", content: <h3 data-priority-queue tabIndex={-1}>Queue</h3> }, { id: "profile", label: "Profile", content: <Profile /> }]} />);
-  fireEvent.click(screen.getByRole("tab", { name: "Profile" }));
-  fireEvent.change(screen.getByLabelText("Selected weighting"), { target: { value: "research" } });
-  fireEvent.click(screen.getByRole("button", { name: "Open queue" }));
-  await waitFor(() => expect(screen.getByRole("tab", { name: "Fix" })).toHaveAttribute("aria-selected", "true"));
-  expect(scroll).toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("tab", { name: "Profile" }));
-  expect(screen.getByLabelText("Selected weighting")).toHaveValue("research");
-  rects.mockRestore();
-  vi.unstubAllGlobals();
+
+function Draft() {
+  const [proposal, setProposal] = useState("");
+  const [applied, setApplied] = useState("Original bullet");
+  return <>
+    <input aria-label="Proposal" value={proposal} onChange={(event) => setProposal(event.target.value)} />
+    <button onClick={() => setApplied(proposal)}>Apply</button>
+    <output aria-label="Applied resume">{applied}</output>
+  </>;
+}
+
+it("retains both an unapplied proposal and applied resume across audit and parsing tabs", () => {
+  render(<ReportTabs tabs={[
+    { id: "fix", label: "Fix & polish", content: <Draft /> },
+    { id: "profile", label: "Audit", content: <p>Audit</p> },
+    { id: "ats", label: "Parsing", content: <p>Parsing</p> },
+  ]} />);
+  fireEvent.change(screen.getByRole("textbox", { name: "Proposal" }), { target: { value: "Conducted five interviews" } });
+  fireEvent.click(screen.getByRole("tab", { name: "Audit" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Fix & polish" }));
+  expect(screen.getByRole("textbox", { name: "Proposal" })).toHaveValue("Conducted five interviews");
+  expect(screen.getByLabelText("Applied resume")).toHaveTextContent("Original bullet");
+  fireEvent.click(screen.getByRole("button", { name: /^Apply$/ }));
+  fireEvent.click(screen.getByRole("tab", { name: "Parsing" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Fix & polish" }));
+  expect(screen.getByLabelText("Applied resume")).toHaveTextContent("Conducted five interviews");
 });

@@ -26,12 +26,12 @@ export function ReportTabs({
   return (
     <QueueNavigation.Provider value={() => { setSelected("fix"); openPriorityQueue(); }}>
     <Tabs value={selected} onValueChange={setSelected} className="space-y-6">
-      <TabsList className="h-auto w-full flex-wrap justify-start gap-x-6 gap-y-2 rounded-none border-b bg-transparent p-0">
+      <TabsList className="h-auto w-full flex-wrap justify-start gap-x-5 gap-y-1 rounded-none border-b bg-transparent p-0">
         {tabs.map((t) => (
           <TabsTrigger
             key={t.id}
             value={t.id}
-            className="rounded-none border-b-2 border-transparent bg-transparent px-0 pb-3 pt-1 font-mono text-xs uppercase tracking-widest text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none"
+            className="min-h-10 rounded-none border-b-2 border-transparent bg-transparent px-0 py-3 text-sm font-medium text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none"
           >
             {t.label}
           </TabsTrigger>

@@ -1,18 +1,17 @@
 import { JobDiagnostics } from "@/components/JobDiagnostics";
 import { LiveEditor } from "@/components/LiveEditor";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { q } from "@/lib/db";
 import { readResumeGuest } from "@/lib/evaluate.functions";
-import { evaluate, type Candidate, type Job } from "@/lib/scoring";
-import { resumeTips } from "@/lib/tips";
+import { formatRisks, parserView, type Candidate, type Job } from "@/lib/scoring";
 import { clearGuestScan, loadGuestScan, saveGuestEditor, saveGuestScan, type GuestScan } from "@/lib/guest-scan";
 import { ResumeInput } from "@/components/ResumeInput";
 import { ScoreDetails, ScoreHeader } from "@/components/ScoreReport";
-import { Card, StatusBadge } from "@/components/ui-bits";
+import { Card } from "@/components/ui-bits";
 import { AtsSimulator } from "@/components/AtsSimulator";
 import { AtsTarget } from "@/components/AtsTarget";
 import { FtiReport } from "@/components/FtiReport";
@@ -22,7 +21,7 @@ import { PaywallModal } from "@/components/PaywallModal";
 import { usePro, passAllowance, recordPassScan } from "@/lib/pro";
 import { FREE_SCANS, canScan, countScan, scansUsed } from "@/lib/plans";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, CheckCircle2, Loader2, ScanText, Target } from "lucide-react";
+import { ArrowRight, CheckCircle2, Loader2, RotateCcw, ScanText, Target } from "lucide-react";
 
 export const Route = createFileRoute("/check")({
   validateSearch: (s: Record<string, unknown>): { job?: string | undefined } => ({
@@ -171,148 +170,78 @@ function CheckPage() {
 
   if (result) {
     const { job, cand } = toPair(result);
-    const ev = evaluate(job, verified ?? cand);
-    const tips = resumeTips(job, cand);
-    const signup = { mode: "signup" as const, as: "candidate" as const, redirect: "/candidate" };
-    if (!result.jobDescription.trim())
-      return (
-        <div className="space-y-6">
-          <button
-            onClick={() => {
-              clearGuestScan();
-              setResult(null);
-              setResume("");
-            }}
-            className="text-sm text-muted-foreground"
-          >
-            ← Check again
-          </button>
-          <FtiReport c={verified ?? cand} />
-          <BusinessPlaybook />
-          <LiveEditor key={result.createdAt} job={job} cand={cand} resume={result.resume} onRescored={setVerified} initialSession={result.editor} onSessionChange={(state) => saveGuestEditor(result.createdAt, state)} />
-          <Card className="flex flex-wrap items-center justify-between gap-4 border-primary">
-            <div>
-              <p className="font-display text-lg">Now test your fit for a specific role</p>
-              <p className="text-sm text-muted-foreground">
-                Paste a job description to see must-haves and ATS scores.
-              </p>
-            </div>
-            <button
-              onClick={() => {
-                setResult(null);
-                setMode("role");
-              }}
-              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
-            >
-              Check against a job
-            </button>
-          </Card>
-        </div>
-      );
+    const current = verified ?? cand;
+    const roleMode = !!result.jobDescription.trim();
+    const risks = formatRisks(result.resume);
     return (
-      <div className="space-y-6">
-        <button
-          onClick={() => {
-            clearGuestScan();
-            setResult(null);
-            setResume("");
-          }}
-          className="text-sm text-muted-foreground"
-        >
-          ← Check another role
-        </button>
-        <Card className="flex flex-wrap items-center justify-between gap-6">
-          <div>
-            <p className="text-sm text-muted-foreground">Your fit for</p>
-            <h1 className="font-display text-3xl">{result.jobTitle}</h1>
-            <div className="mt-2">
-              <StatusBadge status={ev.status} />
-            </div>
-          </div>
-          <ScoreHeader job={job} c={verified ?? cand} />
-        </Card>
-        <Card className="flex flex-wrap items-center justify-between gap-4 border-primary">
-          <div>
-            <p className="font-display text-lg">Save this report and start fixing your resume</p>
-            <p className="text-sm text-muted-foreground">
-              Create a free account to keep this result, re-check after edits.
+      <div className="w-full space-y-4">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-semibold">Resume studio</h1>
+            <p className="mt-1 break-words text-sm text-muted-foreground">
+              {roleMode ? result.jobTitle : current.name || "Your design resume"}
             </p>
           </div>
-          <div className="flex gap-2">
-            <Link
-              to="/auth"
-              search={signup}
-              className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
-            >
-              Sign up free
-            </Link>
-            <Link
-              to="/auth"
-              search={{ ...signup, mode: "signin" }}
-              className="rounded-md border px-4 py-2 text-sm"
-            >
-              Sign in
-            </Link>
-          </div>
-        </Card>
-        <BusinessPlaybook />
-        <ReportTabs
-          tabs={[
-            {
-              id: "fix",
-              label: "Fix & rescore",
-              content: (
-                <>
-                  <LiveEditor key={result.createdAt} job={job} cand={cand} resume={result.resume} onRescored={setVerified} initialSession={result.editor} onSessionChange={(state) => saveGuestEditor(result.createdAt, state)} />
-                  <Card>
-                    <h2 className="mb-1 font-display text-lg">What to improve</h2>
-                    <p className="mb-4 text-xs text-muted-foreground">Ordered by impact.</p>
-                    {tips.length === 0 ? (
-                      <p className="text-sm">Your resume shows strong evidence across the board.</p>
-                    ) : (
-                      <ol className="divide-y">
-                        {tips.slice(0, 6).map((t, i) => (
-                          <li key={i} className="flex gap-4 py-3 text-sm">
-                            <span className="font-mono text-xs text-muted-foreground">
-                              {String(i + 1).padStart(2, "0")}
-                            </span>
-                            <div>
-                              <p className="font-medium">{t.title}</p>
-                              <p className="mt-0.5 text-muted-foreground">{t.detail}</p>
-                            </div>
-                          </li>
-                        ))}
-                      </ol>
-                    )}
-                  </Card>
-                </>
-              ),
-            },
-            { id: "profile", label: "Talent profile", content: <FtiReport c={verified ?? cand} /> },
-            {
-              id: "ats",
-              label: "8 ATS engines",
-              content: (
-                <>
-                  <AtsTarget job={job} c={cand} resume={result.resume ?? ""} />
-                  <AtsSimulator job={job} c={cand} />
-                </>
-              ),
-            },
-            {
-              id: "role",
-              label: "The role",
-              content: (
+          <Button variant="ghost" className="h-10" onClick={() => {
+            clearGuestScan(); setResult(null); setResume("");
+          }}>
+            <RotateCcw className="h-4 w-4" /> New check
+          </Button>
+        </header>
+        <ReportTabs tabs={[
+          {
+            id: "fix", label: "Fix & polish",
+            content: <LiveEditor compact key={result.createdAt} job={job} cand={cand} resume={result.resume} onRescored={setVerified} initialSession={result.editor} onSessionChange={(state) => saveGuestEditor(result.createdAt, state)} />,
+          },
+          {
+            id: "profile", label: "8-dimension audit",
+            content: <>
+              <FtiReport c={current} />
+              {roleMode && <details className="border-t pt-3">
+                <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium">Role fit evidence</summary>
+                <ScoreHeader job={job} c={cand} />
+                <ScoreDetails job={job} c={cand} audience="candidate" />
+              </details>}
+              <BusinessPlaybook />
+              {!roleMode && <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+                <p className="text-sm font-medium">Have a role in mind?</p>
+                <Button variant="outline" className="h-10" onClick={() => { setResult(null); setMode("role"); }}>
+                  Check against a job <ArrowRight className="h-4 w-4" />
+                </Button>
+              </div>}
+            </>,
+          },
+          {
+            id: "ats", label: "ATS & parsing",
+            content: roleMode ? <>
+              <AtsTarget job={job} c={cand} resume={result.resume} />
+              <details className="border-t pt-3">
+                <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium">Compare 8 simulated ATS engines</summary>
+                <AtsSimulator job={job} c={cand} />
+              </details>
+              <details className="border-t pt-3">
+                <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium">Job description analysis</summary>
                 <JobDiagnostics title={result.jobTitle} description={result.jobDescription} />
-              ),
-            },
-            {
-              id: "evidence",
-              label: "Evidence",
-              content: <ScoreDetails job={job} c={cand} audience="candidate" />,
-            },
-          ]}
-        />
+              </details>
+            </> : <section className="space-y-6">
+              <div>
+                <h2 className="text-xl font-semibold">Text parsing checks</h2>
+                <p className="mt-1 text-sm text-muted-foreground">Checks on extracted text, not a guarantee of compatibility with an employer’s ATS.</p>
+              </div>
+              <ul className="divide-y">
+                {risks.map((risk) => <li key={risk.issue} className="py-4">
+                  <p className="text-sm font-medium">{risk.issue}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{risk.fix}</p>
+                </li>)}
+              </ul>
+              {!risks.length && <p className="text-sm text-success">No text parsing risks detected.</p>}
+              <details className="border-t pt-3">
+                <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium">Extracted resume text</summary>
+                <pre className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted p-4 font-mono text-xs">{parserView(result.resume)}</pre>
+              </details>
+            </section>,
+          },
+        ]} />
       </div>
     );
   }

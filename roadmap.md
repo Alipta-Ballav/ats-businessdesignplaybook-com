@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Make resume check Studio-first with three focused tabs, compact editing status, and no promotional banners in the editing view; real upload, Apply, tab-switch draft retention, reload recovery and desktop/mobile verified; 49 regression tests pass.
 - [x] Show prices in INR or USD by visitor location (edge country, then time zone) with a remembered INR/USD toggle on homepage and checkout; charges stay INR.
 - [x] Simplify the benchmark card copy; ladder guidance moved behind a disclosure. Scoring unchanged.
 - [x] Show approximate USD prices and international-card acceptance on homepage pricing without changing INR checkout; desktop/mobile browser checks pass.
