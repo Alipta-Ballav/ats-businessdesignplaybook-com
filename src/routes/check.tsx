@@ -7,13 +7,12 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { q } from "@/lib/db";
 import { readResume, readResumeGuest } from "@/lib/evaluate.functions";
-import { formatRisks, parserView, type Candidate, type Job } from "@/lib/scoring";
+import { formatRisks, type Candidate, type Job } from "@/lib/scoring";
 import { clearGuestScan, loadGuestScan, saveGuestEditor, saveGuestScan, type GuestScan } from "@/lib/guest-scan";
 import { ResumeInput } from "@/components/ResumeInput";
 import { ScoreDetails, ScoreHeader } from "@/components/ScoreReport";
 import { Card } from "@/components/ui-bits";
-import { AtsSimulator } from "@/components/AtsSimulator";
-import { AtsTarget } from "@/components/AtsTarget";
+import { ReadabilityPanel } from "@/components/ReadabilityPanel";
 import { FtiReport } from "@/components/FtiReport";
 import { ReportTabs } from "@/components/ReportTabs";
 import { QuickVerdict } from "@/components/QuickVerdict";
@@ -182,9 +181,9 @@ function CheckPage() {
             window.scrollTo({ top: 0 });
           }} />
         </header>
-        <ReportTabs journey stacked tabs={[
+        <ReportTabs journey tabs={[
           {
-            id: "profile", label: "1 · Your score",
+            id: "profile", label: "Score & 8 rubrics",
             content: <>
               <QuickVerdict c={current} risks={risks.length} />
               <details className="group rounded-xl border bg-card">
@@ -198,41 +197,21 @@ function CheckPage() {
                   </details>}
                 </div>
               </details>
-              <details className="rounded-xl border bg-card">
-                <summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">Can hiring software read your file? ({risks.length ? `${risks.length} to check` : "looks good"})</summary>
-                <div className="border-t p-5">roleMode ? <>
-              <AtsTarget job={job} c={cand} resume={result.resume} />
-              <details className="border-t pt-3">
-                <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium">Compare 8 illustrative screening profiles</summary>
-                <AtsSimulator job={job} c={cand} />
-              </details>
-              <details className="border-t pt-3">
-                <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium">Job description analysis</summary>
-                <JobDiagnostics title={result.jobTitle} description={result.jobDescription} />
-              </details>
-            </> : <section className="space-y-6">
-              <div>
-                <h2 className="text-base font-semibold">Readability checks</h2>
-                <p className="mt-1 text-sm text-muted-foreground">Checks on extracted text, not a guarantee of compatibility with an employer’s ATS.</p>
-              </div>
-              <ul className="divide-y">
-                {risks.map((risk) => <li key={risk.issue} className="py-4">
-                  <p className="text-sm font-medium">{risk.issue}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">{risk.fix}</p>
-                </li>)}
-              </ul>
-              {!risks.length && <p className="text-sm text-success">No text parsing risks detected.</p>}
-              <details className="border-t pt-3">
-                <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium">What hiring software sees (plain text)</summary>
-                <pre className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted p-4 font-mono text-xs">{parserView(result.resume)}</pre>
-              </details>
-            </section></div>
-              </details>
             </>,
           },
           {
-            id: "fix", label: "2 · Fix, rescore & download",
+            id: "fix", label: "Live fix & edit",
             content: <LiveEditor compact key={result.createdAt} job={job} cand={cand} resume={result.resume} onRescored={setVerified} initialSession={result.editor} onSessionChange={(state) => saveGuestEditor(result.createdAt, state)} />,
+          },
+          {
+            id: "readability", label: "System readability",
+            content: <>
+              <ReadabilityPanel resume={result.resume} />
+              {roleMode && <details className="rounded-xl border bg-card">
+                <summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">Job description analysis</summary>
+                <div className="border-t p-5"><JobDiagnostics title={result.jobTitle} description={result.jobDescription} /></div>
+              </details>}
+            </>,
           },
         ]} />
         <BusinessPlaybook />

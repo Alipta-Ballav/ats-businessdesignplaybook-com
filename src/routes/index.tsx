@@ -3,8 +3,7 @@ import { useState } from "react";
 import { ArrowRight, CheckCircle2, Gauge, Globe, Quote, Wand2, Layers, BookOpen, FileText, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TrustPillars } from "@/components/trust/Trust";
-import { ATS_SYSTEMS, FTI_DIMENSIONS, LEVELS, LEVEL_WEIGHTS, LEVEL_EXAMPLES } from "@/lib/scoring";
-import { atsProfileLabel } from "@/lib/ats-profiles";
+import { FTI_DIMENSIONS, LEVELS, LEVEL_WEIGHTS, LEVEL_EXAMPLES } from "@/lib/scoring";
 import { FeatureTable } from "@/components/pricing/FeatureTable";
 import { LAUNCH_BANNER, POWER_INR, POWER_DAYS, POWER_SCANS, PASS_DAYS, PASS_SCANS, LAUNCH_INR, REGULAR_INR } from "@/lib/plans";
 import { CurrencyToggle, PriceTag, PriceNote } from "@/components/CurrencyToggle";
@@ -171,80 +170,9 @@ function BeforeAfter() {
   );
 }
 
-const PROFILE_GROUPS = [
-  {
-    style: "legacy" as const,
-    label: "Strict keyword assumptions",
-    who: "Exact terms and formatting carry more weight",
-    note: "A hypothetical strict reading of your evidence, not a vendor-specific parsing model.",
-  },
-  {
-    style: "semantic" as const,
-    label: "Context-aware assumptions",
-    who: "Context and transferable evidence carry more weight",
-    note: "A contrasting fixed rule set, not a claim about how any employer or ATS behaves.",
-  },
-];
-
-function ScreeningProfiles() {
-  return (
-    <div>
-      <p className="mt-4 max-w-2xl text-muted-foreground">
-        Explore eight fixed screening profiles and see how their assumptions change the same evidence.
-        These are illustrative simulations, not real ATS connections or employer predictions.
-      </p>
-      <div className="mt-6 space-y-8">
-        {PROFILE_GROUPS.map((g) => {
-          const items = Object.entries(ATS_SYSTEMS).filter(([, s]) => s.style === g.style);
-          return (
-            <div key={g.label}>
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b pb-3">
-                <div className="flex items-center gap-3">
-                  <span
-                    className={`h-2 w-2 rounded-full ${g.style === "legacy" ? "bg-destructive" : "bg-success"}`}
-                  />
-                  <h3 className="text-lg">{g.label}</h3>
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {items.length} profiles
-                  </span>
-                </div>
-                <p className="text-xs text-muted-foreground">{g.who}</p>
-              </div>
-              <p className="mt-2 text-xs text-muted-foreground">{g.note}</p>
-              <div className="mt-4 grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 lg:grid-cols-4">
-                {items.map(([name, s]) => (
-                  <div key={name} className="bg-card p-5">
-                    <div className="flex items-center justify-between">
-                      <p className="font-medium">{atsProfileLabel(name)}</p>
-                      <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-                        {s.flexibility}/100
-                      </span>
-                    </div>
-                    <div className="mt-3 h-1.5 rounded-full bg-muted">
-                      <div
-                        className={`h-1.5 rounded-full ${g.style === "legacy" ? "bg-destructive/70" : "bg-success/70"}`}
-                        style={{ width: `${s.flexibility}%` }}
-                      />
-                    </div>
-                    <p className="mt-3 text-xs text-muted-foreground">{s.how}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-      <p className="mt-4 text-xs text-muted-foreground">
-        Flexibility is our fixed setting for each illustrative profile: 0 favors exact-term matching,
-        while 100 gives more credit to transferable evidence. It is not a vendor-published setting.
-      </p>
-    </div>
-  );
-}
-
 function Landing() {
   const [lvl, setLvl] = useState(0);
-  const [tab, setTab] = useState<"dims" | "level" | "ats">("dims");
+  const [tab, setTab] = useState<"dims" | "level">("dims");
   const cur = LEVELS[lvl] ?? "Senior Product Designer";
   const top = Object.entries(LEVEL_WEIGHTS[cur])
     .sort((a, b) => b[1] - a[1])
@@ -541,7 +469,6 @@ function Landing() {
             [
               ["dims", "8 design dimensions"],
               ["level", "Weighted for your level"],
-              ["ats", "8 screening profiles"],
             ] as const
           ).map(([k, l]) => (
             <button
@@ -614,7 +541,6 @@ function Landing() {
             </div>
           </div>
         )}
-        {tab === "ats" && <ScreeningProfiles />}
       </section>
 
 

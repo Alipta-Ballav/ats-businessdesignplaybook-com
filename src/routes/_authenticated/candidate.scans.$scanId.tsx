@@ -11,8 +11,7 @@ import { evaluate } from "@/lib/scoring";
 import { resumeTips } from "@/lib/tips";
 import { ScoreDetails, ScoreHeader } from "@/components/ScoreReport";
 import { Card, StatusBadge } from "@/components/ui-bits";
-import { AtsSimulator } from "@/components/AtsSimulator";
-import { AtsTarget } from "@/components/AtsTarget";
+import { ReadabilityPanel } from "@/components/ReadabilityPanel";
 import { BusinessPlaybook } from "@/components/BusinessPlaybook";
 import { ReportTabs } from "@/components/ReportTabs";
 import { formatRisks } from "@/lib/scoring";
@@ -82,10 +81,10 @@ function ScanResult() {
     return (
       <div className="w-full space-y-4">
         <ReportHeader subtitle={current.name || "Your design resume"} onConfirm={startNew} />
-        <ReportTabs journey stacked tabs={[
+        <ReportTabs journey tabs={[
           {
             id: "profile",
-            label: "Your score",
+            label: "Score & 8 rubrics",
             content: <>
               <QuickVerdict c={current} risks={risks} />
               <details className="rounded-xl border bg-card">
@@ -94,7 +93,8 @@ function ScanResult() {
               </details>
             </>,
           },
-          { id: "fix", label: "Fix, rescore & download", content: editor },
+          { id: "fix", label: "Live fix & edit", content: editor },
+          { id: "readability", label: "System readability", content: <ReadabilityPanel resume={s.resume_text ?? ""} /> },
         ]} />
         <BusinessPlaybook />
       </div>
@@ -105,11 +105,10 @@ function ScanResult() {
       <ReportHeader subtitle={s.job_title} onConfirm={startNew} />
       <ReportTabs
         journey
-        stacked
         tabs={[
           {
             id: "profile",
-            label: "Your score",
+            label: "Score & 8 rubrics",
             content: <>
               <QuickVerdict c={current} risks={risks} />
               <Card className="flex flex-wrap items-center justify-between gap-4 p-4">
@@ -127,7 +126,7 @@ function ScanResult() {
           },
           {
             id: "fix",
-            label: "Fix, rescore & download",
+            label: "Live fix & edit",
             content: <>
               {editor}
               <Card>
@@ -155,31 +154,19 @@ function ScanResult() {
             </>,
           },
           {
-            id: "ats",
-            label: "8 screening profiles",
-            content: <details className="rounded-xl border bg-card">
-              <summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">8 screening profiles</summary>
-              <div className="space-y-6 border-t p-5">
-                <AtsTarget job={job} c={cand} resume={s.resume_text ?? ""} />
-                <AtsSimulator job={job} c={cand} />
-              </div>
-            </details>,
-          },
-          {
-            id: "role",
-            label: "The role",
-            content: <details className="rounded-xl border bg-card">
-              <summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">The role</summary>
-              <div className="border-t p-5"><JobDiagnostics title={s.job_title} description={s.job_description} /></div>
-            </details>,
-          },
-          {
-            id: "evidence",
-            label: "Evidence",
-            content: <details className="rounded-xl border bg-card">
-              <summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">Evidence</summary>
-              <div className="border-t p-5"><ScoreDetails job={job} c={cand} audience="candidate" /></div>
-            </details>,
+            id: "readability",
+            label: "System readability",
+            content: <>
+              <ReadabilityPanel resume={s.resume_text ?? ""} />
+              <details className="rounded-xl border bg-card">
+                <summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">The role</summary>
+                <div className="border-t p-5"><JobDiagnostics title={s.job_title} description={s.job_description} /></div>
+              </details>
+              <details className="rounded-xl border bg-card">
+                <summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">Evidence</summary>
+                <div className="border-t p-5"><ScoreDetails job={job} c={cand} audience="candidate" /></div>
+              </details>
+            </>,
           },
         ]}
       />
