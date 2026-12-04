@@ -118,6 +118,7 @@ function CandidateHome() {
   const [wall, setWall] = useState(false);
   const [used, setUsed] = useState(0);
   const [left, setLeft] = useState<number | null>(0);
+  const [matchesLeft, setMatchesLeft] = useState<number | null>(0);
   const [renew, setRenew] = useState(false);
   useEffect(() => {
     const on = () => {
@@ -130,7 +131,10 @@ function CandidateHome() {
     setUsed(scansUsed());
   }, []);
   useEffect(() => {
-    if (pro) void passAllowance().then(setLeft);
+    if (pro) {
+      void passAllowance().then(setLeft);
+      void passAllowance("job_match").then(setMatchesLeft);
+    }
   }, [pro]);
   const run = async () => {
     if (!me) return;
@@ -202,6 +206,9 @@ function CandidateHome() {
           >
             <Target />
             Match to a job
+            <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+              {pro ? (matchesLeft === null ? "Pass" : `${matchesLeft} left`) : "Pass"}
+            </span>
           </Button>
         </div>
         <div
