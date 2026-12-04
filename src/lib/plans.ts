@@ -16,6 +16,10 @@ export function passPriceInr(completedPasses: number) {
 export const POWER_INR = 299;
 export const POWER_DAYS = 60;
 export const POWER_SCANS = 20;
+export const POWER_VARIANTS = 3;
+export const MASTER_RESUMES = 1;
+export const POWER_RESUMES = MASTER_RESUMES + POWER_VARIANTS;
+export const VARIANT_LIMIT_MESSAGE = `All ${POWER_VARIANTS} role variant slots are used. Edit an existing resume or delete a variant before saving another.`;
 /** Job-description matches included per pass (separate from verified rescores). */
 export const PASS_MATCHES = 2;
 export const POWER_MATCHES = 5;
@@ -62,7 +66,7 @@ export const PLANS: {
     blurb: "20 scans + all features for 60 days. For tailoring to many roles. No auto-renewal.",
     perks: [
       "20 verified scores in 60 days (new resumes or rescores)",
-      "Master resume + multiple role variants",
+      `One master resume + up to ${POWER_VARIANTS} role variants`,
       "ATS-ready Word & PDF downloads",
     ],
   },
@@ -117,12 +121,11 @@ export function passScansLeft(scansSincePass: number, activePasses: number | str
 }
 
 /** Free and Job Hunt users keep one master resume; role variants need an active Power Searcher Pass (also enforced in the database). */
-export const MASTER_RESUMES = 1;
 export function hasPowerAccess(payments: AccessPayment[], now = Date.now()) {
   return payments.some((p) => p.plan === "power_60" && hasPaidAccess(p, now));
 }
 export function canCreateVariant(power: boolean, saved: number) {
-  return power || saved < MASTER_RESUMES;
+  return saved < (power ? POWER_RESUMES : MASTER_RESUMES);
 }
 
 export type PassTier = "power" | "job_hunt" | "lifetime" | "expired" | "none";

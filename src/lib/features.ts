@@ -1,4 +1,4 @@
-import { PASS_DAYS, PASS_MATCHES, PASS_SCANS, POWER_DAYS, POWER_MATCHES, POWER_SCANS } from "@/lib/plans";
+import { PASS_DAYS, PASS_MATCHES, PASS_SCANS, POWER_DAYS, POWER_MATCHES, POWER_SCANS, POWER_VARIANTS } from "@/lib/plans";
 
 /** One source of truth for what is free vs paid, shown on home, pass page and checkout. */
 export type FeatureCell = true | false | string;
@@ -11,7 +11,7 @@ export const FEATURE_ROWS: FeatureRow[] = [
   { label: "Save a master resume (free account)", free: true, jobHunt: true, power: true },
   { label: "Verified rescore after edits, or a new resume", free: false, jobHunt: `${PASS_SCANS} in ${PASS_DAYS} days`, power: `${POWER_SCANS} in ${POWER_DAYS} days` },
   { label: "Download Word (keeps your formatting) and clean ATS PDF", free: false, jobHunt: true, power: true },
-  { label: "Multiple saved role variants", free: false, jobHunt: false, power: true },
+  { label: "Saved role variants alongside your master", free: false, jobHunt: false, power: `Up to ${POWER_VARIANTS} variants` },
   { label: "Match against a job description", free: false, jobHunt: `${PASS_MATCHES} matches`, power: `${POWER_MATCHES} matches` },
   { label: "Your own scoring criteria", free: false, jobHunt: false, power: "Coming soon", soon: true },
 ];

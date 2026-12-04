@@ -11,7 +11,7 @@ import { VariantUpsell } from "@/components/VariantUpsell";
 import { careerQueries, saveVersion, updateVersion } from "@/lib/career/db";
 import { q } from "@/lib/db";
 import { usePowerPass } from "@/lib/pro";
-import { canCreateVariant } from "@/lib/plans";
+import { canCreateVariant, POWER_VARIANTS, VARIANT_LIMIT_MESSAGE } from "@/lib/plans";
 import { inferLevel, type Candidate, type Job, type Level } from "@/lib/scoring";
 import type { EditorSession } from "@/lib/editor-session";
 
@@ -49,6 +49,7 @@ export function ResumeWorkspace({ seed, versionId, onSessionChange, onActiveVers
   } : seed;
   const label = current?.name ?? "Current resume";
   const master = versions[versions.length - 1];
+  const atCapacity = power === true && !canCreateVariant(true, versions.length);
   const sessionChanged = (session: EditorSession) => {
     sessions.current[editorKey] = session;
     if (scanMode || selected === "current" || selected === versionId) onSessionChange?.(session);
@@ -66,12 +67,17 @@ export function ResumeWorkspace({ seed, versionId, onSessionChange, onActiveVers
     setSaving(false);
   };
   const openSave = (mode: "master" | "variant") => {
-    if (me && !canCreateVariant(power === true, versions.length)) { setUpsell(true); return; }
+    if (me && !canCreateVariant(power === true, versions.length)) {
+      if (power) toast.info(VARIANT_LIMIT_MESSAGE);
+      else setUpsell(true);
+      return;
+    }
     setUpsell(false);
     setDialog(mode);
   };
   const saveNew = async (name: string) => {
       if (!me) return;
+      if (!canCreateVariant(power === true, versions.length)) throw new Error(power ? VARIANT_LIMIT_MESSAGE : "Role variants need an active Power Searcher Pass.");
       const active = sessions.current[editorKey];
       try {
         const row = await saveVersion(me.id, name, active?.draft ?? value.initialDraft ?? value.resume, active?.official.cand ?? value.cand, value.job, active?.official.text ?? value.resume, value.scoringLevel ?? inferLevel(value.cand.years, value.cand.role));
@@ -93,7 +99,7 @@ export function ResumeWorkspace({ seed, versionId, onSessionChange, onActiveVers
         : !versions.length
           ? <div className="flex flex-wrap items-center justify-between gap-3 text-sm"><span className="min-w-0 text-muted-foreground">Save this as your master resume. It's free and stays in My resumes.</span><Button onClick={() => openSave("master")}><Save />Save master resume</Button></div>
           : power
-            ? <div className="flex flex-wrap items-center justify-between gap-3 text-sm"><span className="min-w-0 text-muted-foreground">Save this as a role variant. Your master resume stays unchanged.</span><div className="flex gap-2"><Button onClick={() => openSave("variant")}><Copy />Save as role variant</Button><Button asChild variant="ghost"><Link to="/my-resumes"><Layers />My resumes</Link></Button></div></div>
+            ? <div className="flex flex-wrap items-center justify-between gap-3 text-sm"><span className="min-w-0 text-muted-foreground">{atCapacity ? VARIANT_LIMIT_MESSAGE : `${Math.max(0, versions.length - 1)} / ${POWER_VARIANTS} role variants saved. Your master stays unchanged.`}</span><div className="flex flex-wrap gap-2"><Button disabled={atCapacity} onClick={() => openSave("variant")}><Copy />Save as role variant</Button><Button asChild variant="ghost"><Link to="/my-resumes"><Layers />My resumes</Link></Button></div></div>
             : <VariantUpsell saved />}
     <ResumeNameDialog takenNames={versions.map((version) => version.name)} open={!!me && !!dialog} onOpenChange={(open) => { if (!open) setDialog(""); }} title={dialog === "master" ? "Save master resume" : "Save as new role variant"} sourceName={dialog === "master" ? "" : label} onSave={(name) => saveNew(name)} />
   </div>;
@@ -116,8 +122,8 @@ export function ResumeWorkspace({ seed, versionId, onSessionChange, onActiveVers
       {current && <Button variant="outline" disabled={saving} onClick={() => void saveChanges(true)}><Save />Save & back to list</Button>}
       {current && (onBackToList ? <DropdownMenu>
         <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" disabled={saving} aria-label="Resume actions" title="Resume actions"><MoreHorizontal /></Button></DropdownMenuTrigger>
-        <DropdownMenuContent align="end"><DropdownMenuItem disabled={power === null} onSelect={() => openSave("variant")}><Copy />Save as new variant</DropdownMenuItem></DropdownMenuContent>
-      </DropdownMenu> : <Button variant="outline" disabled={power === null} onClick={() => openSave("variant")}><Copy />Save as new variant</Button>)}
+        <DropdownMenuContent align="end"><DropdownMenuItem disabled={power === null || atCapacity} onSelect={() => openSave("variant")}><Copy />Save as new variant</DropdownMenuItem></DropdownMenuContent>
+      </DropdownMenu> : <Button variant="outline" disabled={power === null || atCapacity} onClick={() => openSave("variant")}><Copy />Save as new variant</Button>)}
       {!onBackToList && <Button asChild variant="ghost"><Link to="/my-resumes"><Layers />My resumes</Link></Button>}
     </div>
     <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
@@ -126,6 +132,7 @@ export function ResumeWorkspace({ seed, versionId, onSessionChange, onActiveVers
       <span className="ml-auto">{current ? (current.id === master?.id ? "Master resume" : "Role variant") : "Unsaved draft"}</span>
     </div>
     {upsell && <VariantUpsell />}
+    {atCapacity && <p className="text-sm text-muted-foreground">{VARIANT_LIMIT_MESSAGE}</p>}
     <ResumeNameDialog takenNames={versions.map((version) => version.name)} open={!!me && !!dialog} onOpenChange={(open) => { if (!open) setDialog(""); }} title={dialog === "master" ? "Save master resume" : "Save as new role variant"} sourceName={dialog === "master" ? "" : label} onSave={(name) => saveNew(name)} />
     {!me && dialog && <div className="flex flex-wrap items-center gap-2 text-sm">Sign in to keep your resumes.<Button asChild size="sm"><Link to="/auth" search={{ mode: "signup", as: "candidate", redirect: "/candidate" }}>Sign in to save</Link></Button></div>}
   </div>;

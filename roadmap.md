@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Cap Power Searcher saved resumes at one master plus three variants; shared UI gates and applied insert trigger verified, 32 plan tests pass, signed-in desktop/mobile presentation checked. Non-admin paid insert boundary not browser-tested.
 - [x] Check-page step 1: one live allowance source and accurate refresh behavior.
 - [x] Check-page step 2: prominent confirmed New check action; guest replacement and saved-history preservation verified.
 - [x] Check-page step 3: compact header/progress strip and continuous score-to-fix flow without score/fix sub-tabs; guest and real saved reports verified on desktop/mobile.

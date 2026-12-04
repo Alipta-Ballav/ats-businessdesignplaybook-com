@@ -3,7 +3,7 @@ import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import type { EditorSession } from "@/lib/editor-session";
 import { CalendarPlus, FileStack, Trash2, ArrowUpRight, Copy, Pencil, MoreHorizontal, FileText } from "lucide-react";
-import { canCreateVariant } from "@/lib/plans";
+import { canCreateVariant, POWER_VARIANTS, VARIANT_LIMIT_MESSAGE } from "@/lib/plans";
 import { usePowerPass } from "@/lib/pro";
 import { VariantUpsell } from "@/components/VariantUpsell";
 import { toast } from "sonner";
@@ -43,18 +43,24 @@ function MyResumes() {
   const [comparison, setComparison] = useState("");
   const [deleting, setDeleting] = useState("");
   const power = usePowerPass();
+  const atCapacity = power === true && !canCreateVariant(true, versions.length);
   const [upsell, setUpsell] = useState(false);
   const [naming, setNaming] = useState(false);
   // Latest in-memory editor session per saved resume, so a new variant copies what the user sees.
   const drafts = useRef<Record<string, EditorSession>>({});
   const duplicate = (id = current?.id) => {
     if (!id) return;
-    if (power !== true && !canCreateVariant(false, versions.length)) return setUpsell(true);
+    if (!canCreateVariant(power === true, versions.length)) {
+      if (power) toast.info(VARIANT_LIMIT_MESSAGE);
+      else setUpsell(true);
+      return;
+    }
     setSelected(id);
     setNaming(true);
   };
   const createVariant = async (name: string) => {
     if (!current) return;
+    if (!canCreateVariant(power === true, versions.length)) throw new Error(power ? VARIANT_LIMIT_MESSAGE : "Role variants need an active Power Searcher Pass.");
     try {
       const live = drafts.current[current.id];
       const row = await saveVersion(uid, name, live?.draft ?? current.resume_text, live?.official.cand ?? current.candidate, current.job, live?.official.text ?? current.scored_text, current.level);
@@ -115,7 +121,7 @@ function MyResumes() {
       <DropdownMenu>
         <DropdownMenuTrigger asChild><Button size="icon" variant="ghost" className="mr-1 shrink-0" aria-label={`Actions for ${v.name}`} title={`Actions for ${v.name}`}><MoreHorizontal /></Button></DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem disabled={power === null} onSelect={() => duplicate(v.id)}><Copy />Create role variant</DropdownMenuItem>
+          <DropdownMenuItem disabled={power === null || atCapacity} onSelect={() => duplicate(v.id)}><Copy />Create role variant</DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem className="text-destructive focus:text-destructive" disabled={deleting === v.id} onSelect={() => void remove(v.id)}><Trash2 />Delete resume</DropdownMenuItem>
         </DropdownMenuContent>
@@ -136,6 +142,7 @@ function MyResumes() {
         </div>
       </header>}
       {upsell && <VariantUpsell />}
+      {atCapacity && !editing && <p className="text-sm text-muted-foreground">{VARIANT_LIMIT_MESSAGE}</p>}
       {!versions.length ? (
         <div className="py-16 text-center">
           <FileStack className="mx-auto h-10 w-10 text-muted-foreground" />
@@ -147,7 +154,7 @@ function MyResumes() {
         <div className={`grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)] ${editing ? "hidden" : ""}`}>
           <aside className="min-w-0 space-y-6" aria-label="Saved resumes">
             <section className="space-y-2"><h2 className="text-xs font-medium uppercase text-muted-foreground">Master resume</h2>{master && resumeRow(master)}</section>
-            <section className="space-y-2"><h2 className="text-xs font-medium uppercase text-muted-foreground">Role variants · {variants.length}</h2>{variants.map(resumeRow)}{!variants.length && <p className="py-2 text-sm text-muted-foreground">No role variants yet.</p>}</section>
+            <section className="space-y-2"><h2 className="text-xs font-medium uppercase text-muted-foreground">Role variants · {variants.length}{power ? ` / ${POWER_VARIANTS}` : ""}</h2>{variants.map(resumeRow)}{!variants.length && <p className="py-2 text-sm text-muted-foreground">No role variants yet.</p>}</section>
           </aside>
           {current && <section className="min-w-0 space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -158,7 +165,7 @@ function MyResumes() {
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button onClick={() => setEditing(true)}><Pencil />Edit resume</Button>
-                <Button variant="outline" onClick={() => duplicate()} disabled={power === null}><Copy />Create role variant</Button>
+                <Button variant="outline" onClick={() => duplicate()} disabled={power === null || atCapacity}><Copy />Create role variant</Button>
               </div>
             </div>
             <Tabs key={current.id} defaultValue="preview">
