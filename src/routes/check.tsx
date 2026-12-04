@@ -109,8 +109,8 @@ function CheckPage() {
     if (pro) void passAllowance().then(setLeft);
   }, [pro]);
   useEffect(() => {
+    // Job matching is coming soon (phase 2): keep the profile audit, prefill only.
     if (picked) {
-      setMode("role");
       setTitle(picked.job.title);
       setJd(picked.job.description);
     }
@@ -201,9 +201,7 @@ function CheckPage() {
               <BusinessPlaybook />
               {!roleMode && <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
                 <p className="text-sm font-medium">Have a role in mind?</p>
-                <Button variant="outline" className="h-10" onClick={() => { setResult(null); setMode("role"); }}>
-                  Check against a job <ArrowRight className="h-4 w-4" />
-                </Button>
+                <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">Job matching · coming soon</span>
               </div>}
             </>,
           },
@@ -280,12 +278,14 @@ function CheckPage() {
         <Button
           size="sm"
           variant={mode === "role" ? "outline" : "ghost"}
-          aria-pressed={mode === "role"}
-          onClick={() => setMode("role")}
+          aria-pressed={false}
+          disabled
+          title="Job matching is coming soon as part of a paid pass"
           className="text-xs sm:text-sm"
         >
           <Target />
           Match to a job
+          <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">Coming soon</span>
         </Button>
       </div>
 
