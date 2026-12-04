@@ -35,7 +35,7 @@ use the editor.
 - App data is read/written from the browser client under RLS (src/lib/db.ts); only resume reading, AI rewrites and payments run server-side — keeps the AI key off the client.
 - Job diagnostics and bullet checks use transparent client-safe heuristics in diagnostics.ts, quote their inputs, and never detect AI authorship or assert employer facts — avoids unsupported diagnostic claims.
 - Bullet revisions compose only original text and user-supplied facts, and never mutate stored resumes automatically — preserves factual ownership and original evidence.
-- Retired marketplace URLs redirect to the ATS checker; existing database records are preserved — removes public discovery without destructive schema changes.
+- Retired marketplace URLs redirect to the checker; DB records kept — no destructive schema change.
 - AI rescoring in ResumeFixer re-reads the edited draft via readResumeGuest; scores stay deterministic and the stored resume is never overwritten — candidate exports the revision.
 - Razorpay payments: server creates orders from PLANS and only confirmPaymentRow (razorpay.server.ts) marks payments completed by re-reading the order; webhook never trusts its body — the key secret stays in the gateway, so this read is the proof of payment.
 - Paid entitlement uses the shared hasPaidAccess rule on verified payment rows in both browser and AI handlers, never session-storage flags; distinct plan IDs preserve prior purchase terms and allow prepaid expiry without schema changes.
@@ -44,7 +44,7 @@ use the editor.
 - Career workspace saves owner-scoped resumes and bookmarks through browser RLS; only the open resume's text, candidate and scored text are updated in place; unrescored drafts have no verified score, and comparisons require identical level and job settings — prevents misleading progress and overwriting originals.
 - Promotion audits reuse the deterministic eight-dimension weights and quote evidence; they never claim employer promotion readiness — resume evidence cannot establish a promotion decision.
 - Weekly teardowns fetch fixed official public Ashby feeds and rotate current design-role selections weekly, quoting only posting text — avoids scraping LinkedIn or inventing employer criteria.
-- Resume health reminders are user-downloaded recurring calendar events, not automated emails — keeps delivery explicitly opt-in without an email service.
+- Resume reminders are downloaded calendar events, not emails — opt-in, no email service.
 - Resume preview and Word export share presentation-only blocks and A4 geometry; preserve source-line indices and raw evidence text so reflow cannot change scoring or editing targets.
 - Clean PDF export uses shared resume blocks, embedded fonts and fixed A4 pagination with selectable text; it is a text-first ATS layout, not a replica of uploaded graphics.
 - Guest editor state lives only inside the expiring guest report and a same-tab account-import handoff; use stable scan IDs for retry-safe imports and never autosave signed-in drafts or overwrite originals.
