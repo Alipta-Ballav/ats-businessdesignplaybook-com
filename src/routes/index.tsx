@@ -250,16 +250,6 @@ function Landing() {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)
     .map(([id, w]) => ({ name: FTI_DIMENSIONS.find((d) => d.id === id)?.name ?? id, w }));
-  const SHORT: Record<string, string> = {
-    craft: "Design Craft",
-    research: "Research",
-    product: "Product Thinking",
-    systems: "Systems Thinking",
-    ai: "AI Fluency",
-    critical: "Critical Thinking",
-    leadership: "Design Leadership",
-    learning: "Learning Agility",
-  };
   const SAMPLE: Record<string, number> = {
     craft: 88,
     research: 76,
@@ -304,11 +294,11 @@ function Landing() {
               <span><b className="font-medium text-foreground">First audit free</b> · no signup · passes never auto-renew</span>
             </p>
           </div>
-          <div className="rounded-2xl border bg-card p-6 shadow-glow">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-medium">Sample UX Resume Audit</p>
-              <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs text-success">
-                Strong alignment
+          <div className="min-w-0 rounded-lg border bg-card p-6 shadow-glow" role="region" aria-label="Sample UX Resume Audit">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-sm font-medium">Sample UX Resume Audit</h2>
+              <span className="rounded-full bg-secondary px-2 py-0.5 text-xs text-muted-foreground">
+                Illustrative sample
               </span>
             </div>
             <div className="mt-5 flex items-center gap-6">
@@ -328,13 +318,13 @@ function Landing() {
               </div>
             </div>
             <div className="mt-5 grid gap-x-6 gap-y-2 sm:grid-cols-2">
-              {FTI_DIMENSIONS.slice(0, 4).map((d) => {
+              {FTI_DIMENSIONS.map((d) => {
                 const v = SAMPLE[d.id] ?? 0;
                 return (
                   <div key={d.id}>
-                    <div className="flex justify-between text-xs">
-                      <span>{SHORT[d.id] ?? d.name}</span>
-                      <span className="font-mono text-muted-foreground">{v}</span>
+                    <div className="flex items-start justify-between gap-2 text-xs">
+                      <span className="min-w-0">{d.name}</span>
+                      <span className="shrink-0 font-mono text-muted-foreground">{v}</span>
                     </div>
                     <div className="mt-1 h-1.5 rounded-full bg-muted">
                       <div
@@ -348,7 +338,7 @@ function Landing() {
             </div>
             <blockquote className="mt-5 border-l-2 border-primary pl-3 text-sm text-muted-foreground">
               “Led the design system migration across 4 product teams, cutting UI defects 32%.”
-              <span className="mt-1 block text-xs text-success">✓ Verified verbatim in resume</span>
+              <span className="mt-1 block text-xs">Example evidence · not a real candidate result</span>
             </blockquote>
           </div>
         </div>
@@ -527,6 +517,25 @@ function Landing() {
       <section className="w-full px-4 sm:px-6 lg:px-10">
         <p className="text-sm font-medium text-primary">How we score · fully transparent</p>
         <h2 className="mt-2 max-w-2xl text-3xl">No black box. Here's the exact rubric.</h2>
+        <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
+          Our eight dimensions cover competencies described in public design career frameworks.
+          The groupings and weights are FutureTalent’s own model—not a universal ATS standard or a hiring prediction.
+        </p>
+        <details className="mt-3 border-b pb-3">
+          <summary className="min-h-10 cursor-pointer py-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+            Rubric sources & limitations
+          </summary>
+          <div className="mt-3 max-w-3xl space-y-3 text-sm text-muted-foreground">
+            <ul className="space-y-2">
+              <li><a className="font-medium text-primary underline underline-offset-4" href="https://handbook.gitlab.com/job-description-library/product/product-designer/" target="_blank" rel="noopener noreferrer">GitLab · Product Designer framework</a> — craft, research, business impact, systems, strategic judgment, collaboration and role-specific AI understanding.</li>
+              <li><a className="font-medium text-primary underline underline-offset-4" href="https://www.intercom.com/blog/product-design-job-levels" target="_blank" rel="noopener noreferrer">Intercom · Product design job levels (2021)</a> — research, prototyping, commercial thinking and leadership.</li>
+              <li><a className="font-medium text-primary underline underline-offset-4" href="https://ddat-capability-framework.service.gov.uk/role/interaction-designer" target="_blank" rel="noopener noreferrer">UK Government · Interaction designer framework</a> — inclusive design, evidence-based decisions, strategy, collaboration, iteration and leadership.</li>
+            </ul>
+            <p>Learning and innovation map to experimentation and iterative practice; these sources do not prescribe our exact eight categories or percentages. AI fluency is role-dependent, not a requirement for every design job; its current 10–15% level weighting is our model choice, not an industry-validated standard.</p>
+            <p>We assess evidence written in your resume, not your full ability or portfolio quality. AI extracts evidence; fixed rules calculate scores. Missing evidence does not prove missing ability.</p>
+            <p className="text-xs">Sources reviewed 4 December 2026 · Global framework comparison, not an India-specific hiring validation.</p>
+          </div>
+        </details>
         <div className="mt-6 inline-flex flex-wrap gap-1 rounded-lg border bg-secondary p-1">
           {(
             [
