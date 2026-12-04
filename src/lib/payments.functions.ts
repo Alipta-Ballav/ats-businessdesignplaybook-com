@@ -14,8 +14,10 @@ async function currentPassInr() {
   return passPriceInr(count ?? 0);
 }
 
-/** Public: current pass price only (no counts exposed). */
-export const getPassPrice = createServerFn({ method: "GET" }).handler(async () => ({
+/** Signed-in only: the launch/regular tier reveals sales volume, so guests see the catalog price. */
+export const getPassPrice = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => ({
   inr: await currentPassInr(),
 }));
 
