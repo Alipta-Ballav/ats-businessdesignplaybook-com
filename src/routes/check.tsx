@@ -190,13 +190,9 @@ function CheckPage() {
         </header>
         <ReportTabs tabs={[
           {
-            id: "fix", label: "Fix & polish",
-            content: <LiveEditor compact key={result.createdAt} job={job} cand={cand} resume={result.resume} onRescored={setVerified} initialSession={result.editor} onSessionChange={(state) => saveGuestEditor(result.createdAt, state)} />,
-          },
-          {
-            id: "profile", label: "8-dimension audit",
+            id: "profile", label: "1 · Your 8-dimension score",
             content: <>
-              <FtiReport c={current} />
+              <FtiReport c={current} fixLabel="Next: fix these gaps" />
               {roleMode && <details className="border-t pt-3">
                 <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium">Role fit evidence</summary>
                 <ScoreHeader job={job} c={cand} />
@@ -212,7 +208,11 @@ function CheckPage() {
             </>,
           },
           {
-            id: "ats", label: "ATS & parsing",
+            id: "fix", label: "2 · Fix & polish",
+            content: <LiveEditor compact key={result.createdAt} job={job} cand={cand} resume={result.resume} onRescored={setVerified} initialSession={result.editor} onSessionChange={(state) => saveGuestEditor(result.createdAt, state)} />,
+          },
+          {
+            id: "ats", label: "3 · ATS & parsing",
             content: roleMode ? <>
               <AtsTarget job={job} c={cand} resume={result.resume} />
               <details className="border-t pt-3">

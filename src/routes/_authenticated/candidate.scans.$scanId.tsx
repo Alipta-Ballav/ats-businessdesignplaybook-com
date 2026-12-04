@@ -84,9 +84,10 @@ function ScanResult() {
       <BusinessPlaybook />
       <ReportTabs
         tabs={[
+          { id: "profile", label: "1 · Your 8-dimension score", content: <FtiReport c={verified ?? cand} fixLabel="Next: fix these gaps" /> },
           {
             id: "fix",
-            label: "Fix & rescore",
+            label: "2 · Fix & rescore",
             content: (
               <>
                 <LiveEditor key={scanId} job={job} cand={cand} resume={s.resume_text ?? ""} onRescored={setVerified} initialSession={handoff} onSessionChange={() => clearEditorHandoff()} />
@@ -121,7 +122,6 @@ function ScanResult() {
               </>
             ),
           },
-          { id: "profile", label: "Talent profile", content: <FtiReport c={verified ?? cand} /> },
           {
             id: "ats",
             label: "8 ATS engines",

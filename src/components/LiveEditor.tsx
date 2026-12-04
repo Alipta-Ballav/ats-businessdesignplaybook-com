@@ -998,7 +998,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
   );
 
   return (
-    <section className={`space-y-4 ${wide ? "mx-[calc(50%-50vw)] px-6" : ""}`}>
+    <section className="space-y-4">
       {!onBackToList && !compact && <div>
         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
           Live editor · {job.description.trim() ? "job match score" : "generic resume score"}

@@ -25,9 +25,11 @@ const band = (s: number) =>
 export function FtiReport({
   c,
   onFix,
+  fixLabel,
 }: {
   c: Pick<Candidate, "competencies"> & Partial<Pick<Candidate, "years" | "role">>;
   onFix?: () => void;
+  fixLabel?: string;
 }) {
   const navigateQueue = useQueueNavigation();
   const detected = inferLevel(c.years ?? 0, c.role ?? "");
@@ -103,7 +105,7 @@ export function FtiReport({
             {weak.slice(0, 3).map((d) => <li key={d.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-2 text-sm"><span className="min-w-0">{d.name}</span><span className={`rounded px-1.5 py-0.5 font-mono text-xs font-semibold ${d.quotes.length ? "bg-warning/15 text-warning" : "bg-destructive/10 text-destructive"}`}>{d.score} · {d.quotes.length ? "Needs depth" : "No evidence"}</span></li>)}
           </ul>}
           {weak.length > 3 && <p className="text-xs text-muted-foreground">{weak.length - 3} more dimension gaps in the queue.</p>}
-          <Button className="h-10 max-w-full whitespace-normal" onClick={onFix ?? navigateQueue}>{weak.length ? "Review gaps in Priority queue" : "Review Priority queue"}<ArrowRight className="shrink-0" /></Button>
+          <Button className="h-10 max-w-full whitespace-normal" onClick={onFix ?? navigateQueue}>{fixLabel ?? (weak.length ? "Review gaps in Priority queue" : "Review Priority queue")}<ArrowRight className="shrink-0" /></Button>
         </section>
         <div className="grid grid-cols-1 divide-y border-t bg-muted/40 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
           <Stat k="Verified dimensions" v={`${verified} / 8`} />
