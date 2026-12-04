@@ -1,5 +1,5 @@
 - Live editor stays inside the page padding (no viewport breakout) so it lines up with the header; it uses a three-column layout at ≥1280px (queue · career interviewer · resume) with a status strip; narrower screens keep the toggle/tabs — keeps chat, recommendations and resume visible together.
 - Previews switch to Edited text when an original PDF can't show applied edits or a Word patch fails — applied changes must always be visible.
-- Reports open on a score-first QuickVerdict (score, top 3 gaps, readability) with the 8-dimension breakdown and readability checks collapsed; ReportTabs uses stacked mode with a compact fixed 5-step strip, so the score and editor remain visible without report sub-tabs.
+- Reports open on See score with QuickVerdict and collapsed rubric/readability details; CheckJourney provides five primary steps and keeps LiveEditor mounted across Fix, Rescore and Download — step switches preserve drafts and proposals.
 - FtiReport keeps scoring and benchmark math unchanged: rubric cards show score, evidence status, one concise next action and a short quote; benchmark controls, all evidence, skills, weights and level expectations stay available inside disclosures.
 - Rescore result card lists before→after per changed dimension (generic mode) using futureTalentIndex at the same level — shows where points moved without new math.

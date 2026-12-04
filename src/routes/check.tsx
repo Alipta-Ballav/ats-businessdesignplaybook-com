@@ -15,6 +15,8 @@ import { Card } from "@/components/ui-bits";
 import { ReadabilityPanel } from "@/components/ReadabilityPanel";
 import { FtiReport } from "@/components/FtiReport";
 import { ReportTabs } from "@/components/ReportTabs";
+import { CheckJourneyNavigation } from "@/components/CheckJourney";
+import { Tabs } from "@/components/ui/tabs";
 import { QuickVerdict } from "@/components/QuickVerdict";
 import { BusinessPlaybook } from "@/components/BusinessPlaybook";
 import { NewCheckButton } from "@/components/NewCheckButton";
@@ -181,7 +183,14 @@ function CheckPage() {
             window.scrollTo({ top: 0 });
           }} />
         </header>
-        <ReportTabs journey tabs={[
+        <ReportTabs journey upload={<div className="space-y-4">
+          <h2 className="text-lg font-semibold">Your uploaded resume</h2>
+          <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-md border bg-muted/30 p-4 text-sm">{result.resume}</pre>
+          <NewCheckButton label="Replace resume" onConfirm={() => {
+            clearGuestScan(); setVerified(null); setResult(null); setResume(""); setTitle(""); setJd("");
+            window.scrollTo({ top: 0 });
+          }} />
+        </div>} tabs={[
           {
             id: "profile", label: "Score & 8 rubrics",
             content: <>
@@ -243,6 +252,8 @@ function CheckPage() {
           Your craft, research and impact — evaluated across 8 design dimensions.
         </p>
       </header>
+
+      <Tabs value="upload"><CheckJourneyNavigation /></Tabs>
 
       <div
         role="group"

@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CheckJourneyContext, CheckJourneyNavigation, type CheckStep } from "@/components/CheckJourney";
 
 /** Keeps score actions connected to the visible recommendation queue. */
 const QueueNavigation = createContext<(() => void) | null>(null);
@@ -22,14 +23,18 @@ export function ReportTabs({
   tabs,
   journey = false,
   stacked = false,
+  upload,
 }: {
   tabs: { id: string; label: string; content: ReactNode }[];
   journey?: boolean;
   /** Shows the score and editor in one continuous flow instead of separate tabs. */
   stacked?: boolean;
+  upload?: ReactNode;
 }) {
   const [selected, setSelected] = useState(tabs[0]?.id ?? "");
   const goToQueue = () => { setSelected("fix"); openPriorityQueue(); };
+
+  if (journey && !stacked) return <JourneyReport tabs={tabs} upload={upload} />;
 
   if (stacked) {
     return (
@@ -65,6 +70,33 @@ export function ReportTabs({
       </Tabs>
     </QueueNavigation.Provider>
   );
+}
+
+function JourneyReport({ tabs, upload }: { tabs: { id: string; label: string; content: ReactNode }[]; upload?: ReactNode }) {
+  const [step, setStep] = useState<CheckStep>("profile");
+  const editorVisible = step === "fix" || step === "rescore" || step === "download";
+  const goToQueue = () => { setStep("fix"); openPriorityQueue(); };
+  return <QueueNavigation.Provider value={goToQueue}>
+    <CheckJourneyContext.Provider value={{ step, navigate: setStep }}>
+      <Tabs value={step} onValueChange={(value) => {
+        if (value === "upload" || value === "profile" || value === "fix" || value === "rescore" || value === "download") setStep(value);
+      }} className="space-y-5">
+        <CheckJourneyNavigation hasReport />
+        <TabsContent id="check-panel-upload" aria-labelledby="check-step-upload" value="upload" forceMount className="mt-0 space-y-4 data-[state=inactive]:hidden">{upload}</TabsContent>
+        <TabsContent id="check-panel-profile" aria-labelledby="check-step-profile" value="profile" forceMount className="mt-0 space-y-5 data-[state=inactive]:hidden">
+          {tabs.find((tab) => tab.id === "profile")?.content}
+          <details className="border-t pt-3">
+            <summary className="cursor-pointer py-3 text-sm font-medium">File readability & extracted text</summary>
+            <div className="space-y-4 pt-3">{tabs.find((tab) => tab.id === "readability")?.content}</div>
+          </details>
+        </TabsContent>
+        {/* One editor instance owns the draft, undo, proposals and verified result across all steps. */}
+        <div role="tabpanel" id={`check-panel-${editorVisible ? step : "fix"}`} aria-labelledby={`check-step-${editorVisible ? step : "fix"}`} hidden={!editorVisible} className="space-y-4">
+          {tabs.find((tab) => tab.id === "fix")?.content}
+        </div>
+      </Tabs>
+    </CheckJourneyContext.Provider>
+  </QueueNavigation.Provider>;
 }
 
 const STEPS = [

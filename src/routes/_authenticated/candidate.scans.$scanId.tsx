@@ -76,12 +76,17 @@ function ScanResult() {
   const editor = (
     <LiveEditor compact key={scanId} job={job} cand={cand} resume={s.resume_text ?? ""} onRescored={setVerified} initialSession={handoff} onSessionChange={() => clearEditorHandoff()} />
   );
+  const upload = <div className="space-y-4">
+    <h2 className="text-lg font-semibold">Your uploaded resume</h2>
+    <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-md border bg-muted/30 p-4 text-sm">{s.resume_text ?? ""}</pre>
+    <NewCheckButton label="Replace resume" note="Your current check stays saved in your history. Unsaved edits here will be lost." onConfirm={startNew} />
+  </div>;
 
   if (!s.job_description.trim())
     return (
       <div className="w-full space-y-4">
         <ReportHeader subtitle={current.name || "Your design resume"} onConfirm={startNew} />
-        <ReportTabs journey tabs={[
+        <ReportTabs journey upload={upload} tabs={[
           {
             id: "profile",
             label: "Score & 8 rubrics",
@@ -105,6 +110,7 @@ function ScanResult() {
       <ReportHeader subtitle={s.job_title} onConfirm={startNew} />
       <ReportTabs
         journey
+        upload={upload}
         tabs={[
           {
             id: "profile",

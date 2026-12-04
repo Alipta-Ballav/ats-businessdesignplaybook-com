@@ -12,6 +12,8 @@ import { q, must, scanToPair } from "@/lib/db";
 import { readResume } from "@/lib/evaluate.functions";
 import { evaluate } from "@/lib/scoring";
 import { ResumeInput } from "@/components/ResumeInput";
+import { CheckJourneyNavigation } from "@/components/CheckJourney";
+import { Tabs } from "@/components/ui/tabs";
 import { Card, StatusBadge } from "@/components/ui-bits";
 import { useQueryClient } from "@tanstack/react-query";
 import { Trash2, ArrowRight, CheckCircle2, Loader2, ScanText, Target } from "lucide-react";
@@ -163,6 +165,7 @@ function CandidateHome() {
             Your craft, research and impact — evaluated across 8 design dimensions.
           </p>
         </header>
+        <Tabs value="upload"><CheckJourneyNavigation /></Tabs>
         <div
           role="group"
           aria-label="Scoring mode"

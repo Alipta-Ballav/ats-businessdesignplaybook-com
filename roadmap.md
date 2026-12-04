@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Replace the progress strip and report sub-tabs with five primary steps on guest and account checks; one editor stays alive across Fix, Rescore and Download. Real guest/account uploads, proposal retention, explicit Apply, undo, queue navigation, pass prompt, replacement cancellation and desktop/mobile controls verified; 47 regression tests pass. Paid rescore/export execution unchanged and not exercised with a paid account.
 - [x] Show all eight rubrics in the homepage sample with public framework sources and explicit scoring limitations; desktop/mobile sample and disclosure verified, 49 scoring/evidence/editor tests pass. Exact weights remain unvalidated; unrelated mobile pricing-table overflow left unchanged.
 - [x] Cap Power Searcher saved resumes at one master plus three variants; shared UI gates and applied insert trigger verified, 32 plan tests pass, signed-in desktop/mobile presentation checked. Non-admin paid insert boundary not browser-tested.
 - [x] Check-page step 1: one live allowance source and accurate refresh behavior.

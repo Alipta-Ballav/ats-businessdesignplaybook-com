@@ -6,11 +6,11 @@ import {
 } from "@/components/ui/alert-dialog";
 
 /** Prominent "New check": confirms, then replaces the current check. Saved resumes are never deleted. */
-export function NewCheckButton({ onConfirm, note }: { onConfirm: () => void; note?: string }) {
+export function NewCheckButton({ onConfirm, note, label = "New check" }: { onConfirm: () => void; note?: string; label?: string }) {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button className="h-10 shrink-0"><RotateCcw className="h-4 w-4" /> New check</Button>
+        <Button className="h-10 shrink-0"><RotateCcw className="h-4 w-4" />{label}</Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>

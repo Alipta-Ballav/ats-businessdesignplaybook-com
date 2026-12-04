@@ -22,6 +22,7 @@ import { CareerAgent } from "@/components/CareerAgent";
 import { resumeConversationKey, type AgentMessage } from "@/lib/career-agent";
 import { PaywallModal } from "@/components/PaywallModal";
 import { ResumeWorkspace } from "@/components/ResumeWorkspace";
+import { useCheckJourney } from "@/components/CheckJourney";
 import { verifyRescore } from "@/lib/evaluate.functions";
 import { suggestRewrite } from "@/lib/rewrite.functions";
 import { applySuggestion, buildQueue, cleanLine, headlineScore, insertionLocations, TIERS, type Suggestion, type Tier } from "@/lib/fixer";
@@ -83,6 +84,7 @@ export function LiveEditor(props: LiveEditorProps) {
   </ResumeWorkspace>;
 }
 function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescored, initialSession, onSessionChange, onBackToList, toolbar, compact = false }: LiveEditorProps & { toolbar: ReactNode }) {
+  const journey = useCheckJourney();
   const read = useServerFn(verifyRescore);
   const ai = useServerFn(suggestRewrite);
   const pro = usePro();
@@ -457,6 +459,87 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
     toast("Draft ready to review. It is not applied to your resume.");
   };
   const agentPanel = agentKey ? <CareerAgent key={agentKey} resumeKey={agentKey} active={active} onDraft={reviewAgentDraft} {...(wide ? { className: "h-[calc(100vh-19rem)] min-h-[360px]" } : { onClose: () => setAgentOpen(false) })} /> : null;
+  const rescorePanel = (
+      <Card className={`space-y-3 p-5 ${stale ? "border-2 border-primary/40 bg-primary/5" : ""}`}>
+        <div>
+          <h3 className="text-base font-semibold">
+            {stale ? "Finished editing? Lock in your new score." : "Your score is up to date"}
+          </h3>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {stale ? (
+              <>
+                {fixes.length} change{fixes.length === 1 ? "" : "s"} applied · Estimated score{" "}
+                <b className="text-foreground">~{estimate}</b> ({estimate - base >= 0 ? "+" : ""}
+                {estimate - base} from {base})
+              </>
+            ) : (
+              "Apply changes in Fix gaps, then return here to verify your score."
+            )}
+          </p>
+        </div>
+        {lastResult && (
+          <div role="status" className="rounded-lg border border-primary/40 bg-background p-4 text-center">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Verified score</p>
+            <p className="mt-1 font-display text-4xl font-semibold tabular-nums">
+              {lastResult.from} <span className="text-muted-foreground">→</span> {lastResult.to}
+              <span className={`ml-2 text-base ${lastResult.to - lastResult.from >= 0 ? "text-primary" : "text-destructive"}`}>
+                ({lastResult.to - lastResult.from >= 0 ? "+" : ""}
+                {lastResult.to - lastResult.from} pts)
+              </span>
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {lastResult.fixes} change{lastResult.fixes === 1 ? "" : "s"} checked by AI
+              {passLeft !== null ? ` · ${passLeft} verified rescore${passLeft === 1 ? "" : "s"} left in your pass` : ""}
+              {" "}· See score now shows this verified result
+            </p>
+            {lastResult.dims.length > 0 && (
+              <ul className="mt-3 space-y-1 text-left text-xs" aria-label="Dimensions that changed">
+                {lastResult.dims.map((d) => (
+                  <li key={d.name} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+                    <span className="truncate">{d.name}</span>
+                    <span className="tabular-nums">
+                      {d.from} → {d.to}{" "}
+                      <b className={d.to >= d.from ? "text-success" : "text-destructive"}>({d.to >= d.from ? "+" : ""}{d.to - d.from})</b>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {lastResult.to === lastResult.from && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Score didn't move because no new measurable results or job requirements were found. Add real numbers or outcomes to gain points.
+              </p>
+            )}
+          </div>
+        )}
+        <Button size="lg" className="w-full" onClick={rescore} disabled={!!busy || !stale}>
+          <Sparkles />
+          {!pro && <Lock />}
+          {busy === "score"
+            ? "Rescoring…"
+            : pro
+              ? passLeft === null
+                ? "Verify final score"
+                : passLeft === 0
+                  ? "Verify final score · 0 rescores left"
+                  : `Verify final score · uses 1 of ${passLeft} left`
+              : `Verify final score · ${PAID_HINT.rescore}`}
+        </Button>
+        {pro && passLeft === 0 && (
+          <p className="mt-2 text-center text-xs text-muted-foreground">
+            No verified rescores left.{" "}
+            <a
+              href="/pass"
+              target="_blank"
+              rel="noopener"
+              className="font-semibold text-primary underline underline-offset-2"
+            >
+              Renew {renewalOffer}
+            </a>
+          </p>
+        )}
+      </Card>
+  );
   const queuePanel = (
     <div className="space-y-4">
       {active && !wide && <div className="flex justify-end"><Button variant="outline" className="h-10" disabled={!agentKey} onClick={() => setAgentOpen(true)}><MessageSquareText />Talk through this gap</Button></div>}
@@ -888,85 +971,8 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
         />
       </details>
 
-      <Card className={`space-y-3 p-5 ${stale ? "border-2 border-primary/40 bg-primary/5" : ""}`}>
-        <div>
-          <h3 className="text-base font-semibold">
-            {stale ? "Finished editing? Lock in your new score." : "Your score is up to date"}
-          </h3>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {stale ? (
-              <>
-                {fixes.length} change{fixes.length === 1 ? "" : "s"} applied · Estimated score{" "}
-                <b className="text-foreground">~{estimate}</b> ({estimate - base >= 0 ? "+" : ""}
-                {estimate - base} from {base})
-              </>
-            ) : (
-              "Apply recommendations above, then rescore here."
-            )}
-          </p>
-        </div>
-        {lastResult && (
-          <div role="status" className="rounded-lg border border-primary/40 bg-background p-4 text-center">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Verified score</p>
-            <p className="mt-1 font-display text-4xl font-semibold tabular-nums">
-              {lastResult.from} <span className="text-muted-foreground">→</span> {lastResult.to}
-              <span className={`ml-2 text-base ${lastResult.to - lastResult.from >= 0 ? "text-primary" : "text-destructive"}`}>
-                ({lastResult.to - lastResult.from >= 0 ? "+" : ""}
-                {lastResult.to - lastResult.from} pts)
-              </span>
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {lastResult.fixes} change{lastResult.fixes === 1 ? "" : "s"} checked by AI
-              {passLeft !== null ? ` · ${passLeft} verified rescore${passLeft === 1 ? "" : "s"} left in your pass` : ""}
-              {" "}· the score at the top of the page is updated too
-            </p>
-            {lastResult.dims.length > 0 && (
-              <ul className="mt-3 space-y-1 text-left text-xs" aria-label="Dimensions that changed">
-                {lastResult.dims.map((d) => (
-                  <li key={d.name} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-                    <span className="truncate">{d.name}</span>
-                    <span className="tabular-nums">
-                      {d.from} → {d.to}{" "}
-                      <b className={d.to >= d.from ? "text-success" : "text-destructive"}>({d.to >= d.from ? "+" : ""}{d.to - d.from})</b>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {lastResult.to === lastResult.from && (
-              <p className="mt-2 text-xs text-muted-foreground">
-                Score didn't move because no new measurable results or job requirements were found. Add real numbers or outcomes to gain points.
-              </p>
-            )}
-          </div>
-        )}
-        <Button size="lg" className="w-full" onClick={rescore} disabled={!!busy || !stale}>
-          <Sparkles />
-          {!pro && <Lock />}
-          {busy === "score"
-            ? "Rescoring…"
-            : pro
-              ? passLeft === null
-                ? "Verify final score"
-                : passLeft === 0
-                  ? "Verify final score · 0 rescores left"
-                  : `Verify final score · uses 1 of ${passLeft} left`
-              : `Verify final score · ${PAID_HINT.rescore}`}
-        </Button>
-        {pro && passLeft === 0 && (
-          <p className="mt-2 text-center text-xs text-muted-foreground">
-            No verified rescores left.{" "}
-            <a
-              href="/pass"
-              target="_blank"
-              rel="noopener"
-              className="font-semibold text-primary underline underline-offset-2"
-            >
-              Renew {renewalOffer}
-            </a>
-          </p>
-        )}
-      </Card>
+      {!journey && rescorePanel}
+      {journey && <Button className="w-full" onClick={() => journey.navigate("rescore")}><Sparkles />Next: rescore · Pass</Button>}
     </div>
   );
 
@@ -980,19 +986,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
       <p className="min-w-0"><span className="block text-[10px] uppercase tracking-wider text-muted-foreground">Score</span><b className="text-sm tabular-nums">{stale ? `~${estimate} estimated` : `${official.score} verified`}</b><span className="block text-muted-foreground">{stale ? `Last verified ${official.score} · rescore to confirm` : "Matches your resume"}</span></p>
     </div>
   );
-  const right = (
-    <div className="space-y-3 md:sticky md:top-20 md:self-start">
-      <ResumePreview
-        original={resume}
-        draft={draft}
-        withImages
-        focus={active?.original}
-        targets={open.flatMap((q) => (q.original ? [q.original] : []))}
-        onPick={pickLine}
-      />
-      <p className="text-[11px] text-muted-foreground">
-        Tip: click an underlined line in the resume to open its recommendation.
-      </p>
+  const downloadPanel = <>
       <div className="rounded-lg border bg-card p-3">
         <p className="text-sm font-semibold">Download your resume</p>
         <p className="text-[11px] text-muted-foreground">
@@ -1014,6 +1008,21 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
         </ul>
       </div>
       {!pro && <p className="flex items-center gap-1 text-[11px] text-muted-foreground"><Lock className="h-3 w-3" />Downloads are {PAID_HINT.download}. Copy is free.</p>}
+  </>;
+  const right = (
+    <div className="min-w-0 space-y-3 md:sticky md:top-20 md:self-start">
+      <ResumePreview
+        original={resume}
+        draft={draft}
+        withImages
+        focus={active?.original}
+        targets={open.flatMap((q) => (q.original ? [q.original] : []))}
+        onPick={(line) => { journey?.navigate("fix"); pickLine(line); }}
+      />
+      <p className="text-[11px] text-muted-foreground">
+        Tip: click an underlined line in the resume to open its recommendation.
+      </p>
+      {!journey && downloadPanel}
     </div>
   );
 
@@ -1035,8 +1044,17 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
         <p className="text-sm font-medium">{job.description.trim() ? "Role Fit score" : "Future Talent Index"}</p>
         <p className="font-mono text-xl">{official.score}<span className="text-xs text-muted-foreground"> / 100 · {stale ? "last verified · draft changed" : "verified resume"}</span></p>
       </div>}
-      {statusBar}
-      {wide ? (
+      {(!journey || journey.step === "fix") && statusBar}
+      {journey && (journey.step === "rescore" || journey.step === "download") ? (
+        <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+          <div className="min-w-0 space-y-4">
+            <h2 className="text-lg font-semibold">{journey.step === "rescore" ? "Verify your updated resume score" : "Download your updated resume"}</h2>
+            {journey.step === "rescore" ? <>{rescorePanel}<Button variant="outline" className="w-full" onClick={() => journey.navigate("download")}><FileText />Next: download · Pass</Button></> : downloadPanel}
+            <Button variant="ghost" onClick={() => journey.navigate("fix")}>Back to fix gaps</Button>
+          </div>
+          {right}
+        </div>
+      ) : wide ? (
         <div className="grid items-start gap-4 grid-cols-[minmax(0,4fr)_minmax(0,3fr)_minmax(0,5fr)]">
           {queuePanel}
           <div className="sticky top-20 self-start">{agentPanel ?? <p className="rounded-md border p-4 text-sm text-muted-foreground">Loading career interviewer…</p>}</div>
