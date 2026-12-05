@@ -14,7 +14,7 @@ export function PrivacySeal() {
         <ShieldCheck className="h-3.5 w-3.5 text-success" />
         Resume file read in your browser
       </span>
-      <Link to="/privacy" className="underline underline-offset-2 hover:text-foreground">
+      <Link to="/privacy" className="inline-flex min-h-10 items-center underline underline-offset-2 hover:text-foreground">
         Privacy pledge
       </Link>
     </div>
@@ -125,12 +125,12 @@ export function Footer() {
           <p className="mt-1 text-xs font-medium text-primary">An initiative by Design shots</p>
           <p className="mt-2">The ATS check built only for Product & UX designers. By Design Shots.</p>
         </div>
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-0.5">
           <p className="font-medium text-foreground">Trust</p>
-          <Link to="/privacy">Privacy policy</Link>
-          <Link to="/terms">Terms of service</Link>
-          <Link to="/refund">Refund policy</Link>
-          <a className="underline" href="mailto:design.shots.conference@gmail.com">
+          <Link className="flex min-h-10 items-center" to="/privacy">Privacy policy</Link>
+          <Link className="flex min-h-10 items-center" to="/terms">Terms of service</Link>
+          <Link className="flex min-h-10 items-center" to="/refund">Refund policy</Link>
+          <a className="flex min-h-10 items-center underline" href="mailto:design.shots.conference@gmail.com">
             Contact support
           </a>
         </div>

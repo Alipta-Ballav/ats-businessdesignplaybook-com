@@ -39,7 +39,7 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-const input = "w-full rounded-md border bg-background px-3 py-2 text-sm";
+const input = "h-10 w-full rounded-md border bg-background px-3 text-sm";
 const GoogleG = () => (
   <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
     <path
@@ -167,6 +167,7 @@ function AuthPage() {
               Full name
               <input
                 required
+                autoComplete="name"
                 className={input}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -178,6 +179,7 @@ function AuthPage() {
             <input
               required
               type="email"
+              autoComplete="email"
               className={input}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -188,6 +190,7 @@ function AuthPage() {
             <input
               required
               type="password"
+              autoComplete={mode === "signup" ? "new-password" : "current-password"}
               minLength={8}
               className={input}
               value={pw}
@@ -196,7 +199,7 @@ function AuthPage() {
           </label>
           <button
             disabled={busy}
-            className="w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+            className="min-h-10 w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
           >
             {busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}
           </button>
@@ -205,14 +208,14 @@ function AuthPage() {
       <p className="text-center text-sm text-muted-foreground">
         {mode === "signup" ? "Already have an account? " : "New here? "}
         <button
-          className="underline"
+          className="min-h-10 underline"
           onClick={() => setMode(mode === "signup" ? "signin" : "signup")}
         >
           {mode === "signup" ? "Sign in" : "Create an account"}
         </button>
       </p>
       <p className="text-center text-xs">
-        <Link to="/" className="text-muted-foreground">
+        <Link to="/" className="inline-flex min-h-10 items-center text-muted-foreground">
           ← Back home
         </Link>
       </p>

@@ -79,8 +79,8 @@ function PassPage() {
       ? "Renew pass"
       : "Buy pass";
   return (
-    <main className="w-full py-12 space-y-6">
-      <h1 className="text-3xl font-semibold">Job Hunt Pass</h1>
+    <section className="w-full py-12 space-y-6" aria-labelledby="pass-title">
+      <h1 id="pass-title" className="text-3xl font-semibold">Job Hunt Pass</h1>
       <p className="rounded-md bg-primary/10 px-4 py-2 text-center text-sm font-semibold text-primary">
         {LAUNCH_BANNER}
       </p>
@@ -90,7 +90,11 @@ function PassPage() {
           20 verified scores. Both include Word & PDF downloads, no auto-renewal, and stack with any active pass.
         </p>
         {status && <p className="font-medium">{status}</p>}
-        {signedIn === false ? (
+        {signedIn === null ? (
+          <p role="status" className="min-h-10 rounded-md border bg-muted/40 px-4 py-3 text-center text-sm text-muted-foreground">
+            Checking your account and pass status…
+          </p>
+        ) : signedIn === false ? (
           <Button asChild className="w-full">
             <Link to="/auth" search={{ mode: "signin", redirect: "/pass" }}>
               Sign in to buy or renew
@@ -100,7 +104,6 @@ function PassPage() {
           <Button
             className="w-full"
             size="lg"
-            disabled={signedIn === null}
             onClick={() => setOpen(true)}
           >
             {label}
@@ -129,7 +132,7 @@ function PassPage() {
         onOpenChange={setOpen}
         reason={`Job Hunt Pass: 5 verified scores for 30 days. Power Searcher Pass (₹${POWER_INR}): 20 scores for 60 days plus role variants.`}
       />
-    </main>
+    </section>
   );
 }
 

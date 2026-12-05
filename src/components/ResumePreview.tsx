@@ -1,11 +1,12 @@
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import { BULLET, inlineRuns, resumeBlocks, RESUME_PAGE } from "@/lib/export-docx";
+import { BULLET, inlineRuns, resumeBlocks, RESUME_PAGE, saveBase64 } from "@/lib/export-docx";
 import { Button } from "@/components/ui/button";
 import { UploadedDocumentPreview } from "@/components/UploadedDocumentPreview";
 import { linkSegments, useResumeLinks } from "@/lib/resume-links";
 import { RESUME_FONTS, fontCss, setResumeFont, useResumeFont } from "@/lib/resume-font";
 import { findUploadedDocument, type UploadedDocument } from "@/lib/uploaded-document";
+import { Download, FileCheck2 } from "lucide-react";
 
 const Linked = ({ text }: { text: string }) => {
   const links = useResumeLinks();
@@ -133,7 +134,7 @@ function TextResumePreview({
           <span className="grid h-5 w-5 shrink-0 place-items-center rounded-sm bg-primary text-[10px] font-bold text-primary-foreground">
             W
           </span>
-          <p className="truncate text-xs font-medium">Edited text · Clean ATS layout</p>
+          <p className="truncate text-xs font-medium">Clean ATS preview · not the uploaded layout</p>
         </div>
         <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
           <label className="flex items-center gap-1">
@@ -320,8 +321,9 @@ function TextResumePreview({
 
 export function ResumePreview(props: Parameters<typeof TextResumePreview>[0]) {
   const [source, setSource] = useState<UploadedDocument | null>(null);
-  const [view, setView] = useState<"document" | "text">("document");
+  const [view, setView] = useState<"document" | "text">("text");
   const [failed, setFailed] = useState(false);
+  const [resolved, setResolved] = useState(false);
   // An original PDF can't show edits, so jump to the edited view as soon as a change is applied.
   const lastDraft = useRef(props.draft);
   useEffect(() => {
@@ -331,17 +333,68 @@ export function ResumePreview(props: Parameters<typeof TextResumePreview>[0]) {
   }, [props.draft, source]);
   useEffect(() => {
     let active = true;
-    setSource(null); setView("document"); setFailed(false);
-    void findUploadedDocument(props.original).then((document) => { if (active) setSource(document); });
+    setSource(null); setView("text"); setFailed(false); setResolved(false);
+    void findUploadedDocument(props.original).then((document) => {
+      if (!active) return;
+      setSource(document);
+      setView(document?.kind === "pdf" ? "document" : "text");
+      setResolved(true);
+    });
     return () => { active = false; };
   }, [props.original]);
-  if (!source || failed) return <TextResumePreview {...props} />;
+  if (!resolved)
+    return (
+      <div className="rounded-md border bg-card p-5 text-sm text-muted-foreground" role="status">
+        Loading original document reference…
+      </div>
+    );
+  if (!source)
+    return (
+      <div className="min-w-0 space-y-2">
+        <p className="rounded-md border px-3 py-2 text-xs text-muted-foreground" role="status">
+          Clean ATS preview. The original upload is not available in this tab; Word will be rebuilt in a clean layout unless you re-upload the source file.
+        </p>
+        <TextResumePreview {...props} />
+      </div>
+    );
+  if (failed)
+    return (
+      <div className="min-w-0 space-y-2">
+        <p className="rounded-md border border-destructive/40 px-3 py-2 text-xs text-destructive" role="alert">
+          The original file could not be rendered. It remains unchanged; this is the clean ATS preview, not the uploaded layout.
+        </p>
+        <TextResumePreview {...props} />
+      </div>
+    );
   return <div className="min-w-0 space-y-2">
     <div role="radiogroup" aria-label="Resume view" className="flex flex-wrap gap-1">
-      <Button role="radio" aria-checked={view === "document"} variant={view === "document" ? "secondary" : "ghost"} className="h-10" onClick={() => setView("document")}>{source.kind === "pdf" ? "Original PDF" : "Word layout"}</Button>
-      <Button role="radio" aria-checked={view === "text"} variant={view === "text" ? "secondary" : "ghost"} className="h-10" onClick={() => setView("text")}>Edited text</Button>
+      <Button role="radio" aria-checked={view === "document"} variant={view === "document" ? "secondary" : "ghost"} className="h-10" onClick={() => setView("document")}>{source.kind === "pdf" ? "Original PDF" : "Original Word file"}</Button>
+      <Button role="radio" aria-checked={view === "text"} variant={view === "text" ? "secondary" : "ghost"} className="h-10" onClick={() => setView("text")}>Clean ATS preview</Button>
     </div>
-    {source.kind === "pdf" && props.draft !== source.text && view === "document" && <p className="text-xs text-muted-foreground" role="status">This is your original PDF. Applied changes are in Edited text and the clean ATS downloads.</p>}
-    {view === "document" ? <UploadedDocumentPreview source={source} draft={props.draft} focus={props.focus} targets={props.targets} onPick={props.onPick} onError={() => setFailed(true)} /> : <TextResumePreview {...props} />}
+    {source.kind === "pdf" && props.draft !== source.text && view === "document" && <p className="text-xs text-muted-foreground" role="status">This is your original PDF. Applied changes are in the clean ATS preview and downloads.</p>}
+    {source.kind === "docx" && <p className="text-xs text-muted-foreground" role="status">The original Word formatting is preserved for export. This browser cannot show Word pagination exactly, so the preview is a clearly labelled clean ATS layout.</p>}
+    {view === "document" ? (
+      source.kind === "pdf" ? (
+        <UploadedDocumentPreview source={source} draft={props.draft} focus={props.focus} targets={props.targets} onPick={props.onPick} onError={() => setFailed(true)} />
+      ) : (
+        <div className="rounded-md border bg-card p-5">
+          <FileCheck2 className="h-8 w-8 text-primary" />
+          <h3 className="mt-3 font-medium">{source.name}</h3>
+          <p className="mt-1 text-sm text-muted-foreground">Your original Word file is stored unchanged. Applied changes patch a copy of this file at download, or the export stops safely if the layout cannot be mapped.</p>
+          <Button
+            className="mt-4"
+            variant="outline"
+            onClick={() => {
+              const bytes = new Uint8Array(source.buf);
+              let binary = "";
+              for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+              saveBase64(btoa(binary), source.name, "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+            }}
+          >
+            <Download />Download original Word
+          </Button>
+        </div>
+      )
+    ) : <TextResumePreview {...props} />}
   </div>;
 }

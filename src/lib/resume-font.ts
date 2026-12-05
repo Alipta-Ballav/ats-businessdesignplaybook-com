@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { getResumeStyle } from "./resume-style";
 
-/** Presentation-only font choice for the Edited text preview and the rebuilt Word layout. Never affects scoring. */
+/** Presentation-only font choice for the clean ATS preview and rebuilt Word layout. Never affects scoring. */
 export const RESUME_FONTS = [
   { name: "Calibri", css: "Calibri, Carlito, 'Segoe UI', Arial, sans-serif" },
   { name: "Arial", css: "Arial, Helvetica, sans-serif" },

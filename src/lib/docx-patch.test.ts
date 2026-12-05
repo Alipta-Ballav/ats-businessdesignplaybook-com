@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { paraText, patchDocumentXml, setParaText } from "./docx-patch";
+import JSZip from "jszip";
+import {
+  documentLineManifest,
+  paraText,
+  patchDocumentXml,
+  patchedDocx,
+  setParaText,
+} from "./docx-patch";
 
 const p = (runs: string, numbered = false) =>
   `<w:p><w:pPr>${numbered ? "<w:numPr><w:numId w:val=\"1\"/></w:numPr>" : ""}<w:jc w:val="center"/></w:pPr>${runs}</w:p>`;
@@ -58,5 +65,61 @@ describe("patchDocumentXml", () => {
   it("inserts text at a run boundary without removing the next run", () => {
     const paragraph = p(r("Led ") + r("a team", true));
     expect(paraText(setParaText(paragraph, "Led a design team"))).toBe("Led a design team");
+  });
+  it("keeps repeated identical source lines attached to their occurrence", () => {
+    const repeated = `<w:body>${p(r("Led a team"))}${p(r("Led a team"))}<w:sectPr/></w:body>`;
+    const source = "Led a team\nLed a team";
+    const out = patchDocumentXml(repeated, source, "Led a team\nLed a platform team");
+    expect(out).not.toBeNull();
+    const paragraphs = out?.match(/<w:p>[\s\S]*?<\/w:p>/g) ?? [];
+    expect(paragraphs.map(paraText)).toEqual(["Led a team", "Led a platform team"]);
+  });
+  it("builds source-line anchors without confusing repeated text or unmapped header text", () => {
+    const repeated = `<w:body>${p(r("Header text"))}${p(r("Led a team"))}${p(r("Led a team"))}</w:body>`;
+    expect(documentLineManifest(repeated, "Logo header\nLed a team\nLed a team")).toEqual([
+      { line: 0, text: "Logo header", paragraph: null, part: "word/document.xml" },
+      { line: 1, text: "Led a team", paragraph: 1, part: "word/document.xml" },
+      { line: 2, text: "Led a team", paragraph: 2, part: "word/document.xml" },
+    ]);
+  });
+  it("can safely patch many sequential revisions from the same original bytes", () => {
+    let draft = text;
+    for (let i = 1; i <= 10; i++) {
+      draft = draft.replace(`AI and Product: Built a framework${i > 1 ? ` v${i - 1}` : ""}`, `AI and Product: Built a framework v${i}`);
+      const out = patchDocumentXml(xml, text, draft);
+      expect(out).not.toBeNull();
+      const paragraphs = out?.match(/<w:p>[\s\S]*?<\/w:p>/g) ?? [];
+      expect(paraText(paragraphs[1]!)).toBe(`AI and Product: Built a framework v${i}`);
+      expect(paragraphs.filter((x) => x.includes("<w:numPr>"))).toHaveLength(2);
+    }
+  });
+  it("does not alter package images or relationships while patching the document", async () => {
+    const zip = new JSZip();
+    zip.file("word/document.xml", xml);
+    zip.file("word/media/image1.png", Uint8Array.from([1, 2, 3, 4]));
+    zip.file("word/_rels/document.xml.rels", '<Relationships><Relationship Id="rId7" Target="https://example.com"/></Relationships>');
+    const bytes = await zip.generateAsync({ type: "arraybuffer" });
+    const out = await patchedDocx(
+      text.replace("Led a team", "Led a team of 6"),
+      { buf: bytes, text, name: "original.docx", kind: "docx" },
+    );
+    expect(out).not.toBeNull();
+    const outBytes = await new Promise<ArrayBuffer>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as ArrayBuffer);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsArrayBuffer(out!);
+    });
+    const patched = await JSZip.loadAsync(outBytes);
+    expect(new Uint8Array(await patched.file("word/media/image1.png")!.async("arraybuffer"))).toEqual(
+      Uint8Array.from([1, 2, 3, 4]),
+    );
+    expect(await patched.file("word/_rels/document.xml.rels")!.async("string")).toContain("rId7");
+    const documentXml = await patched.file("word/document.xml")!.async("string");
+    expect((documentXml.match(/<w:p>[\s\S]*?<\/w:p>/g) ?? []).map(paraText)).toEqual([
+      "Jane Doe",
+      "AI and Product: Built a framework",
+      "Led a team of 6",
+    ]);
   });
 });

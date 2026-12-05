@@ -82,25 +82,59 @@ function diff(a: string[], b: string[]): Op[] {
   return paired;
 }
 
+export type DocumentLineAnchor = {
+  line: number;
+  text: string;
+  paragraph: number | null;
+  part: "word/document.xml";
+};
+
+const nonEmptyLines = (s: string) => s.split("\n").filter((line) => norm(line));
+
+/** Stable upload-time anchors used to refuse ambiguous edits instead of guessing from flattened HTML. */
+export function documentLineManifest(xml: string, originalText: string): DocumentLineAnchor[] {
+  const orig = nonEmptyLines(originalText);
+  const paras = [...xml.matchAll(PARA)].map((m) => ({ start: m.index!, xml: m[0] }));
+  const used = new Set<number>();
+  let k = 0;
+  return orig.map((text, line) => {
+    const n = norm(text);
+    let hit = -1;
+    for (let i = k; i < paras.length; i++) {
+      if (!used.has(i) && norm(paraText(paras[i]!.xml)) === n) {
+        hit = i;
+        break;
+      }
+    }
+    if (hit < 0) {
+      for (let i = 0; i < k; i++) {
+        if (!used.has(i) && norm(paraText(paras[i]!.xml)) === n) {
+          hit = i;
+          break;
+        }
+      }
+    }
+    if (hit >= 0) {
+      used.add(hit);
+      k = hit + 1;
+    }
+    return {
+      line,
+      text,
+      paragraph: hit >= 0 ? hit : null,
+      part: "word/document.xml",
+    };
+  });
+}
+
 /** Returns patched document.xml, or null when the text can't be matched safely to the file's paragraphs. */
 export function patchDocumentXml(xml: string, originalText: string, draft: string): string | null {
-  const lines = (s: string) => s.split("\n").filter((l) => norm(l));
-  const orig = lines(originalText), next = lines(draft);
+  const orig = nonEmptyLines(originalText), next = nonEmptyLines(draft);
   const paras = [...xml.matchAll(PARA)].map((m) => ({ start: m.index!, xml: m[0] }));
   // Map each original line to its paragraph. Lines the file stores elsewhere (tables, text
   // boxes, headers, line breaks) stay unmapped: they are left untouched, and only a line
   // that actually changes must be found, so one odd paragraph no longer blocks the download.
-  const used = new Set<number>();
-  const at: number[] = [];
-  let k = 0;
-  for (const l of orig) {
-    const n = norm(l);
-    let hit = -1;
-    for (let i = k; i < paras.length; i++) if (!used.has(i) && norm(paraText(paras[i]!.xml)) === n) { hit = i; break; }
-    if (hit < 0) for (let i = 0; i < k; i++) if (!used.has(i) && norm(paraText(paras[i]!.xml)) === n) { hit = i; break; }
-    at.push(hit);
-    if (hit >= 0) { used.add(hit); k = hit + 1; }
-  }
+  const at = documentLineManifest(xml, originalText).map((anchor) => anchor.paragraph ?? -1);
   const out = paras.map((p) => p.xml);
   const after = new Map<number, string[]>(); // paragraph index -> inserted paragraphs after it
   const ops = diff(orig, next);

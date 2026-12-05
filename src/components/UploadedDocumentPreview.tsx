@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { FileText, Loader2, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { patchedDocx } from "@/lib/docx-patch";
 import type { UploadedDocument } from "@/lib/uploaded-document";
 
 export function UploadedDocumentPreview({
@@ -107,49 +106,7 @@ export function UploadedDocumentPreview({
             await task.destroy();
           }
         } else {
-          const blob = await patchedDocx(draft, source);
-          if (!blob)
-            throw new Error(
-              "This edit could not be matched safely to your Word file. Your original is unchanged.",
-            );
-          const { renderAsync } = await import("docx-preview");
-          await renderAsync(blob, body, styles, {
-            inWrapper: false,
-            className: "uploaded-word",
-            ignoreWidth: false,
-            ignoreHeight: false,
-            ignoreFonts: false,
-            renderHeaders: true,
-            renderFooters: true,
-            renderFootnotes: true,
-            breakPages: true,
-            ignoreLastRenderedPageBreak: false,
-            useBase64URL: true,
-            renderAltChunks: false,
-          });
-          // Missing Office fonts otherwise fall back to the browser's serif default.
-          body.querySelectorAll<HTMLElement>("[style]").forEach((element) => {
-            if (element.style.fontFamily) element.style.fontFamily += ", Arial, sans-serif";
-          });
-          body.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((a) => {
-            if (/^(https?:|mailto:)/i.test(a.getAttribute("href") ?? "")) {
-              a.target = "_blank";
-              a.rel = "noopener noreferrer";
-              a.addEventListener("click", (e) => e.stopPropagation());
-            }
-          });
-          const sheets = body.querySelectorAll<HTMLElement>("section.uploaded-word");
-          if (!sheets.length) throw new Error("Unable to display your Word document.");
-          const first = sheets[0];
-          if (first && !cancelled) {
-            const pageWidth = parseFloat(first.style.width);
-            setWidth(
-              Number.isFinite(pageWidth)
-                ? pageWidth * (first.style.width.endsWith("pt") ? 96 / 72 : 1)
-                : 794,
-            );
-            setPages(sheets.length);
-          }
+          throw new Error("Word documents are shown in the clean ATS preview. The original Word file is preserved for export.");
         }
         if (cancelled) return;
         const css = document.createElement("style");
@@ -158,8 +115,7 @@ export function UploadedDocumentPreview({
       } catch (e) {
         if (!cancelled) {
           setError(e instanceof Error ? e.message : "Unable to display this file.");
-          // Fall back to the edited text view so applied changes stay visible.
-          if (source.kind !== "pdf") onError?.();
+          onError?.();
         }
       } finally {
         if (!cancelled) setBusy(false);
@@ -277,9 +233,7 @@ export function UploadedDocumentPreview({
         </div>
       </div>
       <p className="border-t px-3 py-2 text-[11px] text-muted-foreground">
-        {source.kind === "pdf"
-          ? "Original PDF · edits appear in Edited text"
-          : "Uploaded Word layout · browser fonts and page breaks may differ from Word"}
+          "Original PDF · edits appear in Clean ATS preview"
         {pages > 0 ? ` · ${pages} page${pages === 1 ? "" : "s"}` : ""}
       </p>
     </div>

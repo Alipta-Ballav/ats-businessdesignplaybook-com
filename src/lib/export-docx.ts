@@ -387,8 +387,13 @@ export function resumeToDocx(text: string, images?: ResumeImages, links: ResumeL
 }
 
 /** Paid download: the server checks the pass and builds the file; the browser only saves it. */
-export async function downloadResumeDocx(text: string, _filename = "resume-revised.docx", original?: string) {
-  const uploaded = original ? await findUploadedDocument(original) : getResumeSource();
+export async function downloadResumeDocx(
+  text: string,
+  _filename = "resume-revised.docx",
+  original?: string,
+  preserveUploaded = true,
+) {
+  const uploaded = preserveUploaded ? (original ? await findUploadedDocument(original) : getResumeSource()) : null;
   const src = uploaded?.kind === "pdf" ? null : uploaded;
   const { exportResume } = await import("@/lib/export.functions");
   const source = src ? { base64: bytesToBase64(new Uint8Array(src.buf)), text: src.text, name: src.name } : undefined;

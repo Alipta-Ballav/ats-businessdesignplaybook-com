@@ -128,6 +128,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
   }, [resume]);
   const [busy, setBusy] = useState<"" | "ai" | "score">("");
   const [wall, setWall] = useState<string | null>(null);
+  const [cleanWordFallback, setCleanWordFallback] = useState(false);
   const [justDone, setJustDone] = useState<string | null>(null);
   const [tier, setTier] = useState<Tier | null>(null);
   useEffect(() => {
@@ -142,6 +143,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
   sessionCallback.current = onSessionChange;
   useEffect(() => {
     sessionCallback.current?.({ draft, history, official, fixes, skipped, openId, fields, aiDraft, proposal, writingManually, placement, parked });
+    setCleanWordFallback(false);
   }, [draft, history, official, fixes, skipped, openId, fields, aiDraft, proposal, writingManually, placement, parked]);
   useEffect(() => {
     if (initialSession) onRescored?.(initialSession.official.cand);
@@ -413,10 +415,26 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
       return;
     }
     try {
+      setCleanWordFallback(false);
       await downloadResumeDocx(draft, "resume-revised.docx", resume);
       window.__lovableEvents?.track?.("project.resume_exported", { format: "docx" });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not create the Word file.");
+      const message = error instanceof Error ? error.message : "Could not create the Word file.";
+      if (/could not be matched safely|download cancelled/i.test(message)) {
+        setCleanWordFallback(true);
+        toast.error(`${message} Original layout export is blocked.`);
+      } else {
+        toast.error(message);
+      }
+    }
+  };
+  const cleanWord = async () => {
+    try {
+      await downloadResumeDocx(draft, "resume-revised-clean.docx", resume, false);
+      setCleanWordFallback(false);
+      window.__lovableEvents?.track?.("project.resume_exported", { format: "docx_clean" });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not create the clean Word file.");
     }
   };
   const pdf = async () => {
@@ -989,6 +1007,14 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
             <span className="min-w-0"><b className="block">Word (.docx)</b><span className="text-muted-foreground">Your uploaded layout, with changes swapped in. Best for further editing.</span></span>
             <Button size="sm" className="shrink-0" onClick={word}>{pro ? <FileText /> : <Lock />}Word</Button>
           </li>
+          {cleanWordFallback && (
+            <li className="grid gap-2 py-3 text-xs" role="alert">
+              <p className="text-destructive">The change could not be mapped safely. Your original file was not changed and the layout-preserving download was blocked.</p>
+              <Button size="sm" variant="outline" className="w-fit" onClick={cleanWord}>
+                <FileText />Download clean ATS Word instead
+              </Button>
+            </li>
+          )}
           <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-2">
             <span className="min-w-0"><b className="block">Clean ATS PDF</b><span className="text-muted-foreground">Simple text-first layout that hiring software reads reliably.</span></span>
             <Button size="sm" className="shrink-0" onClick={pdf}>{pro ? <FileText /> : <Lock />}PDF</Button>

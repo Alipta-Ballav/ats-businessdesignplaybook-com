@@ -152,8 +152,14 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <div className="min-h-screen overflow-x-clip font-sans">
+        <a
+          href="#main-content"
+          className="fixed left-4 top-3 z-[100] -translate-y-20 rounded-md bg-primary px-4 py-3 text-sm font-medium text-primary-foreground shadow-lg focus:translate-y-0"
+        >
+          Skip to main content
+        </a>
         <Header />
-        <main className="w-full px-4 py-8 sm:px-6 lg:px-10">
+        <main id="main-content" tabIndex={-1} className="w-full px-4 py-8 sm:px-6 lg:px-10">
           <Outlet />
         </main>
         <Footer />
@@ -176,10 +182,10 @@ function Header() {
   };
   const active = { className: "bg-muted text-foreground" };
   const navLink =
-    "rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground";
-  const quiet = "rounded-md border px-3 py-1.5 text-sm hover:bg-muted";
+    "inline-flex min-h-10 items-center rounded-md px-3 text-sm text-muted-foreground transition-colors hover:text-foreground";
+  const quiet = "inline-flex min-h-10 items-center rounded-md border px-3 text-sm hover:bg-muted";
   const primary =
-    "rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground hover:bg-primary/90";
+    "inline-flex min-h-10 items-center rounded-md bg-primary px-3 text-sm text-primary-foreground hover:bg-primary/90";
   return (
     <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
       <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:gap-x-4 sm:px-6 lg:px-10">
