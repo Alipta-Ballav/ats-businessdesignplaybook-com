@@ -87,11 +87,15 @@ import { dimensionGaps } from "./fixer";
 describe("dimension gaps reach the priority queue", () => {
   const job = { ...SEED_JOBS[0]!, mandatory: [], description: "" };
   const c = { ...SEED_CANDIDATES[0]!, mandatory: {}, competencies: {} };
-  it("turns every 8-dimension score under 45 into a critical item", () => {
+  it("turns every 8-dimension score under 45 into a queue item, with AI optional unless the job asks", () => {
     const gaps = dimensionGaps(c, "Senior Product Designer");
     expect(gaps).toHaveLength(8);
-    expect(gaps.every((g) => g.tier === "critical")).toBe(true);
+    expect(gaps.filter((g) => g.tier === "critical")).toHaveLength(7);
+    expect(gaps.find((g) => g.id === "g:ai")).toMatchObject({ tier: "polish" });
+    expect(dimensionGaps(c, "Senior Product Designer", { aiAsked: true }).every((g) => g.tier === "critical")).toBe(true);
     expect(buildQueue(job, c, "- Worked on designs.")[0]?.id.startsWith("g:")).toBe(true);
+    const asks = buildQueue({ ...job, description: "You will design AI-powered features." }, c, "- Worked on designs.");
+    expect(asks.find((g) => g.id === "g:ai")?.tier).toBe("critical");
   });
   it("puts shallow but present evidence in High and quotes it", () => {
     const shallow = { flexibility: { proficiency: 2, level: 2, transferable: false, quote: "Contributed as a researcher on projects", source: "s" } };
@@ -101,7 +105,7 @@ describe("dimension gaps reach the priority queue", () => {
   });
   it("adds nothing for dimensions at or above the gap line", () => {
     const strong = Object.fromEntries(
-      ["functional","domain","execution","relevance","outcomes","ai","systems","learning","flexibility","problem","creative","strategic","social","decision","growth"].map((id) => [id, { proficiency: 5, level: 4, transferable: false, quote: "q", source: "s" }]),
+      ["functional","domain","execution","relevance","outcomes","ai","systems","learning","flexibility","problem","creative","strategic","social","decision","growth"].map((id) => [id, { proficiency: 5, level: 4, transferable: false, quote: `Delivered ${id} growth of 20%`, source: "s" }]),
     );
     expect(dimensionGaps({ ...c, competencies: strong } as never, "Senior Product Designer")).toHaveLength(0);
   });

@@ -59,8 +59,11 @@ use the editor.
 - Editor list navigation uses an explicit exit callback within My resumes; save-and-return exits only after a successful in-place save — same-route links must not leave edit mode stuck or hide failed saves.
 - My resumes groups the existing oldest master separately from variants, defaults to document preview, and discloses comparison and secondary actions on demand; focused editing keeps the editor mounted and uses one back control to preserve draft sessions.
 - Benchmark: Current level → Target role, no manual weights; lenses (weights.ts) change dimension weights only, never evidence; level-weight score stays the baseline.
-- FTI dimension scores use dimensionEvidenceScore (70% strongest competency, 30% breadth) so one missed extraction tag cannot zero a dimension.
-- Gap dims (<45) → queue: Critical if no quote, High quoting shallow evidence — never label mentioned work missing.
+- Rubric 2 (RUBRIC_VERSION in scoring.ts, changelog in rubric.ts) is the only live rubric; Rubric 1 stays computable (rubric param) so saved resumes, which store evidence and are recalculated on display, show what the same evidence scored before — any future scoring change bumps the version, updates RUBRIC_CHANGELOG and shows the old value; never change scoring silently.
+- FTI dimension scores use dimensionEvidenceScore (strongest competency sets the score, others add up to 15% of the headroom, so one perfect line reaches the same ceiling in every dimension); a resume line earns full credit once, half for a second competency and nothing for a third (reuseCredit) — keeps one bullet from inflating many dimensions.
+- AI fluency is 5% at every level and only counts more when the pasted job names AI (jobAsksForAi → ai emphasis "high"); no AI evidence is an optional Polish queue item unless the job asks — AI is not a universal hiring gate.
+- Impact (level 4) needs a measured outcome in the quote (hasMeasuredOutcome); lines inside a Skills/Tools list are capped at Claimed in evidence.ts (isSkillsListQuote) while isGrounded stays strict; years alone reach Staff, never Director.
+- Gap dims (<45) → queue: Critical if no quote, High quoting shallow evidence — never label mentioned work missing; the AI dimension with no quote is Polish unless the job asks for AI.
 - Benchmark controls preserve level/preset/emphasis math; queue navigation switches the report tab or saved-resume editor and focuses Critical actions without applying edits, so findings have a non-destructive next step.
 - Word download patches edits into the uploaded .docx (docx-patch.ts); the rebuilt layout is only a fallback — uploaded formatting must survive.
 - LEVEL_LADDER is display-only.

@@ -1,4 +1,11 @@
-import { COMPETENCIES, validatedEvidenceLevel, type CompEvidence, type EvidenceLevel, type Requirement } from "./scoring";
+import {
+  COMPETENCIES,
+  hasMeasuredOutcome,
+  validatedEvidenceLevel,
+  type CompEvidence,
+  type EvidenceLevel,
+  type Requirement,
+} from "./scoring";
 
 export type Extracted = {
   name: string;
@@ -20,6 +27,37 @@ const norm = (s: string) =>
 export function isGrounded(quote: string, resume: string) {
   const q = norm(quote);
   return q.length >= 8 && norm(resume).includes(q);
+}
+
+const SKILLS_HEADING =
+  /^(?:(?:technical|core|key|design|professional|soft|hard)\s+)?(?:skills?|tools?|technolog(?:y|ies)|tech stack|software|expertise|competenc(?:y|ies)|strengths|toolkit)(?:\s*(?:&|and|\/)\s*\w+)?\s*:?$/i;
+const OTHER_HEADING =
+  /^(?:summary|profile|about(?: me)?|objective|(?:professional |work |relevant )?experience|work history|employment(?: history)?|projects?|education|certifications?|awards?|publications?|languages?|interests?|volunteer(?:ing)?|achievements?|portfolio|references?|contact)\s*:?$/i;
+const SKILLS_LABEL = /^(?:skills?|tools?|technolog(?:y|ies)|tech stack|software)\s*:\s*\S/i;
+
+/**
+ * Lines inside a Skills/Tools list name capabilities without showing them used, so they can only be "Claimed".
+ * A measured outcome on such a line is still treated as evidence. Grounding itself is unchanged.
+ */
+export function isSkillsListQuote(quote: string, resume: string) {
+  const q = norm(quote);
+  if (q.length < 8 || hasMeasuredOutcome(quote)) return false;
+  let inSkills = false;
+  for (const raw of resume.split("\n")) {
+    const line = raw.trim().replace(/^[#*\-•▪●–\s]+/, "");
+    if (!line) continue;
+    const heading = line.length <= 40 && !/[.;]$/.test(line);
+    if (heading && SKILLS_HEADING.test(line)) {
+      inSkills = true;
+      continue;
+    }
+    if (heading && OTHER_HEADING.test(line)) {
+      inSkills = false;
+      continue;
+    }
+    if (norm(line).includes(q)) return inSkills || SKILLS_LABEL.test(line);
+  }
+  return false;
 }
 
 type RawComp = {
@@ -48,12 +86,13 @@ export function normalizeExtraction(
   const competencies: Record<string, CompEvidence> = {};
   for (const c of raw.competencies) {
     if (!ids.has(c.id) || competencies[c.id] || !isGrounded(c.quote, resume)) continue;
+    const level = validatedEvidenceLevel(
+      Math.max(1, Math.min(5, Math.round(c.level))) as EvidenceLevel,
+      c.quote,
+    );
     competencies[c.id] = {
       proficiency: Math.max(1, Math.min(5, Math.round(c.proficiency))),
-      level: validatedEvidenceLevel(
-        Math.max(1, Math.min(5, Math.round(c.level))) as EvidenceLevel,
-        c.quote,
-      ),
+      level: isSkillsListQuote(c.quote, resume) ? 1 : level,
       transferable: !!c.transferable,
       quote: c.quote.trim().slice(0, 300),
       source: (c.source || "Resume").slice(0, 60),

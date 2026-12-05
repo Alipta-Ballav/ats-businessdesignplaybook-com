@@ -6,6 +6,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { q } from "@/lib/db";
+import { cachedExtraction, extractionKey, rememberExtraction } from "@/lib/extraction-cache";
 import { readResume, readResumeGuest } from "@/lib/evaluate.functions";
 import { formatRisks, type Candidate, type Job } from "@/lib/scoring";
 import { clearGuestScan, loadGuestScan, saveGuestEditor, saveGuestScan, type GuestScan } from "@/lib/guest-scan";
@@ -133,14 +134,20 @@ function CheckPage() {
       window.__lovableEvents?.track?.("project.scan_started", {
         mode: prof ? "generic" : "job_target",
       });
-      const ev = await (prof ? read : readMatch)({
-        data: {
-          resume,
-          jobTitle: jt,
-          jobDescription: jdesc,
-          requirements: prof ? [] : (picked?.job.mandatory ?? []),
-        },
-      });
+      const key = prof ? await extractionKey(resume) : null;
+      const cached = key ? cachedExtraction(key) : null;
+      const ev =
+        cached ??
+        (await (prof ? read : readMatch)({
+          data: {
+            resume,
+            jobTitle: jt,
+            jobDescription: jdesc,
+            requirements: prof ? [] : (picked?.job.mandatory ?? []),
+          },
+        }));
+      if (key && !cached) rememberExtraction(key, ev);
+      if (cached) toast("Using the evidence already read from this exact resume, so your score stays the same.");
       const g: GuestScan = {
         jobId: prof ? null : (picked?.job.id ?? null),
         jobTitle: jt,
@@ -198,7 +205,7 @@ function CheckPage() {
               <details className="group rounded-xl border bg-card">
                 <summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">See the full 8-dimension breakdown</summary>
                 <div className="space-y-6 border-t p-5">
-                  <FtiReport c={current} fixLabel="Next: fix these gaps" />
+                  <FtiReport c={current} jobText={result.jobDescription} fixLabel="Next: fix these gaps" />
                   {roleMode && <details className="border-t pt-3">
                     <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium">Role fit evidence</summary>
                     <ScoreHeader job={job} c={cand} />

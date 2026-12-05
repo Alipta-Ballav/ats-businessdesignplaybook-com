@@ -3,6 +3,7 @@ import { BULLETS, filterBullets } from "./content";
 import {
   comparisonKey,
   nextReminder,
+  previousRubricScore,
   promotionAudit,
   reminderCalendar,
   teardown,
@@ -84,6 +85,17 @@ describe("career rules", () => {
       }),
     ).toBe(30);
     expect(headlineScore(j, candidate, "Senior Product Designer")).toBe(5);
+  });
+  it("shows what saved evidence scored under Rubric 1, and nothing for an unrescored draft", () => {
+    const candidate: Candidate = {
+      ...c,
+      competencies: {
+        functional: { proficiency: 5, level: 4, quote: "Redesigned checkout, lifting conversion 18%", source: "Resume" },
+      },
+    };
+    const saved = { candidate, job: j, level: "Senior Product Designer" as const, resume_text: "same", scored_text: "same" };
+    expect([versionScore(saved), previousRubricScore(saved)]).toEqual([30, 20]);
+    expect(previousRubricScore({ ...saved, resume_text: "edited" })).toBeNull();
   });
   it("separates scores from different roles and target levels", () => {
     expect(comparisonKey({ job: j, level: "Senior Product Designer" })).not.toBe(

@@ -9,6 +9,7 @@ import { stageEditorHandoff } from "@/lib/editor-session";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { q, must, scanToPair } from "@/lib/db";
+import { cachedExtraction, extractionKey, rememberExtraction } from "@/lib/extraction-cache";
 import { readResume } from "@/lib/evaluate.functions";
 import { evaluate } from "@/lib/scoring";
 import { ResumeInput } from "@/components/ResumeInput";
@@ -126,7 +127,11 @@ function CandidateHome() {
       const reqs = mode === "profile" ? [] : (picked?.job.mandatory ?? []);
       const jobTitle = mode === "profile" ? "Future Talent Index" : title;
       const jobDescription = mode === "profile" ? "" : jd;
-      const ex = await read({ data: { resume, jobTitle, jobDescription, requirements: reqs } });
+      const key = mode === "profile" ? await extractionKey(resume) : null;
+      const cached = key ? cachedExtraction(key) : null;
+      const ex = cached ?? (await read({ data: { resume, jobTitle, jobDescription, requirements: reqs } }));
+      if (key && !cached) rememberExtraction(key, ex);
+      if (cached) toast("Using the evidence already read from this exact resume, so your score stays the same.");
       const r = must(
         await supabase
           .from("scans")

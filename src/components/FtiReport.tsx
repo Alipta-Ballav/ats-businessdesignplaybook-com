@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { futureTalentIndex, inferLevel, type Candidate, type Level } from "@/lib/scoring";
+import { futureTalentIndex, explainLevel, type Candidate, type Level } from "@/lib/scoring";
 import { Card, ScoreRing } from "@/components/ui-bits";
 import { WeightLens, type Lens } from "@/components/WeightLens";
-import { applyEmphasis, baseWeights, type Emphasis } from "@/lib/weights";
+import { applyEmphasis, baseWeights, jobAsksForAi, type Emphasis } from "@/lib/weights";
+import { RubricChangelog } from "@/components/RubricChangelog";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { useQueueNavigation } from "@/components/ReportTabs";
@@ -29,16 +30,19 @@ export function FtiReport({
   c,
   onFix,
   fixLabel,
+  jobText,
 }: {
   c: Pick<Candidate, "competencies"> & Partial<Pick<Candidate, "years" | "role">>;
   onFix?: () => void;
   fixLabel?: string;
+  jobText?: string;
 }) {
   const navigateQueue = useQueueNavigation();
-  const detected = inferLevel(c.years ?? 0, c.role ?? "");
+  const { level: detected, basis } = explainLevel(c.years ?? 0, c.role ?? "");
+  const aiAsked = jobAsksForAi(jobText);
   const [level, setLevel] = useState<Level>(detected);
   const [lens, setLens] = useState<Lens>("level");
-  const [emphasis, setEmphasis] = useState<Partial<Record<string, Emphasis>>>({});
+  const [emphasis, setEmphasis] = useState<Partial<Record<string, Emphasis>>>(aiAsked ? { ai: "high" } : {});
   const weights = applyEmphasis(baseWeights(lens, level), emphasis);
   const baseline = futureTalentIndex(c, level).total;
   const { total, dims } = futureTalentIndex(c, level, weights);
@@ -61,13 +65,13 @@ export function FtiReport({
         </div>
         <details aria-label="How your score is made" className="group border-t px-4 py-2 sm:px-5">
           <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
-            <span>How scoring works <span className="font-normal text-muted-foreground">· AI finds evidence; fixed rules set every number</span></span>
+            <span>How scoring works <span className="font-normal text-muted-foreground">· AI finds evidence; fixed rules turn it into numbers</span></span>
             <ArrowRight className="h-4 w-4 shrink-0 transition group-open:rotate-90" />
           </summary>
           <ol className="mt-3 grid gap-3 sm:grid-cols-3">
             {[
-              ["1 · AI reads", "Finds and quotes lines from your resume. It never gives a number."],
-              ["2 · Rubric scores", "Fixed rules turn those quotes into 0–100. Same resume, same score, every time."],
+              ["1 · AI reads", "Quotes lines from your resume and rates how deep each one is. It never sets a score."],
+              ["2 · Rubric scores", "Fixed rules turn those quotes and ratings into 0–100. The same evidence always gives the same score."],
               ["3 · You pick the benchmark", "Choose which skills count most for the job you want."],
             ].map(([title, description]) => (
               <li key={title} className="min-w-0 rounded-md border p-3">
@@ -76,7 +80,8 @@ export function FtiReport({
               </li>
             ))}
           </ol>
-          <p className="my-3 text-xs text-muted-foreground"><strong className="text-foreground">AI: 0% of the score</strong> — it only finds evidence. <strong className="text-foreground">Rubric: 100% of every number.</strong></p>
+          <p className="my-3 text-xs text-muted-foreground"><strong className="text-foreground">AI never sets a number.</strong> It finds and rates evidence; the rubric does all the arithmetic. Reading the same resume again can pick different lines, so a rescore may change your evidence — and your score.</p>
+          <RubricChangelog className="border-t pt-1" />
         </details>
         <details className="group border-t">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-medium sm:px-5 [&::-webkit-details-marker]:hidden">
@@ -87,6 +92,8 @@ export function FtiReport({
             level={level}
             onLevel={setLevel}
             detected={detected}
+            basis={basis}
+            aiRaised={aiAsked && emphasis["ai"] === "high"}
             readAs={`${c.years ? `${c.years} yrs` : "Experience not stated"}${c.role ? ` · ${c.role}` : ""}`}
             lens={lens}
             onLens={setLens}
@@ -136,6 +143,7 @@ export function FtiReport({
                 ) : (
                   <p className="text-xs text-muted-foreground">No matching line found in your resume.</p>
                 )}
+                {d.reused.length > 0 && <p className="text-xs text-muted-foreground">A line here is already counted for another dimension, so it earns reduced credit. A separate example would raise this.</p>}
                 {showNext && <p className="text-xs leading-relaxed text-muted-foreground"><strong className="font-medium text-foreground">Next:</strong> {d.tip}</p>}
                 <details className="group mt-auto border-t pt-2 text-xs">
                   <summary className="flex min-h-8 cursor-pointer list-none items-center gap-1.5 font-medium text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
@@ -150,7 +158,7 @@ export function FtiReport({
                       </ul>
                       <p className="mt-1 font-mono text-[9px] uppercase tracking-wider text-primary">Found by AI · scored by rubric</p>
                     </div>}
-                    <p className="text-muted-foreground"><strong className="font-medium text-foreground">Weight:</strong> {d.weight}%<br /><strong className="font-medium text-foreground">Skills checked:</strong> {d.skills.join(" · ")}</p>
+                    <p className="text-muted-foreground"><strong className="font-medium text-foreground">Weight:</strong> {d.weight}%<br /><strong className="font-medium text-foreground">Evidence we look for:</strong> {d.skills.join(" · ")}<br /><span className="text-[11px]">Examples that guide the reading, not a checklist — you don't need every one.</span></p>
                     <div className="rounded-md bg-secondary px-3 py-2">
                       <p className="font-medium text-secondary-foreground">Expected at {level}</p>
                       <p className="mt-1 text-secondary-foreground">{d.expectations[level]}</p>

@@ -126,7 +126,7 @@ function ScanResult() {
               </Card>
               <details className="rounded-xl border bg-card">
                 <summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">See the full 8-dimension breakdown</summary>
-                <div className="border-t p-5"><FtiReport c={current} fixLabel="Next: fix these gaps" /></div>
+                <div className="border-t p-5"><FtiReport c={current} jobText={s.job_description} fixLabel="Next: fix these gaps" /></div>
               </details>
             </>,
           },

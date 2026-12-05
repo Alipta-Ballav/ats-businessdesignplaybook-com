@@ -39,6 +39,14 @@ export function baseWeights(lens: ArchetypeId | "level", level: Level): WeightMa
   return { ...(a?.weights ?? LEVEL_WEIGHTS[level]) };
 }
 
+/**
+ * AI fluency is a default 5% and only counts for more when the target role asks for it.
+ * This reads the posting's own words; it never infers that a role needs AI.
+ */
+const AI_IN_JOB =
+  /\bAI\b|\bA\.I\.|artificial intelligence|machine learning|\bLLMs?\b|generative|agentic|copilot|human[- ]AI|AI[- ](?:assisted|powered|native|first)|prompt engineering/i;
+export const jobAsksForAi = (text: string | null | undefined) => AI_IN_JOB.test(text ?? "");
+
 /** Multiply by emphasis, then rescale to whole numbers summing to exactly 100 (largest remainder). */
 export function applyEmphasis(base: WeightMap, emphasis: Partial<Record<string, Emphasis>>): WeightMap {
   const ids = FTI_DIMENSIONS.map((d) => d.id);

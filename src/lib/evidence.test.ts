@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isGrounded, normalizeExtraction } from "./evidence";
+import { isGrounded, isSkillsListQuote, normalizeExtraction } from "./evidence";
 import { resumeTips } from "./tips";
 import { SEED_CANDIDATES, SEED_JOBS } from "./seed";
 
@@ -17,6 +17,23 @@ const base = {
 describe("evidence grounding", () => {
   it("accepts quotes that appear in the resume", () => {
     expect(isGrounded("increasing conversion by 12%", resume)).toBe(true);
+  });
+  it("grounds a skills-list fragment but caps it at Claimed, while a paraphrase is dropped", () => {
+    const text = "Jane Doe\nSKILLS\nFigma, usability testing, design systems, accessibility\nEXPERIENCE\nLed usability testing with 12 users and cut task time by 30%.";
+    expect(isGrounded("design systems, accessibility", text)).toBe(true);
+    expect(isGrounded("Led a design system used by 6 teams", text)).toBe(false);
+    expect(isSkillsListQuote("design systems, accessibility", text)).toBe(true);
+    expect(isSkillsListQuote("Led usability testing with 12 users and cut task time by 30%", text)).toBe(false);
+    const comp = (id: string, quote: string) => ({ id, proficiency: 5, level: 4, transferable: false, quote, source: "x" });
+    const out = normalizeExtraction(
+      { ...base, competencies: [comp("systems", "design systems, accessibility"), comp("flexibility", "Led usability testing with 12 users and cut task time by 30%")] },
+      text,
+    );
+    expect(out.competencies["systems"]?.level).toBe(1);
+    expect(out.competencies["flexibility"]?.level).toBe(4);
+  });
+  it("treats an inline Skills: label as a skills list", () => {
+    expect(isSkillsListQuote("Figma, Sketch, prototyping", "Experience\nDesigner at X\nSkills: Figma, Sketch, prototyping")).toBe(true);
   });
   it("drops invented quotes", () => {
     const out = normalizeExtraction(

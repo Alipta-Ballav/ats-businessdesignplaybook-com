@@ -122,7 +122,7 @@ describe("Future Talent Index", () => {
     const all = Object.fromEntries(
       FTI_DIMENSIONS.flatMap((d) => d.comps).map((id) => [
         id,
-        { proficiency: 5, level: 4 as const, quote: "Delivered 20% growth", source: "" },
+        { proficiency: 5, level: 4 as const, quote: `Delivered ${id} growth of 20%`, source: "" },
       ]),
     );
     expect(futureTalentIndex({ competencies: all }).total).toBe(100);
@@ -140,19 +140,30 @@ describe("Seniority levels", () => {
     expect(inferLevel(15, "Design Manager")).toBe("Design Manager / Lead");
     expect(inferLevel(3, "Principal Designer")).toBe("Staff / Principal Designer");
   });
-  it("falls back to years", () => {
+  it("falls back to years, but years alone never make a Director", () => {
     expect(inferLevel(4, "Product Designer")).toBe("Senior Product Designer");
     expect(inferLevel(8, "Product Designer")).toBe("Staff / Principal Designer");
-    expect(inferLevel(13, "")).toBe("Head / Director of Design");
+    expect(inferLevel(13, "")).toBe("Staff / Principal Designer");
+    expect(inferLevel(25, "Senior Product Designer")).toBe("Staff / Principal Designer");
   });
 });
 
 import { dimensionEvidenceScore } from "./scoring";
-import { ARCHETYPES, applyEmphasis, baseWeights } from "./weights";
+import { ARCHETYPES, applyEmphasis, baseWeights, jobAsksForAi } from "./weights";
 describe("Rubric weighting", () => {
   it("one strong competency no longer zeroes a dimension", () => {
-    expect(dimensionEvidenceScore([80, 0, 0])).toBe(64);
+    expect(dimensionEvidenceScore([80, 0, 0], 1)).toBe(64);
+    expect(dimensionEvidenceScore([80, 0, 0])).toBe(80);
     expect(dimensionEvidenceScore([])).toBe(0);
+  });
+  it("only a job that names AI raises AI fluency above its default", () => {
+    expect(jobAsksForAi("Design AI-powered features and agentic workflows")).toBe(true);
+    expect(jobAsksForAi("Own the AI experience for our assistant")).toBe(true);
+    expect(jobAsksForAi("Design checkout flows. Real estate agent tools. Maintain the design system.")).toBe(false);
+    expect(jobAsksForAi("")).toBe(false);
+    const raised = applyEmphasis(baseWeights("level", "Senior Product Designer"), { ai: "high" });
+    expect(raised["ai"]).toBe(10);
+    expect(Object.values(raised).reduce((a, b) => a + b, 0)).toBe(100);
   });
   it("every archetype covers 8 dimensions and sums to 100", () => {
     for (const a of ARCHETYPES) {
@@ -177,7 +188,7 @@ describe("Rubric weighting", () => {
 
 import { parserView } from "./scoring";
 describe("Parsing checks", () => {
-  const base = "Jane Doe jane@x.com linkedin.com/in/jane janedoe.design\nExperience\nDesigner Mar 2022 – Present\nSkills Figma";
+  const base = "Jane Doe jane@x.com linkedin.com/in/jane janedoe.design\nExperience\nDesigner Mar 2022 â€“ Present\nSkills Figma";
   const issues = (t: string) => formatRisks(t).map((r) => r.issue);
   it("flags a missing portfolio link", () => {
     expect(issues(base).some((i) => i.includes("portfolio"))).toBe(false);
@@ -192,5 +203,98 @@ describe("Parsing checks", () => {
   });
   it("parser view flattens columns", () => {
     expect(parserView("Lead\t\tFigma")).toBe("Lead | Figma");
+  });
+});
+
+import { COMPETENCIES, explainLevel } from "./scoring";
+const ev = (quote: string, proficiency = 5, level: 1 | 2 | 3 | 4 | 5 = 4) => ({
+  proficiency,
+  level,
+  quote,
+  source: "Experience",
+});
+describe("Rubric 2", () => {
+  it("explains how a level was chosen", () => {
+    expect(explainLevel(2, "Product Designer")).toEqual({
+      level: "Senior Product Designer",
+      basis: "entry",
+    });
+    expect(explainLevel(13, "Senior Product Designer")).toEqual({
+      level: "Staff / Principal Designer",
+      basis: "years",
+    });
+    expect(explainLevel(3, "Principal Designer")).toEqual({
+      level: "Staff / Principal Designer",
+      basis: "title",
+    });
+    const cases = [
+      [2, ""],
+      [7, "Lead UX Designer"],
+      [13, "Senior Product Designer"],
+    ] as const;
+    for (const [years, role] of cases)
+      expect(explainLevel(years, role).level).toBe(inferLevel(years, role));
+  });
+  it("one perfect quote reaches the same ceiling in every dimension", () => {
+    const ceiling = (rubric: 1 | 2) =>
+      Object.fromEntries(
+        FTI_DIMENSIONS.map((d) => {
+          const c = { [d.comps[0]!]: ev("Cut churn 32% by redesigning onboarding") };
+          const dims = futureTalentIndex({ competencies: c }, undefined, undefined, rubric).dims;
+          return [d.id, dims.find((x) => x.id === d.id)!.score];
+        }),
+      );
+    expect(Object.values(ceiling(2))).toEqual(Array(8).fill(100));
+    expect(ceiling(1)).toMatchObject({ craft: 80, research: 100, critical: 85 });
+  });
+  it("a line cited for several competencies earns full credit once, half once more, then nothing", () => {
+    const quote = "Led the design system migration across 4 product teams, cutting UI defects 32%";
+    const level = "Senior Product Designer";
+    const total = (ids: string[], rubric: 1 | 2) =>
+      futureTalentIndex(
+        { competencies: Object.fromEntries(ids.map((id) => [id, ev(quote, 4)])) },
+        level,
+        undefined,
+        rubric,
+      ).total;
+    const five = ["systems", "execution", "outcomes", "social", "strategic"];
+    expect([total(["execution"], 2), total(five, 2)]).toEqual([24, 30]);
+    expect([total(["execution"], 1), total(five, 1)]).toEqual([16, 35]);
+  });
+  it("treats a shortened quote of the same line as the same line", () => {
+    const full = "Led the design system migration across 4 product teams, cutting UI defects 32%";
+    const part = "design system migration across 4 product teams";
+    const { dims } = futureTalentIndex(
+      { competencies: { execution: ev(full, 4), systems: ev(part, 4) } },
+      "Senior Product Designer",
+    );
+    expect(dims.find((d) => d.id === "systems")!.reused).toEqual([part]);
+    expect(dims.find((d) => d.id === "craft")!.reused).toEqual([]);
+  });
+  it("AI fluency is 5% at every level, so perfect non-AI evidence reaches 95", () => {
+    for (const l of LEVELS) expect(LEVEL_WEIGHTS[l]["ai"]).toBe(5);
+    const noAi = Object.fromEntries(
+      COMPETENCIES.filter((c) => c.id !== "ai").map((c) => [c.id, ev(`Delivered ${c.id} gains of 20%`)]),
+    );
+    expect(LEVELS.map((l) => futureTalentIndex({ competencies: noAi }, l).total)).toEqual([95, 95, 95, 95]);
+    expect(LEVELS.map((l) => futureTalentIndex({ competencies: noAi }, l, undefined, 1).total)).toEqual([85, 85, 90, 90]);
+  });
+  it("Impact needs a measured outcome, not a year, version or team size", () => {
+    for (const q of [
+      "Designed the onboarding flow in 2022",
+      "Worked with a team of 4 on WCAG 2.2 audits",
+      "Led discovery interviews with 18 clinicians",
+      "Reduced support tickets significantly after the redesign",
+    ])
+      expect(validatedEvidenceLevel(4, q)).toBe(3);
+    for (const q of [
+      "Cut onboarding drop-off by thirty percent",
+      "Shortened checkout from 5 steps to 2",
+      "Design system used by 6 product teams",
+      "Grew the design-led funnel to ₹2.1Cr annualised",
+      "Reduced review time by 3 days",
+    ])
+      expect(validatedEvidenceLevel(4, q)).toBe(4);
+    expect(validatedEvidenceLevel(4, "Designed the onboarding flow in 2022", 1)).toBe(4);
   });
 });

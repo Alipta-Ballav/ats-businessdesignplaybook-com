@@ -7,6 +7,7 @@ import {
   type Candidate,
   type Job,
 } from "./scoring";
+import { jobAsksForAi } from "./weights";
 import { inspectBullets } from "./diagnostics";
 import { resumeTips } from "./tips";
 import { resumeBlocks } from "./export-docx";
@@ -50,15 +51,34 @@ export const ADDED_HEADING = "Additional evidence";
 /** Band where an 8-dimension score is shown as "Gap" in the talent profile. */
 export const GAP_BELOW = 45;
 
-/** Every Gap dimension reaches the queue: Critical when the resume has no evidence for it, High when evidence exists but lacks depth. */
-export function dimensionGaps(c: Candidate, level?: Level): Suggestion[] {
+/**
+ * Every Gap dimension reaches the queue: Critical when the resume has no evidence for it, High when evidence exists but lacks depth.
+ * AI fluency is the exception: with no AI evidence it is an optional Polish item unless the target job asks for AI.
+ */
+export function dimensionGaps(c: Candidate, level?: Level, opts: { aiAsked?: boolean } = {}): Suggestion[] {
   const lvl = level ?? inferLevel(c.years ?? 0, c.role ?? "");
   return futureTalentIndex(c, lvl)
     .dims.filter((d) => d.score < GAP_BELOW)
     .sort((a, b) => b.weight * (GAP_BELOW - b.score) - a.weight * (GAP_BELOW - a.score))
     .map((d) => {
       const quote = d.quotes[0];
-      const skills = `Skills checked: ${d.skills.slice(0, 4).join(", ")}.`;
+      const skills = `Evidence we look for: ${d.skills.slice(0, 4).join(", ")}.`;
+      if (d.id === "ai" && !quote && !opts.aiAsked)
+        return {
+          id: `g:${d.id}`,
+          kind: "add" as const,
+          title: `Optional: add ${d.name} evidence`,
+          detail: `No AI work found. Many design roles don't ask for it, so add it only if you have real AI work and your target roles value it (weight ${d.weight}%). ${d.tip} ${skills}`,
+          tier: "polish" as const,
+        };
+      if (quote && d.reused.length)
+        return {
+          id: `g:${d.id}`,
+          kind: "add" as const,
+          title: `Add a separate example for ${d.name}`,
+          detail: `"${quote}" is already counted for another dimension, so it earns reduced credit here (score ${d.score} · weight ${d.weight}%). ${d.tip} ${skills}`,
+          tier: "impact" as const,
+        };
       return quote
         ? {
             id: `g:${d.id}`,
@@ -94,7 +114,7 @@ export function buildQueue(job: Job, c: Candidate, resume: string, level?: Level
     tier: t.kind === "requirement" ? "critical" : t.kind === "missing" ? "impact" : "polish",
   }));
   const rank: Record<Tier, number> = { critical: 0, impact: 1, polish: 2 };
-  return [...dimensionGaps(c, level), ...rewrites, ...adds]
+  return [...dimensionGaps(c, level, { aiAsked: jobAsksForAi(job.description) }), ...rewrites, ...adds]
     .map(withPlaybook)
     .sort((a, b) => rank[a.tier ?? "polish"] - rank[b.tier ?? "polish"]);
 }

@@ -18,7 +18,7 @@ import { openPriorityQueue } from "@/components/ReportTabs";
 import { q, must } from "@/lib/db";
 import { supabase } from "@/integrations/supabase/client";
 import { careerQueries, saveVersion } from "@/lib/career/db";
-import { comparisonKey, reminderCalendar, versionScore } from "@/lib/career/logic";
+import { comparisonKey, previousRubricScore, reminderCalendar, versionScore } from "@/lib/career/logic";
 import { careerHead } from "@/lib/career/meta";
 export const Route = createFileRoute("/_authenticated/my-resumes")({
   head: () =>
@@ -79,6 +79,7 @@ function MyResumes() {
     : [];
   const other = comparable.find((v) => v.id === comparison);
   const currentScore = current ? versionScore(current) : null;
+  const previousScore = current ? previousRubricScore(current) : null;
   const otherScore = other ? versionScore(other) : null;
   const remove = async (id: string) => {
     if (!window.confirm("Delete this saved version? Your original scan is kept.")) return;
@@ -162,6 +163,7 @@ function MyResumes() {
                 <h2 className="break-words text-2xl">{current.name}</h2>
                 <p className="mt-1 text-xs text-muted-foreground">{current.level} · {current.job.description.trim() ? current.job.title : "Generic design rubric"}</p>
                 <p className="mt-2 text-sm text-muted-foreground">{currentScore === null ? "Draft · not rescored" : <><span className="font-mono font-semibold text-foreground">{currentScore} / 100</span> · Verified score</>}</p>
+                {currentScore !== null && previousScore !== null && previousScore !== currentScore && <p className="mt-1 text-xs text-muted-foreground" aria-live="polite">Rubric 2 recalculation · this saved evidence scored {previousScore} under Rubric 1. See “What changed” in the Target role tab.</p>}
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button onClick={() => setEditing(true)}><Pencil />Edit resume</Button>
@@ -173,7 +175,7 @@ function MyResumes() {
               <TabsContent value="preview" className="pt-3"><ResumePreview original={current.scored_text} draft={current.resume_text} /></TabsContent>
               <TabsContent value="focus" className="space-y-3 pt-3">
                 {current.resume_text !== current.scored_text && <p className="rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground">Showing the last scored version. Rescore your edits in the editor to update these dimensions.</p>}
-                <FtiReport c={current.candidate} onFix={() => { setEditing(true); openPriorityQueue(); }} />
+                <FtiReport c={current.candidate} jobText={current.job.description} onFix={() => { setEditing(true); openPriorityQueue(); }} />
               </TabsContent>
               <TabsContent value="compare" className="space-y-5 border-t pt-5">
                 <label className="block text-sm font-medium">Compare with

@@ -1,5 +1,7 @@
 # Homepage rubric alignment review
 
+> **Update 5 Dec 2026:** the AI weights quoted below (15% senior/staff, 10% manager/director) were replaced in Rubric 2 (5% by default, higher when the job asks). See [rubric-calibration.md](./rubric-calibration.md) for the posting sample and what still needs validation.
+
 **Date:** 4 December 2026. **Scope:** homepage sample, published eight-dimensional model, and focused comparison with three public design frameworks plus Intercom's hiring explanation. No checkout, paid match, export, or complete candidate journey was audited.
 
 **Verdict: ready with limitations for homepage transparency; not validated as an industry-standard scoring model.**

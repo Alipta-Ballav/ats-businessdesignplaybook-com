@@ -62,7 +62,7 @@ const PILLARS = [
     icon: Quote,
     fear: "“Is the score made up?”",
     title: "Verbatim Truth Standard",
-    body: "Every point quotes your exact words. If we can't find it in your resume, it doesn't count. Same resume, same score.",
+    body: "Every point quotes your exact words. If we can't find it in your resume, it doesn't count. The same evidence always gives the same score.",
   },
   {
     icon: Cpu,

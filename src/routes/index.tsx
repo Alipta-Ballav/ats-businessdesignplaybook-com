@@ -7,6 +7,7 @@ import { FTI_DIMENSIONS, LEVELS, LEVEL_WEIGHTS, LEVEL_EXAMPLES } from "@/lib/sco
 import { FeatureTable } from "@/components/pricing/FeatureTable";
 import { LAUNCH_BANNER, POWER_INR, POWER_DAYS, POWER_SCANS, PASS_DAYS, PASS_SCANS, LAUNCH_INR, REGULAR_INR } from "@/lib/plans";
 import { CurrencyToggle, PriceTag, PriceNote } from "@/components/CurrencyToggle";
+import { RubricChangelog } from "@/components/RubricChangelog";
 
 const TITLE = "Designer ATS & Multi-Resume Workspace — FutureTalent AI";
 const DESC =
@@ -168,6 +169,11 @@ function Landing() {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)
     .map(([id, w]) => ({ name: FTI_DIMENSIONS.find((d) => d.id === id)?.name ?? id, w }));
+  const weightRange = (id: string) => {
+    const w = LEVELS.map((l) => LEVEL_WEIGHTS[l][id] ?? 0);
+    const lo = Math.min(...w), hi = Math.max(...w);
+    return lo === hi ? `${lo}%` : `${lo}–${hi}%`;
+  };
   const SAMPLE: Record<string, number> = {
     craft: 88,
     research: 76,
@@ -449,11 +455,12 @@ function Landing() {
               <li><a className="font-medium text-primary underline underline-offset-4" href="https://www.intercom.com/blog/product-design-job-levels" target="_blank" rel="noopener noreferrer">Intercom · Product design job levels (2021)</a> — research, prototyping, commercial thinking and leadership.</li>
               <li><a className="font-medium text-primary underline underline-offset-4" href="https://ddat-capability-framework.service.gov.uk/role/interaction-designer" target="_blank" rel="noopener noreferrer">UK Government · Interaction designer framework</a> — inclusive design, evidence-based decisions, strategy, collaboration, iteration and leadership.</li>
             </ul>
-            <p>Learning and innovation map to experimentation and iterative practice; these sources do not prescribe our exact eight categories or percentages. AI fluency is role-dependent, not a requirement for every design job; its current 10–15% level weighting is our model choice, not an industry-validated standard.</p>
+            <p>Learning and innovation map to experimentation and iterative practice; these sources do not prescribe our exact eight categories or percentages. AI fluency is role-dependent, not a requirement for every design job: it counts 5% by default and more only when the job you paste asks for it. That weighting is our model choice, not an industry-validated standard.</p>
             <p>We assess evidence written in your resume, not your full ability or portfolio quality. AI extracts evidence; fixed rules calculate scores. Missing evidence does not prove missing ability.</p>
             <p className="text-xs">Sources reviewed 4 December 2026 · Global framework comparison, not an India-specific hiring validation.</p>
           </div>
         </details>
+        <RubricChangelog className="border-b pb-3" />
         <div className="mt-6 inline-flex flex-wrap gap-1 rounded-lg border bg-secondary p-1">
           {(
             [
@@ -471,18 +478,23 @@ function Landing() {
           ))}
         </div>
         {tab === "dims" && (
-          <div className="mt-6 grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 lg:grid-cols-4">
-            {FTI_DIMENSIONS.map((d, i) => (
-              <div key={d.id} className="bg-card p-5">
-                <p className="font-mono text-xs text-muted-foreground">
-                  0{i + 1} · {d.weight}%
-                </p>
-                <p className="mt-2 font-medium">{d.name}</p>
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                  {d.skills.slice(0, 4).join(" · ")} +{d.skills.length - 4} more
-                </p>
-              </div>
-            ))}
+          <div>
+            <p className="mt-6 max-w-2xl text-xs text-muted-foreground">
+              The percentage is each dimension's weight range across the four levels. Your report uses the weights for your level, shown under “Weighted for your level”.
+            </p>
+            <div className="mt-3 grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 lg:grid-cols-4">
+              {FTI_DIMENSIONS.map((d, i) => (
+                <div key={d.id} className="bg-card p-5">
+                  <p className="font-mono text-xs text-muted-foreground">
+                    0{i + 1} · {weightRange(d.id)}
+                  </p>
+                  <p className="mt-2 font-medium">{d.name}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                    {d.skills.slice(0, 4).join(" · ")} +{d.skills.length - 4} more
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
         )}
         {tab === "level" && (

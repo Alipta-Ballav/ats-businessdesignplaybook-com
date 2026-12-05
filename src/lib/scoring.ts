@@ -70,13 +70,39 @@ export const EVIDENCE_FACTOR: Record<EvidenceLevel, number> = {
   4: 1,
   5: 1,
 };
+
+/** Rubric 2 shipped 5 Dec 2026. Version 1 stays computable so recalculated scores can show their earlier value. */
+export type RubricVersion = 1 | 2;
+export const RUBRIC_VERSION: RubricVersion = 2;
+
+const NUMBER_WORD = "(?:one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred)";
+/** Outcome-style measures: a bare number such as a year, version or team size is not an outcome. */
+const MEASURED_OUTCOME: RegExp[] = [
+  /\d[\d,.]*\s?%/,
+  new RegExp(`\\b${NUMBER_WORD}(?:[- ]\\w+)?\\s+per ?cent\\b`, "i"),
+  /\b\d+(?:\.\d+)?\s?[x×](?!\w)|\b(?:halved|doubled|tripled|quadrupled)\b/i,
+  /[₹$€£]\s?\d|\b(?:inr|usd|eur|gbp|rs\.?)\s?\d|\d[\d,.]*\s?(?:lakhs?|crores?|cr|million|billion|mn|bn|k)\b/i,
+  /\d[\d,.]*\+?\s+(?:\w+\s+)?(?:users|customers|clients|downloads|sessions|accounts|merchants|patients|subscribers|visitors)\b/i,
+  /\b(?:adopted|used|rolled out|scaled)\s+(?:by|across|to)\s+\d+\s+(?:\w+\s+)?(?:teams|squads|products|markets|countries|regions)\b/i,
+  /\bfrom\s+\d[\d,.]*\s*(?:\w+\s+)?to\s+\d/i,
+  /\d+\s*(?:days?|weeks?|hours?|months?)\s+(?:faster|sooner|earlier|quicker)\b/i,
+  /\b(?:cut|reduc\w+|lower\w*|shorten\w*|sav(?:e|ed|ing)|decreas\w+|increas\w+|lift\w*|boost\w*)\b[^.;]{0,60}?\d[\d,.]*\s?(?:days?|weeks?|hours?|minutes?|mins?|months?|seconds?|sprints?|points?|pts|steps?|clicks?|tickets?|defects?|bugs?)\b/i,
+];
+export const hasMeasuredOutcome = (quote: string) => MEASURED_OUTCOME.some((r) => r.test(quote));
+
 /**
- * Impact credit needs measurable detail in the grounded quote itself. AI classifies the evidence;
+ * Impact credit needs a measured outcome in the grounded quote itself. AI classifies the evidence;
  * this deterministic guard prevents an unmeasured activity from receiving full Impact weight.
  */
-export function validatedEvidenceLevel(level: EvidenceLevel, quote: string): EvidenceLevel {
-  if (level === 4 && !/\d|\bhalved\b|\bdoubled\b|\btripled\b/i.test(quote)) return 3;
-  return level;
+export function validatedEvidenceLevel(
+  level: EvidenceLevel,
+  quote: string,
+  rubric: RubricVersion = RUBRIC_VERSION,
+): EvidenceLevel {
+  if (level !== 4) return level;
+  const measured =
+    rubric === 1 ? /\d|\bhalved\b|\bdoubled\b|\btripled\b/i.test(quote) : hasMeasuredOutcome(quote);
+  return measured ? level : 3;
 }
 export const MIN_COVERAGE = 0.6;
 
@@ -91,17 +117,27 @@ export function matchMode(flex: number) {
 export const transferCredit = (flex: number) =>
   0.3 + 0.7 * (Math.max(0, Math.min(100, flex)) / 100);
 
-export function competencyScore(e: CompEvidence | undefined, flex: number): number | null {
+export function competencyScore(
+  e: CompEvidence | undefined,
+  flex: number,
+  rubric: RubricVersion = RUBRIC_VERSION,
+): number | null {
   if (!e) return null;
-  let s = (e.proficiency / 5) * 100 * EVIDENCE_FACTOR[validatedEvidenceLevel(e.level, e.quote)];
+  let s =
+    (e.proficiency / 5) * 100 * EVIDENCE_FACTOR[validatedEvidenceLevel(e.level, e.quote, rubric)];
   if (e.transferable) s *= transferCredit(flex);
   return Math.round(s);
 }
 
-export function dimensionScore(c: Candidate, dim: Dimension, flex: number) {
+export function dimensionScore(
+  c: Candidate,
+  dim: Dimension,
+  flex: number,
+  rubric: RubricVersion = RUBRIC_VERSION,
+) {
   const comps = COMPETENCIES.filter((x) => x.dim === dim);
   const scored = comps
-    .map((x) => competencyScore(c.competencies[x.id], flex))
+    .map((x) => competencyScore(c.competencies[x.id], flex, rubric))
     .filter((v): v is number => v !== null);
   const coverage = scored.length / comps.length;
   const score =
@@ -118,11 +154,11 @@ export function mandatoryStatus(job: Job, c: Candidate) {
   });
 }
 
-export function evaluate(job: Job, c: Candidate) {
+export function evaluate(job: Job, c: Candidate, rubric: RubricVersion = RUBRIC_VERSION) {
   const f = job.flexibility;
-  const JR = dimensionScore(c, "JR", f),
-    FR = dimensionScore(c, "FR", f),
-    HP = dimensionScore(c, "HP", f);
+  const JR = dimensionScore(c, "JR", f, rubric),
+    FR = dimensionScore(c, "FR", f, rubric),
+    HP = dimensionScore(c, "HP", f, rubric);
   const w = job.weights;
   const total = w.JR + w.FR + w.HP || 1;
   const composite =
@@ -386,7 +422,7 @@ export const FTI_DIMENSIONS: {
   {
     id: "craft",
     name: "Design Craft & Execution",
-    weight: 15,
+    weight: 20,
     comps: ["functional", "execution", "relevance"],
     skills: [
       "Interaction design",
@@ -440,7 +476,7 @@ export const FTI_DIMENSIONS: {
   {
     id: "product",
     name: "Product & Business Thinking",
-    weight: 15,
+    weight: 20,
     comps: ["outcomes", "strategic", "domain"],
     skills: [
       "Product thinking",
@@ -497,7 +533,7 @@ export const FTI_DIMENSIONS: {
   {
     id: "ai",
     name: "AI & Emerging Technology Fluency",
-    weight: 15,
+    weight: 5,
     comps: ["ai"],
     skills: [
       "AI literacy",
@@ -617,14 +653,24 @@ export const LEVELS = [
   "Head / Director of Design",
 ] as const;
 export type Level = (typeof LEVELS)[number];
-/** Per-level weights across the 8 Product & UX dimensions (each row sums to 100). */
+/** Rubric 1 weights, kept only to show what an earlier recalculated score was. */
+export const LEVEL_WEIGHTS_V1: Record<Level, Record<string, number>> = {
+  "Senior Product Designer": { craft: 25, research: 15, product: 10, systems: 10, ai: 15, critical: 10, leadership: 5, learning: 10 },
+  "Staff / Principal Designer": { craft: 15, research: 10, product: 15, systems: 20, ai: 15, critical: 10, leadership: 10, learning: 5 },
+  "Design Manager / Lead": { craft: 10, research: 10, product: 15, systems: 10, ai: 10, critical: 10, leadership: 25, learning: 10 },
+  "Head / Director of Design": { craft: 5, research: 5, product: 20, systems: 10, ai: 10, critical: 10, leadership: 30, learning: 10 },
+};
+/**
+ * Per-level weights across the 8 Product & UX dimensions (each row sums to 100).
+ * AI fluency is 5% unless the target role asks for more (see jobAsksForAi); these are product choices, not validated employer data.
+ */
 export const LEVEL_WEIGHTS: Record<Level, Record<string, number>> = {
   "Senior Product Designer": {
-    craft: 25,
+    craft: 30,
     research: 15,
-    product: 10,
+    product: 15,
     systems: 10,
-    ai: 15,
+    ai: 5,
     critical: 10,
     leadership: 5,
     learning: 10,
@@ -632,9 +678,9 @@ export const LEVEL_WEIGHTS: Record<Level, Record<string, number>> = {
   "Staff / Principal Designer": {
     craft: 15,
     research: 10,
-    product: 15,
-    systems: 20,
-    ai: 15,
+    product: 20,
+    systems: 25,
+    ai: 5,
     critical: 10,
     leadership: 10,
     learning: 5,
@@ -644,22 +690,24 @@ export const LEVEL_WEIGHTS: Record<Level, Record<string, number>> = {
     research: 10,
     product: 15,
     systems: 10,
-    ai: 10,
+    ai: 5,
     critical: 10,
-    leadership: 25,
+    leadership: 30,
     learning: 10,
   },
   "Head / Director of Design": {
     craft: 5,
     research: 5,
-    product: 20,
+    product: 25,
     systems: 10,
-    ai: 10,
+    ai: 5,
     critical: 10,
     leadership: 30,
     learning: 10,
   },
 };
+export const levelWeights = (level: Level, rubric: RubricVersion = RUBRIC_VERSION) =>
+  rubric === 1 ? LEVEL_WEIGHTS_V1[level] : LEVEL_WEIGHTS[level];
 /**
  * What public design career ladders (e.g. those collected on progression.fyi) commonly describe at each level.
  * Display-only guidance: it never changes weights or scores.
@@ -696,36 +744,92 @@ export const LEVEL_EXAMPLES: Record<Level, string> = {
   "Head / Director of Design":
     "Set the design vision with the CPO, grew the org to 20 and tied design OKRs to revenue.",
 };
+export type LevelBasis = "title" | "years" | "entry";
+/** Title decides Manager and Director. Years alone reach Staff at most, because tenure does not establish people-leadership scope. */
+export function explainLevel(years: number, role: string): { level: Level; basis: LevelBasis } {
+  const r = role.toLowerCase();
+  if (/\b(head|director|vp|vice president|chief|cdo)\b/.test(r)) return { level: "Head / Director of Design", basis: "title" };
+  if (/\b(manager|lead)\b/.test(r)) return { level: "Design Manager / Lead", basis: "title" };
+  if (/\b(staff|principal)\b/.test(r)) return { level: "Staff / Principal Designer", basis: "title" };
+  if (years >= 6) return { level: "Staff / Principal Designer", basis: "years" };
+  return { level: "Senior Product Designer", basis: "entry" };
+}
 /** Deterministic level from title keywords first, then years of experience. */
 export function inferLevel(years: number, role: string): Level {
-  const r = role.toLowerCase();
-  if (/\b(head|director|vp|vice president|chief|cdo)\b/.test(r)) return "Head / Director of Design";
-  if (/\b(manager|lead)\b/.test(r)) return "Design Manager / Lead";
-  if (/\b(staff|principal)\b/.test(r)) return "Staff / Principal Designer";
-  if (years >= 12) return "Head / Director of Design";
-  if (years >= 6) return "Staff / Principal Designer";
-  return "Senior Product Designer";
+  return explainLevel(years, role).level;
 }
 
-/** Neutral (flexibility 50) scoring; a dimension with no evidence scores 0. With a level, weights follow LEVEL_WEIGHTS. */
-/** Strongest verified evidence carries 70%, breadth across the dimension's competencies 30%, so one missed tag can't zero a strong dimension. */
-export function dimensionEvidenceScore(vals: number[]) {
+/**
+ * Rubric 2: the strongest competency sets the score and the other competencies in the dimension can add
+ * up to 15% of the remaining headroom, so one perfect line reaches the same ceiling in every dimension.
+ * Rubric 1 gave 70% to the strongest and 30% to the mean including empty competencies, which capped multi-competency dimensions lower.
+ */
+export function dimensionEvidenceScore(vals: number[], rubric: RubricVersion = RUBRIC_VERSION) {
   if (!vals.length) return 0;
-  const best = Math.max(...vals);
-  const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
-  return Math.round(best * 0.7 + mean * 0.3);
+  if (rubric === 1) {
+    const best = Math.max(...vals);
+    const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+    return Math.round(best * 0.7 + mean * 0.3);
+  }
+  const [best = 0, ...others] = [...vals].sort((a, b) => b - a);
+  const support = others.length ? others.reduce((a, b) => a + b, 0) / others.length / 100 : 0;
+  return Math.round(best + (100 - best) * 0.15 * support);
 }
+
+const quoteKey = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+/** A line earns full credit for the competency it supports best, half for a second, and nothing for a third. */
+export const REUSE_CREDIT = [1, 0.5] as const;
+/** Credit multiplier per competency when one resume line was cited for several of them. */
+export function reuseCredit(
+  competencies: Record<string, CompEvidence>,
+  rubric: RubricVersion = RUBRIC_VERSION,
+): Record<string, number> {
+  if (rubric === 1) return {};
+  const groups: { key: string; items: { id: string; raw: number }[] }[] = [];
+  for (const comp of COMPETENCIES) {
+    const e = competencies[comp.id];
+    if (!e) continue;
+    const key = quoteKey(e.quote);
+    const item = { id: comp.id, raw: competencyScore(e, 50, rubric) ?? 0 };
+    // The same line can be quoted in full or in part, so one quote contained in another counts as the same line.
+    const group = groups.find(
+      (g) =>
+        g.key === key ||
+        (key.length >= 20 && g.key.length >= 20 && (g.key.includes(key) || key.includes(g.key))),
+    );
+    if (group) group.items.push(item);
+    else groups.push({ key, items: [item] });
+  }
+  const out: Record<string, number> = {};
+  for (const g of groups) {
+    g.items
+      .sort((a, b) => b.raw - a.raw)
+      .forEach((item, i) => {
+        out[item.id] = REUSE_CREDIT[i] ?? 0;
+      });
+  }
+  return out;
+}
+
 export function futureTalentIndex(
   c: Pick<Candidate, "competencies">,
   level?: Level,
   weights?: Record<string, number>,
+  rubric: RubricVersion = RUBRIC_VERSION,
 ) {
-  const lw = weights ?? (level ? LEVEL_WEIGHTS[level] : undefined);
+  const lw = weights ?? (level ? levelWeights(level, rubric) : undefined);
+  const credit = reuseCredit(c.competencies, rubric);
   const dims = FTI_DIMENSIONS.map((d) => {
-    const vals = d.comps.map((id) => competencyScore(c.competencies[id], 50) ?? 0);
-    const score = dimensionEvidenceScore(vals);
+    const vals = d.comps.map((id) =>
+      Math.round((competencyScore(c.competencies[id], 50, rubric) ?? 0) * (credit[id] ?? 1)),
+    );
+    const score = dimensionEvidenceScore(vals, rubric);
     const quotes = d.comps.map((id) => c.competencies[id]?.quote).filter((q): q is string => !!q);
-    return { ...d, weight: lw?.[d.id] ?? d.weight, score, quotes };
+    // Lines already counted for a stronger competency; listed so a reduced score is explained, not silent.
+    const reused = d.comps
+      .filter((id) => c.competencies[id] && (credit[id] ?? 1) < 1)
+      .map((id) => c.competencies[id]!.quote);
+    return { ...d, weight: lw?.[d.id] ?? d.weight, score, quotes, reused };
   });
   const total = Math.round(dims.reduce((a, d) => a + d.score * d.weight, 0) / 100);
   return { total, dims };

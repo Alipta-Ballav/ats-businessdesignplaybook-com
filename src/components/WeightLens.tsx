@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { RotateCcw } from "lucide-react";
-import { FTI_DIMENSIONS, LEVELS, LEVEL_LADDER, type Level } from "@/lib/scoring";
+import { FTI_DIMENSIONS, LEVELS, LEVEL_LADDER, LEVEL_WEIGHTS, type Level, type LevelBasis } from "@/lib/scoring";
 import { ARCHETYPES, type ArchetypeId, type Emphasis, type WeightMap } from "@/lib/weights";
 import { Button } from "@/components/ui/button";
 
@@ -9,9 +9,14 @@ const NAMES: Record<Lens, string> = {
   level: "Same type of role as now", product: "Product design", research: "Research",
   systems: "Design systems", leader: "Design leadership",
 };
+const BASIS_NOTE: Record<LevelBasis, string> = {
+  title: "Read from your most recent job title.",
+  years: "Estimated from years of experience alone — pick the level that fits you.",
+  entry: "No senior title found, so you're benchmarked against Senior Product Designer, the lowest level here. Junior and mid-level roles aren't scored separately.",
+};
 
-export function WeightLens({ level, onLevel, detected, readAs, lens, onLens, emphasis, onEmphasis, weights, baseline, total }: {
-  level: Level; onLevel: (l: Level) => void; detected: Level; readAs: string;
+export function WeightLens({ level, onLevel, detected, basis, aiRaised, readAs, lens, onLens, emphasis, onEmphasis, weights, baseline, total }: {
+  level: Level; onLevel: (l: Level) => void; detected: Level; basis?: LevelBasis; aiRaised?: boolean; readAs: string;
   lens: Lens; onLens: (l: Lens) => void;
   emphasis: Partial<Record<string, Emphasis>>;
   onEmphasis: (e: Partial<Record<string, Emphasis>>) => void;
@@ -40,6 +45,7 @@ export function WeightLens({ level, onLevel, detected, readAs, lens, onLens, emp
           <select id={`${id}-level`} className="h-10 w-full min-w-0 rounded-md border bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring" value={level} onChange={(e) => onLevel(e.target.value as Level)}>
             {LEVELS.map((l) => <option key={l} value={l}>{l}{l === detected ? " (from your CV)" : ""}</option>)}
           </select>
+          {basis && <p className="text-xs text-muted-foreground">{level === detected ? BASIS_NOTE[basis] : "Chosen by you. Your resume and evidence don't change."}</p>}
         </div>
         <div className="min-w-0 space-y-1.5">
           <label htmlFor={`${id}-focus`} className="text-sm font-medium">Target role</label>
@@ -56,6 +62,7 @@ export function WeightLens({ level, onLevel, detected, readAs, lens, onLens, emp
         <p>Matters most: <strong>{leading.map((d) => `${d.name} (${weights[d.id] ?? 0}%)`).join(", ")}</strong></p>
         {custom && <p className="text-xs">Score for this role: <strong>{total}</strong> <span className="text-muted-foreground">(was {baseline}, {delta > 0 ? "+" : ""}{delta})</span></p>}
         <p className="text-xs text-muted-foreground">Your resume and evidence don't change.</p>
+        {aiRaised && <p className="text-xs text-muted-foreground">AI fluency counts more here because the job you pasted asks for AI. Reset returns to the {level} default of {LEVEL_WEIGHTS[level]["ai"]}%.</p>}
       </div>
       <details className="text-sm">
         <summary className="flex min-h-10 cursor-pointer items-center font-medium">What {level} roles usually expect</summary>

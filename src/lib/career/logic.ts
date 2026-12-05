@@ -1,5 +1,6 @@
 import {
   FTI_DIMENSIONS,
+  evaluate,
   futureTalentIndex,
   type Candidate,
   type Job,
@@ -16,17 +17,25 @@ export function promotionAudit(candidate: Candidate, level: Level) {
       .slice(0, 3),
   };
 }
-export function versionScore(v: {
+type SavedScore = {
   candidate: Candidate;
   job: Job;
   level: Level;
   resume_text: string;
   scored_text: string;
-}) {
+};
+export function versionScore(v: SavedScore) {
   if (v.resume_text !== v.scored_text) return null;
   return v.job.description.trim()
     ? headlineScore(v.job, v.candidate)
     : futureTalentIndex(v.candidate, v.level).total;
+}
+/** What the same saved evidence scored under Rubric 1, so a recalculated number is never a silent change. */
+export function previousRubricScore(v: SavedScore) {
+  if (v.resume_text !== v.scored_text) return null;
+  return v.job.description.trim()
+    ? (evaluate(v.job, v.candidate, 1).composite ?? 0)
+    : futureTalentIndex(v.candidate, v.level, undefined, 1).total;
 }
 export function comparisonKey(v: { job: Job; level: Level }) {
   return JSON.stringify([
