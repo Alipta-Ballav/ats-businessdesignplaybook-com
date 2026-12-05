@@ -5,12 +5,12 @@ export type FeatureCell = true | false | string;
 export type FeatureRow = { label: string; free: FeatureCell; jobHunt: FeatureCell; power: FeatureCell; soon?: boolean };
 
 export const FEATURE_ROWS: FeatureRow[] = [
-  { label: "First resume check with 8-dimension score", free: true, jobHunt: true, power: true },
+  { label: "First resume check, evidence score and file-readability check", free: true, jobHunt: true, power: true },
   { label: "All recommendations, with quotes from your resume", free: true, jobHunt: true, power: true },
   { label: "AI bullet rewrites and career interviewer", free: true, jobHunt: true, power: true },
   { label: "Save a master resume (free account)", free: true, jobHunt: true, power: true },
-  { label: "Verified rescore after edits, or a new resume", free: false, jobHunt: `${PASS_SCANS} in ${PASS_DAYS} days`, power: `${POWER_SCANS} in ${POWER_DAYS} days` },
-  { label: "Download Word (keeps your formatting) and clean ATS PDF", free: false, jobHunt: true, power: true },
+  { label: "Fresh score after edits, or another resume check", free: false, jobHunt: `${PASS_SCANS} in ${PASS_DAYS} days`, power: `${POWER_SCANS} in ${POWER_DAYS} days` },
+  { label: "Download edited Word (preserves a patchable layout) and clean ATS PDF", free: false, jobHunt: true, power: true },
   { label: "Saved role variants alongside your master", free: false, jobHunt: false, power: `Up to ${POWER_VARIANTS} variants` },
   { label: "Match against a job description", free: false, jobHunt: `${PASS_MATCHES} matches`, power: `${POWER_MATCHES} matches` },
   { label: "Your own scoring criteria", free: false, jobHunt: false, power: "Coming soon", soon: true },

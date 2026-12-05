@@ -130,7 +130,7 @@ export function ResumeFixer({ job, cand, resume }: { job: Job; cand: Candidate; 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="font-mono text-xs uppercase text-muted-foreground">
-            Fix &amp; rescore · {generic ? "generic resume score" : "job match score"}
+            Improve your bullets · {generic ? "general UX resume" : "matched to this job"}
           </p>
           <h2 className="mt-1 font-display text-2xl">Apply suggestions one by one</h2>
           <p className="mt-1 text-sm text-muted-foreground">

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PaywallModal } from "@/components/PaywallModal";
 import { supabase } from "@/integrations/supabase/client";
-import { hasPaidAccess, passEndsAt, planTerms, LAUNCH_BANNER, LAUNCH_INR, POWER_INR } from "@/lib/plans";
+import { hasPaidAccess, passEndsAt, planTerms, LAUNCH_BANNER, LAUNCH_INR, PASS_DAYS, PASS_MATCHES, PASS_SCANS, POWER_INR, POWER_MATCHES, POWER_SCANS, POWER_VARIANTS } from "@/lib/plans";
 import { passAllowance, PRO_EVENT, usePowerPass } from "@/lib/pro";
 
 export const Route = createFileRoute("/pass")({
@@ -15,13 +15,13 @@ export const Route = createFileRoute("/pass")({
       {
         name: "description",
         content:
-          `Buy or renew the ₹${LAUNCH_INR} 30-day Job Hunt Pass: 5 verified UX resume scores, rescoring and Word downloads. No auto-renewal.`,
+          `Buy or renew the ₹${LAUNCH_INR} ${PASS_DAYS}-day Job Hunt Pass: fresh resume checks after edits, job matching and Word/PDF downloads. No auto-renewal.`,
       },
       { property: "og:title", content: "Job Hunt Pass — buy or renew · FutureTalent AI" },
       {
         property: "og:description",
         content:
-          `₹${LAUNCH_INR} for 30 days and 5 verified UX resume scores. Pay by UPI or card. No auto-renewal.`,
+          `₹${LAUNCH_INR} for ${PASS_DAYS} days, ${PASS_SCANS} fresh checked scores and ${PASS_MATCHES} job matches. Pay by UPI or card. No auto-renewal.`,
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -69,7 +69,7 @@ function PassPage() {
     : left === null
       ? "No score limit on this account"
       : active.length
-        ? `${left} of ${active.reduce((n, p) => n + planTerms(p.plan).scans, 0)} verified rescores left · expires ${new Date(expiry!).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`
+        ? `${left} of ${active.reduce((n, p) => n + planTerms(p.plan).scans, 0)} fresh score credits left · expires ${new Date(expiry!).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`
         : pays.length
           ? "Your pass has expired"
           : "You don't have a pass yet";
@@ -80,14 +80,20 @@ function PassPage() {
       : "Buy pass";
   return (
     <section className="w-full py-12 space-y-6" aria-labelledby="pass-title">
-      <h1 id="pass-title" className="text-3xl font-semibold">Job Hunt Pass</h1>
+      <h1 id="pass-title" className="text-3xl font-semibold">Choose the pass for your next step</h1>
+      <p className="max-w-3xl text-sm text-muted-foreground">
+        A pass is for actions that re-read a resume or create a new file. Your first check,
+        recommendations, manual edits and AI rewrites stay free.
+      </p>
       <p className="rounded-md bg-primary/10 px-4 py-2 text-center text-sm font-semibold text-primary">
         {LAUNCH_BANNER}
       </p>
       <div className="rounded-lg border p-6 space-y-4">
         <p className="text-sm text-muted-foreground">
-          Job Hunt Pass: 30 days · 5 verified scores. Power Searcher Pass (₹{POWER_INR}): 60 days ·
-          20 verified scores. Both include Word & PDF downloads, no auto-renewal, and stack with any active pass.
+          <strong className="text-foreground">Why buy a pass?</strong> Use it to match a job post,
+          calculate a fresh score after edits, or download the revised Word/PDF. Job Hunt lasts
+          30 days with {PASS_SCANS} fresh checked scores and {PASS_MATCHES} job matches. Power Searcher lasts 60 days with{" "}
+          {POWER_SCANS} fresh checked scores, {POWER_MATCHES} job matches, and up to {POWER_VARIANTS} role variants.
         </p>
         {status && <p className="font-medium">{status}</p>}
         {signedIn === null ? (
@@ -130,7 +136,7 @@ function PassPage() {
       <PaywallModal
         open={open}
         onOpenChange={setOpen}
-        reason={`Job Hunt Pass: 5 verified scores for 30 days. Power Searcher Pass (₹${POWER_INR}): 20 scores for 60 days plus role variants.`}
+        reason={`Job Hunt: ${PASS_SCANS} fresh checked scores and ${PASS_MATCHES} job matches for 30 days. Power Searcher: ${POWER_SCANS} scores, ${POWER_MATCHES} job matches and ${POWER_VARIANTS} role variants for 60 days.`}
       />
     </section>
   );

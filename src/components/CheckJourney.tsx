@@ -3,10 +3,10 @@ import { TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export type CheckStep = "upload" | "profile" | "fix" | "rescore" | "download";
 export const CHECK_STEPS: { id: CheckStep; label: string; tag: string }[] = [
-  { id: "upload", label: "Upload", tag: "Free" },
-  { id: "profile", label: "See score", tag: "Free" },
-  { id: "fix", label: "Fix gaps", tag: "Free" },
-  { id: "rescore", label: "Rescore", tag: "Pass" },
+  { id: "upload", label: "Upload", tag: "Free first check" },
+  { id: "profile", label: "See evidence", tag: "Free" },
+  { id: "fix", label: "Improve bullets", tag: "Free" },
+  { id: "rescore", label: "Check updated score", tag: "Pass" },
   { id: "download", label: "Download", tag: "Pass" },
 ];
 

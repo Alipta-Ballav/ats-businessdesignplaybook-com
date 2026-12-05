@@ -237,7 +237,7 @@ export function CareerAgent({
               </PromptInputFooter>
             </PromptInput>
             <p className="text-[11px] text-muted-foreground">
-              Saved in your account. AI drafts; you approve. Your verified score stays unchanged
+              Saved in your account. AI drafts; you approve. Your last checked score stays unchanged
               until rescoring.
             </p>
           </div>

@@ -14,6 +14,7 @@ import { readResume } from "@/lib/evaluate.functions";
 import { evaluate } from "@/lib/scoring";
 import { ResumeInput } from "@/components/ResumeInput";
 import { CheckJourneyNavigation } from "@/components/CheckJourney";
+import { HowItWorks } from "@/components/HowItWorks";
 import { Tabs } from "@/components/ui/tabs";
 import { Card, StatusBadge } from "@/components/ui-bits";
 import { useQueryClient } from "@tanstack/react-query";
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/candidate/")({
   }),
   head: () => ({
     meta: [
-      { title: "Score your design resume — FutureTalent AI" },
+      { title: "Check your product & UX resume — FutureTalent AI" },
       {
         name: "description",
         content: "See how your resume scores for a role and exactly what to improve.",
@@ -160,20 +161,26 @@ function CandidateHome() {
       <div className="w-full space-y-3 sm:space-y-5">
         <header className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h1 className="text-2xl sm:text-3xl">Score your design resume</h1>
+            <h1 className="text-2xl sm:text-3xl">Check your resume for a product or UX role</h1>
             <span className="flex items-center gap-1.5 text-xs text-success">
               <CheckCircle2 className="h-3.5 w-3.5" />
-              Every score backed by your own words
+              Only evidence found in your resume
             </span>
           </div>
           <p className="text-sm text-muted-foreground">
-            Your craft, research and impact — evaluated across 8 design dimensions.
+            See what your resume proves, what is missing, and which bullets to improve first.
           </p>
         </header>
+        <details className="rounded-xl border bg-card">
+          <summary className="flex min-h-12 cursor-pointer items-center px-4 text-sm font-medium">
+            See how checking, improving, scoring and downloading work
+          </summary>
+          <div className="border-t p-4"><HowItWorks compact /></div>
+        </details>
         <Tabs value="upload"><CheckJourneyNavigation /></Tabs>
         <div
           role="group"
-          aria-label="Scoring mode"
+          aria-label="Choose what to check"
           className="inline-flex max-w-full gap-1 rounded-lg border bg-secondary p-1"
         >
           <Button
@@ -184,7 +191,7 @@ function CandidateHome() {
             className="text-xs sm:text-sm"
           >
             <ScanText />
-            Profile audit
+            Check my resume
           </Button>
           <Button
             size="sm"
@@ -194,7 +201,7 @@ function CandidateHome() {
             className="text-xs sm:text-sm"
           >
             <Target />
-            Match to a job
+            Check against a job post
             <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
               {!pro ? "Pass" : matchesLeft === undefined ? "…" : matchesLeft === null ? "Pass" : `${matchesLeft} left`}
             </span>
@@ -207,7 +214,7 @@ function CandidateHome() {
             <div className="space-y-0.5">
               <h2 className="text-sm font-semibold">Your resume</h2>
               <p className="text-xs text-muted-foreground">
-                Upload a PDF or Word file, or paste the text — scored across 8 design dimensions.
+                Upload a text-based PDF or Word file, or paste the full resume text.
               </p>
             </div>
             <ResumeInput value={resume} onChange={setResume} compact />
@@ -217,7 +224,7 @@ function CandidateHome() {
               <div className="space-y-0.5">
                 <h2 className="text-sm font-semibold">Target job description</h2>
                 <p className="text-xs text-muted-foreground">
-                  Paste the posting you're applying to — we compare your resume against it.
+                  Paste the full posting. We compare its requirements with verbatim evidence in your resume.
                 </p>
               </div>
               <input
@@ -241,10 +248,10 @@ function CandidateHome() {
         <div className="flex flex-col-reverse justify-between gap-3 sm:flex-row sm:items-center">
           <div className="space-y-1">
             <p className="text-xs font-medium">
-              Getting your score is always free · No credit card required
+              Free: your first check, recommendations, AI rewrites and edits
             </p>
             <p className="text-xs text-muted-foreground">
-              Edit with the recommendations for free · A pass is needed only to rescore your edits or download Word
+              Pass: new checks after the first, job-post matching, a fresh edited score and downloads
             </p>
           </div>
           <Button
@@ -260,7 +267,7 @@ function CandidateHome() {
             className="w-full shrink-0 sm:w-auto"
           >
             {busy ? <Loader2 className="animate-spin" /> : <ArrowRight />}
-            {busy ? "Reading your resume…" : "Get my free score"}
+            {busy ? "Reading your resume…" : mode === "role" ? "Check this job match · uses 1 match" : "Check my resume free"}
           </Button>
         </div>
         {busy && (

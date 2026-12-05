@@ -8,10 +8,11 @@ import { FeatureTable } from "@/components/pricing/FeatureTable";
 import { LAUNCH_BANNER, POWER_INR, POWER_DAYS, POWER_SCANS, PASS_DAYS, PASS_SCANS, LAUNCH_INR } from "@/lib/plans";
 import { CurrencyToggle, PriceTag, PriceNote } from "@/components/CurrencyToggle";
 import { RubricChangelog } from "@/components/RubricChangelog";
+import { HowItWorks } from "@/components/HowItWorks";
 
-const TITLE = "Designer ATS & Multi-Resume Workspace — FutureTalent AI";
+const TITLE = "Product & UX Resume Checker — FutureTalent AI";
 const DESC =
-  "ATS checks for UX/product designers and design leaders. Get evidence-based scores, match a job description, improve resume bullets, and manage tailored resumes with Power Searcher.";
+  "For product and UX designers: check resume evidence, see exactly what is missing, improve bullets with your own facts, match a job post, and download.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -197,16 +198,16 @@ function Landing() {
               For UX / Product Designers & Design Leaders
             </span>
             <h1 className="text-4xl leading-[1.1] md:text-5xl">
-              The ATS workspace <span className="text-gradient">for designers.</span>
+              Make your UX resume <span className="text-gradient">clearer to read and easier to defend.</span>
             </h1>
             <p className="max-w-xl text-base text-muted-foreground md:text-lg">
-              Check your design resume, match it to a job, and improve your bullets using your own facts.
-              Keep a master resume and tailored role variants with Power Searcher.
+              Upload your product or UX resume. See where your evidence is weak, improve the bullets
+              with facts you already have, then export the revision without breaking your layout.
             </p>
             <div className="flex flex-wrap items-center gap-3">
               <Button asChild size="lg" className="bg-gradient-primary shadow-glow">
                 <Link to="/check" search={{ job: undefined }}>
-                  Check my resume <ArrowRight />
+                  Check my resume free <ArrowRight />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline">
@@ -215,7 +216,7 @@ function Landing() {
             </div>
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
               <CheckCircle2 className="h-4 w-4 text-success" />
-              <span><b className="font-medium text-foreground">First audit free</b> · no signup · passes never auto-renew</span>
+              <span><b className="font-medium text-foreground">First check and edits are free</b> · no signup · paid passes never auto-renew</span>
             </p>
           </div>
           <div className="min-w-0 rounded-lg border bg-card p-6 shadow-glow" role="region" aria-label="Sample UX Resume Audit">
@@ -235,9 +236,9 @@ function Landing() {
                 </div>
               </div>
               <div className="flex-1 text-sm">
-                <p className="font-medium">Overall design score</p>
+                <p className="font-medium">Sample resume evidence score</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Weighted across 8 design dimensions for your level.
+                  What this resume demonstrates, not its chance of getting an interview.
                 </p>
               </div>
             </div>
@@ -268,15 +269,19 @@ function Landing() {
         </div>
       </section>
 
+      <section className="w-full px-4 sm:px-6 lg:px-10">
+        <HowItWorks />
+      </section>
+
       <section className="w-full px-4 sm:px-6 lg:px-10" aria-labelledby="offerings-title">
         <p className="text-sm font-medium text-primary">From your first check to your next application</p>
         <h2 id="offerings-title" className="mt-2 text-3xl">One design career. Multiple opportunities.</h2>
         <div className="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { icon: Target, title: "Check & match", tag: "First audit free", text: "An eight-dimension design score, evidence from your resume, and system-readability checks. Add a job description for a separate Role Fit score." },
-            { icon: Wand2, title: "Improve & export", tag: "AI edits free · exports with a pass", text: "Fix priority gaps with your own facts, undo edits, then verify your final score and download clean Word or PDF files with a pass." },
-            { icon: Layers, title: "Save & tailor resumes", tag: `Power Searcher · ₹${POWER_INR}`, text: "Save your master resume. Create named copies for different roles, switch between them, and keep each target job separate." },
-            { icon: BookOpen, title: "Build your career story", tag: "Designer career resources", text: "Explore design bullet examples, evidence gaps for your next seniority level, and weekly breakdowns of public design job postings." },
+            { icon: Target, title: "Check your evidence", tag: "First check free", text: "See a design-specific score, the exact lines behind it, missing evidence, and whether your file can be read cleanly." },
+            { icon: Wand2, title: "Fix with your own facts", tag: "Recommendations and edits free", text: "Improve priority bullets yourself or with AI. Every applied change uses only your original text and facts you supply." },
+            { icon: Layers, title: "Save role-specific versions", tag: `Power Searcher · ₹${POWER_INR}`, text: "Keep one master resume and named versions for different companies or design roles without overwriting the others." },
+            { icon: BookOpen, title: "Prepare for the next level", tag: "Free designer resources", text: "Use examples, next-level expectations and role breakdowns to decide what real evidence to add or discuss." },
           ].map(({ icon: Icon, title, tag, text }) => (
             <div key={title} className="border-t-2 border-primary/30 pt-5">
               <Icon className="h-6 w-6 text-primary" />
@@ -288,7 +293,7 @@ function Landing() {
         </div>
         <div className="mt-8 flex flex-wrap items-center gap-3 border-y py-4 text-sm">
           <FileText className="h-5 w-5 text-primary" />
-          <span>One master resume with an account. Multiple role variants with an active Power Searcher Pass.</span>
+          <span>Save one master resume with an account. Create up to three role variants with a Power Searcher Pass.</span>
           <Button asChild variant="link" className="px-0"><Link to="/my-resumes">My resumes <ArrowRight /></Link></Button>
         </div>
       </section>
@@ -312,11 +317,11 @@ function Landing() {
             <p className="mt-1 font-mono text-4xl">₹0</p>
             <ul className="mt-5 space-y-2 text-sm">
               {[
-                "Full 8-dimension design score",
-                "System readability and plain-text checks",
-                "Seniority level check",
-                "All recommendations + free AI rewrites",
-                "Live estimated score as you edit",
+                "Your first design-resume check and evidence score",
+                "Exact quotes behind the score plus a plain-text readability check",
+                "Priority gaps, editable recommendations and AI rewrites using your facts",
+                "One saved master resume with a free account",
+                "A live estimate while you edit",
               ].map((t) => (
                 <li key={t} className="flex gap-2">
                   <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
@@ -346,7 +351,7 @@ function Landing() {
             <p className="mt-1 text-xs font-semibold text-primary">{LAUNCH_BANNER}</p>
             <ul className="mt-5 space-y-2 text-sm">
               {[
-                `${PASS_SCANS} verified scores in ${PASS_DAYS} days (new resumes or after edits)`,
+                `${PASS_SCANS} fresh checked scores in ${PASS_DAYS} days (new resumes or after edits)`,
                 "Download ATS-clean Word (.docx) and PDF",
                 "Free live estimated score while you edit",
                 "UPI + Indian & international cards · no auto-renewal",
@@ -358,7 +363,7 @@ function Landing() {
               ))}
             </ul>
             <p className="mt-5 text-xs text-muted-foreground">
-              You'll only be asked to pay when you rescore, download or run a 2nd scan.
+              You'll only be asked to pay when you use a job match, create a fresh score after edits, run another check, or download a file.
             </p>
             <Button asChild className="mt-4 w-full bg-gradient-primary shadow-glow">
               <Link to="/pass">
@@ -380,11 +385,11 @@ function Landing() {
             </p>
             <p className="mt-1 text-xs text-muted-foreground"><PriceNote inr={POWER_INR} /></p>
             <p className="mt-1 text-xs font-semibold text-primary">
-              {POWER_SCANS} verified scores · {POWER_DAYS} days · no auto-renewal
+              {POWER_SCANS} fresh checked scores · {POWER_DAYS} days · no auto-renewal
             </p>
             <ul className="mt-5 space-y-2 text-sm">
               {[
-                `${POWER_SCANS} verified scores in ${POWER_DAYS} days (new resumes or after edits)`,
+                `${POWER_SCANS} fresh checked scores in ${POWER_DAYS} days (new resumes or after edits)`,
                 "Master resume + named role variants",
                 "Tailor and rescore for many job posts",
                 "Download ATS-clean Word (.docx) and PDF",
@@ -418,8 +423,8 @@ function Landing() {
       </section>
 
       <section className="w-full px-4 sm:px-6 lg:px-10">
-        <p className="text-sm font-medium text-primary">Why standard ATS fails designers</p>
-        <h2 className="mt-2 max-w-2xl text-3xl">Two things no keyword scanner does</h2>
+        <p className="text-sm font-medium text-primary">What a keyword check misses</p>
+        <h2 className="mt-2 max-w-2xl text-3xl">Design resumes need evidence, not more keywords</h2>
         <div className="mt-10 grid gap-5 md:grid-cols-2">
           {pillars.map(({ icon: I, t, d }) => (
             <div

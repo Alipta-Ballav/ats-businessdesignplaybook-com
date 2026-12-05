@@ -29,8 +29,9 @@ function Page() {
     <LegalPage title="Privacy Policy" updated="23 November 2026">
       <h2>Our pledge to designers</h2>
       <p>
-        Your resume often holds confidential client and NDA work. We treat it that way. We never
-        sell or share it, and it is never used to train AI models.
+        Your resume may contain confidential client or NDA work. Upload only content you are
+        authorised to use. We do not sell it or use it to train models; the configured AI provider
+        processes it only to produce your check.
       </p>
       <h2>What we collect</h2>
       <ul>
@@ -44,17 +45,18 @@ function Page() {
       </ul>
       <h2>How your resume is used</h2>
       <p>
-        To score it, the text is sent once to an AI model that only extracts quotes from it. The
-        final score is calculated by fixed rules on our side.{" "}
+        To check it, the text is sent through our AI gateway. The AI returns verbatim resume quotes
+        and evidence-depth labels; fixed rules calculate the final score.{" "}
       </p>
       <p>
-        Every AI request is sent through OpenAI's enterprise API with storage turned off (zero data
-        retention). Your text is processed only in memory to return the answer. It is never saved by
-        OpenAI, never kept as chat history, never shared, and never used to train AI models.
+        The gateway request is configured not to store a chat history or use your text for model
+        training. The text still has to be processed by the configured AI provider to produce the
+        result, so do not upload material you are not authorised to share.
       </p>
       <p>
-        If you check a resume without an account, we do not save its text. If you are signed in, it
-        is saved only when you choose to save a version, and you can delete it any time.
+        If you check a resume without an account, the report stays in that browser tab and expires.
+        If you are signed in, the check is saved in your private resume history; saved resume
+        versions are separate copies you choose to create. You can delete saved checks and versions.
       </p>
       <h2>Visitor analytics</h2>
       <p>

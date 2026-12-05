@@ -8,7 +8,7 @@ export function PrivacySeal() {
     <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
       <span className="inline-flex items-center gap-1">
         <Lock className="h-3.5 w-3.5 text-success" />
-        NDA-safe: never shared or used to train AI
+        Never sold or used to train AI
       </span>
       <span className="inline-flex items-center gap-1">
         <ShieldCheck className="h-3.5 w-3.5 text-success" />
@@ -51,13 +51,13 @@ const PILLARS = [
     icon: Lock,
     fear: "“Is my NDA work safe?”",
     title: "Designer Privacy Pledge",
-    body: "Your resume is never sold, shared or used to train AI models. Delete your saved data any time.",
+    body: "Your resume is sent through the configured AI gateway only to extract resume evidence. It is not sold or used to train AI; delete saved data any time.",
   },
   {
     icon: GraduationCap,
     fear: "“Who wrote this rubric?”",
-    title: "Built by design educators",
-    body: "Created by Design Shots, makers of the Business Design Playbook, from real Lead, Staff and Director hiring criteria.",
+    title: "Built for design evidence",
+    body: "Created by Design Shots for product and UX work, using public design career frameworks and an explicitly published, product-specific rubric.",
   },
   {
     icon: Quote,
@@ -69,13 +69,13 @@ const PILLARS = [
     icon: Cpu,
     fear: "“Which AI reads my resume?”",
     title: "OpenAI GPT-6 reasoning model",
-    body: "A top-tier reasoning model only finds quotes in your resume. Processed ephemerally via enterprise API with zero data retention. Your text is never stored by OpenAI, never shared, and never used to train AI models. Your score comes from a fixed, published formula.",
+    body: "The AI finds exact resume quotes and rates the depth of that evidence. Fixed rules calculate the score. Text is processed through the configured AI gateway; do not upload information you are not authorised to share.",
   },
   {
     icon: BadgeCheck,
     fear: "“Is this a subscription trap?”",
     title: "Zero-trap payment",
-    body: `First scan free. ₹${LAUNCH_INR} once for 30 days. No card saved, no auto-renewal, clear refunds.`,
+    body: `First check and edits are free. ₹${LAUNCH_INR} unlocks 30 days of fresh checks and downloads. No auto-renewal, clear limits and clear refunds.`,
   },
 ];
 

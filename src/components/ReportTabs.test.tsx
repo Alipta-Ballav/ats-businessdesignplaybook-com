@@ -9,7 +9,7 @@ afterEach(cleanup);
 
 it("prevents moving beyond Upload until a report exists", () => {
   render(<Tabs value="upload"><CheckJourneyNavigation /></Tabs>);
-  for (const name of ["See score", "Fix gaps", "Rescore", "Download"]) {
+  for (const name of ["See evidence", "Improve bullets", "Check updated score", "Download"]) {
     expect(screen.getByRole("tab", { name: new RegExp(name) })).toBeDisabled();
   }
   expect(screen.getByRole("tab", { name: /Upload/ })).toBeEnabled();
@@ -20,16 +20,16 @@ it("retains proposals and applied text across all five journey steps", () => {
     { id: "profile", label: "Score", content: <p>Score</p> },
     { id: "fix", label: "Fix", content: <Draft /> },
   ]} />);
-  fireEvent.mouseDown(screen.getByRole("tab", { name: /Fix gaps/ }), { button: 0, ctrlKey: false });
+  fireEvent.mouseDown(screen.getByRole("tab", { name: /Improve bullets/ }), { button: 0, ctrlKey: false });
   fireEvent.change(screen.getByRole("textbox", { name: "Proposal" }), { target: { value: "Led eight customer interviews" } });
-  for (const name of ["Rescore", "Download", "Upload", "See score", "Fix gaps"]) {
+  for (const name of ["Check updated score", "Download", "Upload", "See evidence", "Improve bullets"]) {
     fireEvent.mouseDown(screen.getByRole("tab", { name: new RegExp(name) }), { button: 0, ctrlKey: false });
   }
   expect(screen.getByRole("textbox", { name: "Proposal" })).toHaveValue("Led eight customer interviews");
   expect(screen.getByLabelText("Applied resume")).toHaveTextContent("Original bullet");
   fireEvent.click(screen.getByRole("button", { name: /^Apply$/ }));
   fireEvent.mouseDown(screen.getByRole("tab", { name: /Download/ }), { button: 0, ctrlKey: false });
-  fireEvent.mouseDown(screen.getByRole("tab", { name: /Fix gaps/ }), { button: 0, ctrlKey: false });
+  fireEvent.mouseDown(screen.getByRole("tab", { name: /Improve bullets/ }), { button: 0, ctrlKey: false });
   expect(screen.getByLabelText("Applied resume")).toHaveTextContent("Led eight customer interviews");
 });
 

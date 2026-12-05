@@ -57,9 +57,9 @@ export function FtiReport({
       <Card className="overflow-hidden p-0">
         <div className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
           <div className="max-w-xl space-y-1.5">
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Future Talent Index</p>
-            <h2 className="font-display text-xl font-semibold tracking-tight">Your 8-dimension evidence profile</h2>
-            <p className="text-sm text-muted-foreground">Scores reflect resume evidence, not a hiring prediction.</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Full resume evidence report</p>
+            <h2 className="font-display text-xl font-semibold tracking-tight">What your resume shows — and what it does not yet show</h2>
+            <p className="text-sm text-muted-foreground">Each score is tied to evidence written in your resume. It cannot judge your full ability, portfolio or hiring chances.</p>
           </div>
           <ScoreRing value={total} label="FTI score" tone="ink" />
         </div>
@@ -106,11 +106,11 @@ export function FtiReport({
         </details>
         <section aria-label="Next step" className="flex flex-wrap items-center justify-between gap-3 border-t p-4 sm:px-5">
           <div>
-            <h3 className="text-sm font-semibold">{weak.length ? `${weak.length} dimension${weak.length === 1 ? "" : "s"} need attention` : "No priority dimension gaps"}</h3>
-            <p className="mt-0.5 text-xs text-muted-foreground">{verified} of 8 dimensions have quoted resume evidence.</p>
+            <h3 className="text-sm font-semibold">{weak.length ? `${weak.length} area${weak.length === 1 ? "" : "s"} have weak or missing evidence` : "No priority evidence gaps"}</h3>
+            <p className="mt-0.5 text-xs text-muted-foreground">{verified} of 8 areas have a verbatim line from your resume.</p>
           </div>
           <Button size="sm" className="max-w-full whitespace-normal" onClick={onFix ?? navigateQueue}>
-            {fixLabel ?? (weak.length ? "Review gaps in Priority queue" : "Review Priority queue")}<ArrowRight className="shrink-0" />
+            {fixLabel ?? (weak.length ? "Open the fix plan" : "Open the optional polish list")}<ArrowRight className="shrink-0" />
           </Button>
         </section>
       </Card>

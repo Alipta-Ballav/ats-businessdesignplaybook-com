@@ -14,14 +14,14 @@ export function QuickVerdict({ c, risks }: { c: Pick<Candidate, "competencies"> 
     .sort((a, b) => b.weight * (GAP_BELOW - b.score) - a.weight * (GAP_BELOW - a.score))
     .slice(0, 3);
   const verdict = gaps.length === 0
-    ? "Strong evidence across all 8 dimensions. Polish is optional."
-    : `${gaps.length === 3 ? "Fix these 3 gaps first" : `Fix ${gaps.length === 1 ? "this gap" : "these gaps"} first`} — they hold your score back the most.`;
+    ? "Your resume contains strong evidence across all eight areas. Only optional polish remains."
+    : `${gaps.length === 3 ? "Start with these 3 evidence gaps" : `Start with ${gaps.length === 1 ? "this evidence gap" : "these evidence gaps"}`} — you can act on them for free.`;
   return (
     <Card className="grid gap-6 p-6 md:grid-cols-[auto_minmax(0,1fr)] md:items-center">
       <div className="text-center md:border-r md:pr-8">
-        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Your score</p>
+        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Resume evidence score</p>
         <p className="font-mono text-6xl font-semibold tabular-nums">{Math.round(total)}</p>
-        <p className="text-xs text-muted-foreground">out of 100 · free check</p>
+        <p className="text-xs text-muted-foreground">How clearly your resume demonstrates design evidence · not an employer score</p>
       </div>
       <div className="min-w-0 space-y-4">
         <p className="text-lg font-medium">{verdict}</p>
@@ -40,10 +40,10 @@ export function QuickVerdict({ c, risks }: { c: Pick<Candidate, "competencies"> 
           </ol>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          <Button onClick={go}>{gaps.length ? "Fix my top gaps" : "Polish my resume"} <ArrowRight /></Button>
+          <Button onClick={go}>{gaps.length ? "Review how to fix these gaps" : "Review optional polish"} <ArrowRight /></Button>
           <span className={`flex items-center gap-1.5 text-xs ${risks ? "text-warning" : "text-success"}`}>
             {risks ? <AlertTriangle className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
-            {risks ? `Readability: ${risks} issue${risks > 1 ? "s" : ""} for hiring software` : "Readability: hiring software can read it"}
+            {risks ? `File readability: ${risks} issue${risks > 1 ? "s" : ""} to fix` : "File readability: text can be extracted cleanly"}
           </span>
         </div>
       </div>

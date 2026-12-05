@@ -162,7 +162,7 @@ function MyResumes() {
               <div className="min-w-0 flex-1 basis-48">
                 <h2 className="break-words text-2xl">{current.name}</h2>
                 <p className="mt-1 text-xs text-muted-foreground">{current.level} · {current.job.description.trim() ? current.job.title : "Generic design rubric"}</p>
-                <p className="mt-2 text-sm text-muted-foreground">{currentScore === null ? "Draft · not rescored" : <><span className="font-mono font-semibold text-foreground">{currentScore} / 100</span> · Verified score</>}</p>
+                <p className="mt-2 text-sm text-muted-foreground">{currentScore === null ? "Draft · not checked after edits" : <><span className="font-mono font-semibold text-foreground">{currentScore} / 100</span> · Checked score for this saved version</>}</p>
                 {currentScore !== null && previousScore !== null && previousScore !== currentScore && <p className="mt-1 text-xs text-muted-foreground" aria-live="polite">Rubric 2 recalculation · this saved evidence scored {previousScore} under Rubric 1. See “What changed” in the Target role tab.</p>}
               </div>
               <div className="flex flex-wrap gap-2">

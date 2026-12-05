@@ -92,7 +92,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
   const renewalPlan = power ? "power_60" : "job_hunt_30";
   const renewalTerms = planTerms(renewalPlan);
   const renewalPrice = power ? PLANS.find((plan) => plan.id === renewalPlan)?.inr : undefined;
-  const renewalOffer = `${power ? "Power Searcher" : "Job Hunt"} Pass${renewalPrice === undefined ? "" : ` · ₹${renewalPrice}`} · ${renewalTerms.scans} verified scores for ${renewalTerms.days} days`;
+  const renewalOffer = `${power ? "Power Searcher" : "Job Hunt"} Pass${renewalPrice === undefined ? "" : ` · ₹${renewalPrice}`} · ${renewalTerms.scans} fresh checked scores for ${renewalTerms.days} days`;
   const liveLeft = usePassAllowance();
   // Uncapped (null) and still-loading both hide the count; never flash 0 on refresh.
   const passLeft = liveLeft === undefined ? null : liveLeft;
@@ -473,7 +473,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
       <Card className={`space-y-3 p-5 ${stale ? "border-2 border-primary/40 bg-primary/5" : ""}`}>
         <div>
           <h3 className="text-base font-semibold">
-            {stale ? "Finished editing? Lock in your new score." : "Your score is up to date"}
+            {stale ? "Want an official score for this edited version?" : "This version matches the last check"}
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
             {stale ? (
@@ -483,13 +483,13 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
                 {estimate - base} from {base})
               </>
             ) : (
-              "Apply changes in Fix gaps, then return here to verify your score."
+              "Apply a change in Improve bullets, then return here to calculate a fresh score."
             )}
           </p>
         </div>
         {lastResult && (
           <div role="status" className="rounded-lg border border-primary/40 bg-background p-4 text-center">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Verified score</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Fresh checked score</p>
             <p className="mt-1 font-display text-4xl font-semibold tabular-nums">
               {lastResult.from} <span className="text-muted-foreground">→</span> {lastResult.to}
               <span className={`ml-2 text-base ${lastResult.to - lastResult.from >= 0 ? "text-primary" : "text-destructive"}`}>
@@ -498,9 +498,9 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
               </span>
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {lastResult.fixes} change{lastResult.fixes === 1 ? "" : "s"} checked by AI
-              {passLeft !== null ? ` · ${passLeft} verified rescore${passLeft === 1 ? "" : "s"} left in your pass` : ""}
-              {" "}· See score now shows this verified result
+              {lastResult.fixes} change{lastResult.fixes === 1 ? "" : "s"} checked
+              {passLeft !== null ? ` · ${passLeft} fresh score${passLeft === 1 ? "" : "s"} left in your pass` : ""}
+              {" "}· The report now shows this checked result
             </p>
             {lastResult.dims.length > 0 && (
               <ul className="mt-3 space-y-1 text-left text-xs" aria-label="Dimensions that changed">
@@ -526,18 +526,18 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
           <Sparkles />
           {!pro && <Lock />}
           {busy === "score"
-            ? "Rescoring…"
+            ? "Reading the edited resume…"
             : pro
               ? passLeft === null
-                ? "Verify final score"
+                ? "Calculate fresh score"
                 : passLeft === 0
-                  ? "Verify final score · 0 rescores left"
-                  : `Verify final score · uses 1 of ${passLeft} left`
-              : `Verify final score · ${PAID_HINT.rescore}`}
+                  ? "Calculate fresh score · 0 left"
+                  : `Calculate fresh score · uses 1 of ${passLeft} left`
+              : `Calculate fresh score · ${PAID_HINT.rescore}`}
         </Button>
         {pro && passLeft === 0 && (
           <p className="mt-2 text-center text-xs text-muted-foreground">
-            No verified rescores left.{" "}
+            No fresh-score credits left.{" "}
             <a
               href="/pass"
               target="_blank"
@@ -982,7 +982,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
       </details>
 
       {!journey && rescorePanel}
-      {journey && <Button className="w-full" onClick={() => journey.navigate("rescore")}><Sparkles />Next: rescore · Pass</Button>}
+      {journey && <Button className="w-full" onClick={() => journey.navigate("rescore")}><Sparkles />Next: check my updated score · Pass</Button>}
     </div>
   );
 
@@ -990,21 +990,21 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
   const lastApplied = justDone ? fixes.find((f) => f.id === justDone) : fixes.at(-1);
   const statusBar = (
     <div role="status" aria-live="polite" className="grid grid-cols-2 gap-3 rounded-lg border bg-card p-3 text-xs sm:grid-cols-4">
-      <p className="min-w-0"><span className="block text-[10px] uppercase tracking-wider text-muted-foreground">In your resume</span><b className="text-sm tabular-nums text-success">{fixes.length} applied</b>{lastApplied && <span className="block truncate text-muted-foreground" title={lastApplied.title}>Last: {lastApplied.title}</span>}</p>
+      <p className="min-w-0"><span className="block text-[10px] uppercase tracking-wider text-muted-foreground">Applied changes</span><b className="text-sm tabular-nums text-success">{fixes.length} in this draft</b>{lastApplied && <span className="block truncate text-muted-foreground" title={lastApplied.title}>Last: {lastApplied.title}</span>}</p>
       <p className="min-w-0"><span className="block text-[10px] uppercase tracking-wider text-muted-foreground">Working on</span>{active ? <><b className="block truncate text-sm" title={active.title}>{active.title}</b><span className={proposal.trim() ? "text-warning" : "text-muted-foreground"}>{proposal.trim() ? "Draft ready · not applied yet" : "No draft yet"}</span></> : <b className="text-sm">Nothing open</b>}</p>
       <p className="min-w-0"><span className="block text-[10px] uppercase tracking-wider text-muted-foreground">Left to review</span><b className="text-sm tabular-nums">{open.length}</b><span className="block text-muted-foreground">{counts.critical} critical · {counts.impact} high · {counts.polish} polish</span></p>
-      <p className="min-w-0"><span className="block text-[10px] uppercase tracking-wider text-muted-foreground">Score</span><b className="text-sm tabular-nums">{stale ? `~${estimate} estimated` : `${official.score} verified`}</b><span className="block text-muted-foreground">{stale ? `Last verified ${official.score} · rescore to confirm` : "Matches your resume"}</span></p>
+      <p className="min-w-0"><span className="block text-[10px] uppercase tracking-wider text-muted-foreground">Current score</span><b className="text-sm tabular-nums">{stale ? `~${estimate} estimate` : `${official.score} checked`}</b><span className="block text-muted-foreground">{stale ? `Last checked ${official.score} · use a pass for a fresh score` : "Matches the uploaded resume"}</span></p>
     </div>
   );
   const downloadPanel = <>
       <div className="rounded-lg border bg-card p-3">
-        <p className="text-sm font-semibold">Download your resume</p>
+        <p className="text-sm font-semibold">Choose the file you want</p>
         <p className="text-[11px] text-muted-foreground">
-          {stale ? "Includes your applied changes · score not verified yet" : "Includes your applied changes"}
+          {stale ? "Downloads include your applied changes, but the score still needs a fresh pass check." : "Downloads include the applied changes in this draft."}
         </p>
         <ul className="mt-2 divide-y text-xs">
           <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-2">
-            <span className="min-w-0"><b className="block">Word (.docx)</b><span className="text-muted-foreground">Your uploaded layout, with changes swapped in. Best for further editing.</span></span>
+            <span className="min-w-0"><b className="block">Word (.docx)</b><span className="text-muted-foreground">Keeps a patchable uploaded Word layout. Best when you want to preserve the design and continue editing.</span></span>
             <Button size="sm" className="shrink-0" onClick={word}>{pro ? <FileText /> : <Lock />}Word</Button>
           </li>
           {cleanWordFallback && (
@@ -1016,7 +1016,7 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
             </li>
           )}
           <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-2">
-            <span className="min-w-0"><b className="block">Clean ATS PDF</b><span className="text-muted-foreground">Simple text-first layout that hiring software reads reliably.</span></span>
+            <span className="min-w-0"><b className="block">Clean ATS PDF</b><span className="text-muted-foreground">Rebuilt as a simple, selectable-text A4 resume. Best for consistent text extraction; it does not preserve your original design.</span></span>
             <Button size="sm" className="shrink-0" onClick={pdf}>{pro ? <FileText /> : <Lock />}PDF</Button>
           </li>
         </ul>
@@ -1044,25 +1044,25 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
     <section className="space-y-4">
       {!onBackToList && !compact && <div>
         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-          Live editor · {job.description.trim() ? "job match score" : "generic resume score"}
+          Improve your resume · {job.description.trim() ? "for this job post" : "general product/UX evidence"}
         </p>
         <h2 className="font-display text-2xl font-semibold tracking-tight">
-          Fix the biggest gaps first
+          Improve the weakest evidence first
         </h2>
         <p className="text-sm text-muted-foreground">
-          Work through the priority queue on the left — each fix is spotlighted in your resume on the right. Undo any step.
+          Draft a recommendation, add only facts you know are true, then choose Apply. The preview changes only after you apply, and every step can be undone.
         </p>
       </div>}
       {toolbar}
       {!compact && <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
-        <p className="text-sm font-medium">{job.description.trim() ? "Role Fit score" : "Future Talent Index"}</p>
-        <p className="font-mono text-xl">{official.score}<span className="text-xs text-muted-foreground"> / 100 · {stale ? "last verified · draft changed" : "verified resume"}</span></p>
+        <p className="text-sm font-medium">{job.description.trim() ? "Job-post match" : "Resume evidence check"}</p>
+        <p className="font-mono text-xl">{official.score}<span className="text-xs text-muted-foreground"> / 100 · {stale ? "last checked · draft changed" : "checked resume"}</span></p>
       </div>}
       {(!journey || journey.step === "fix") && statusBar}
       {journey && (journey.step === "rescore" || journey.step === "download") ? (
         <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
           <div className="min-w-0 space-y-4">
-            <h2 className="text-lg font-semibold">{journey.step === "rescore" ? "Verify your updated resume score" : "Download your updated resume"}</h2>
+            <h2 className="text-lg font-semibold">{journey.step === "rescore" ? "Calculate a fresh score for this edited version" : "Download this edited version"}</h2>
             {journey.step === "rescore" ? <>{rescorePanel}<Button variant="outline" className="w-full" onClick={() => journey.navigate("download")}><FileText />Next: download · Pass</Button></> : downloadPanel}
             <Button variant="ghost" onClick={() => journey.navigate("fix")}>Back to fix gaps</Button>
           </div>

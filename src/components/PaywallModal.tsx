@@ -136,12 +136,16 @@ export function PaywallModal({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Lock className="h-4 w-4" />
-            Unlock your UX resume
+            Choose what to unlock
           </DialogTitle>
           <DialogDescription>{reason}</DialogDescription>
         </DialogHeader>
         <p className="rounded-md bg-primary/10 px-3 py-2 text-center text-xs font-semibold text-primary">
           {LAUNCH_BANNER}
+        </p>
+        <p className="text-center text-xs text-muted-foreground">
+          Your first check, recommendations and edits remain free. A pass is used for new checks,
+          job-post matching, fresh scores after edits, saved role variants, or downloads.
         </p>
         <div className="flex justify-center"><CurrencyToggle /></div>
         <div className="grid gap-4 md:grid-cols-2">

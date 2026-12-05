@@ -26,6 +26,7 @@ import { usePro, usePassAllowance, notifyProChanged } from "@/lib/pro";
 import { PASS_MATCHES, POWER_MATCHES, LAUNCH_INR } from "@/lib/plans";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle2, Loader2, ScanText, Target } from "lucide-react";
+import { HowItWorks } from "@/components/HowItWorks";
 
 export const Route = createFileRoute("/check")({
   validateSearch: (s: Record<string, unknown>): { job?: string | undefined } => ({
@@ -33,13 +34,13 @@ export const Route = createFileRoute("/check")({
   }),
   head: () => ({
     meta: [
-      { title: "Free resume score check — FutureTalent AI" },
+      { title: "Free product & UX resume evidence check — FutureTalent AI" },
       {
         name: "description",
         content:
-          `Upload a PDF or Word design resume for your free evidence-based ATS score. Continue with a ₹${LAUNCH_INR}, 30-day Job Hunt Pass.`,
+          `Check a product or UX resume for missing evidence, file readability and concrete ways to improve. First check and edits are free; passes start at ₹${LAUNCH_INR}.`,
       },
-      { property: "og:title", content: "Free resume score check — FutureTalent AI" },
+      { property: "og:title", content: "Free product & UX resume evidence check — FutureTalent AI" },
       {
         property: "og:description",
         content: "See your fit score and what to fix — no account required.",
@@ -125,7 +126,7 @@ function CheckPage() {
   const discardPending = () => { clearGuestScan(); setPending(null); };
 
   const run = async () => {
-    // Getting a score is always free; the pass gates only AI rescoring and Word export.
+    // The first check and edits are free; paid actions are enforced by the server.
     setBusy(true);
     try {
       const prof = mode === "profile";
@@ -205,7 +206,7 @@ function CheckPage() {
               <details className="group rounded-xl border bg-card">
                 <summary className="flex min-h-12 cursor-pointer items-center px-5 text-sm font-medium">See the full 8-dimension breakdown</summary>
                 <div className="space-y-6 border-t p-5">
-                  <FtiReport c={current} jobText={result.jobDescription} fixLabel="Next: fix these gaps" />
+                  <FtiReport c={current} jobText={result.jobDescription} fixLabel="Next: improve these evidence gaps" />
                   {roleMode && <details className="border-t pt-3">
                     <summary className="flex min-h-10 cursor-pointer items-center text-sm font-medium">Role fit evidence</summary>
                     <ScoreHeader job={job} c={cand} />
@@ -249,22 +250,31 @@ function CheckPage() {
       )}
       <header className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-2xl sm:text-3xl">Score your design resume</h1>
+          <h1 className="text-2xl sm:text-3xl">Check your resume for a product or UX role</h1>
           <span className="flex items-center gap-1.5 text-xs text-success">
             <CheckCircle2 className="h-3.5 w-3.5" />
-            Every score backed by your own words
+            Only evidence found in your resume
           </span>
         </div>
         <p className="text-sm text-muted-foreground">
-          Your craft, research and impact — evaluated across 8 design dimensions.
+          Get a private evidence check, the biggest gaps to fix, and editable bullets based on your real experience.
         </p>
       </header>
+
+      <details className="rounded-xl border bg-card">
+        <summary className="flex min-h-12 cursor-pointer items-center px-4 text-sm font-medium">
+          New here? See how the check, edits, pass and downloads work
+        </summary>
+        <div className="border-t p-4">
+          <HowItWorks compact />
+        </div>
+      </details>
 
       <Tabs value="upload"><CheckJourneyNavigation /></Tabs>
 
       <div
         role="group"
-        aria-label="Scoring mode"
+        aria-label="Choose what to check"
         className="inline-flex max-w-full gap-1 rounded-lg border bg-secondary p-1"
       >
         <Button
@@ -275,7 +285,7 @@ function CheckPage() {
           className="text-xs sm:text-sm"
         >
           <ScanText />
-          Profile audit
+          Check my resume
         </Button>
         <Button
           size="sm"
@@ -285,7 +295,7 @@ function CheckPage() {
           className="text-xs sm:text-sm"
         >
           <Target />
-          Match to a job
+          Check against a job post
           <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
             {!pro ? "Pass" : matchesLeft === undefined ? "…" : matchesLeft === null ? "Pass" : `${matchesLeft} left`}
           </span>
@@ -299,7 +309,7 @@ function CheckPage() {
           <div className="space-y-0.5">
             <h2 className="text-sm font-semibold">Your resume</h2>
             <p className="text-xs text-muted-foreground">
-              Upload a PDF or Word file, or paste the text — scored across 8 design dimensions.
+              Upload a text-based PDF or Word file, or paste the full text. The check is free and does not need an account.
             </p>
           </div>
           <ResumeInput value={resume} onChange={setResume} compact />
@@ -309,7 +319,7 @@ function CheckPage() {
             <div className="space-y-0.5">
               <h2 className="text-sm font-semibold">Target job description</h2>
               <p className="text-xs text-muted-foreground">
-                Paste the posting you're applying to — we compare your resume against it.
+                Paste the full posting. We compare its requirements with the evidence in your resume and show covered or missing requirements.
               </p>
             </div>
             <input
@@ -333,10 +343,10 @@ function CheckPage() {
       <div className="flex flex-col-reverse justify-between gap-3 sm:flex-row sm:items-center">
         <div className="space-y-1">
           <p className="text-xs font-medium">
-            Getting your score is always free · No credit card required
+            Free: first resume check, all recommendations, manual/AI edits and a live estimate
           </p>
           <p className="text-xs text-muted-foreground">
-            Edit with the recommendations for free · A pass is needed only to rescore your edits or download Word
+            Pass: job-post matching, a fresh score after edits, and Word/PDF downloads
           </p>
         </div>
         <Button
@@ -346,18 +356,18 @@ function CheckPage() {
           className="w-full shrink-0 sm:w-auto"
         >
           {busy ? <Loader2 className="animate-spin" /> : <ArrowRight />}
-          {busy ? "Reading your resume…" : mode === "role" ? "Match to this job · uses 1 job match" : "Get my free score"}
+          {busy ? "Reading your resume and finding evidence…" : mode === "role" ? "Check this job match · uses 1 match" : "Check my resume free"}
         </Button>
       </div>
       {busy && (
         <p role="status" className="text-xs text-muted-foreground">
-          Checking your evidence. This usually takes about 30 seconds.
+          Reading your text, checking for verbatim evidence and calculating the report. This usually takes about 30 seconds.
         </p>
       )}
       <PaywallModal
         open={matchWall}
         onOpenChange={setMatchWall}
-        reason={`Matching your resume to a job description is part of a pass: ${PASS_MATCHES} job matches with the Job Hunt Pass, ${POWER_MATCHES} with the Power Searcher Pass. Your free profile audit stays free.`}
+        reason={`Job-post matching is paid: it includes ${PASS_MATCHES} job matches with the Job Hunt Pass or ${POWER_MATCHES} with the Power Searcher Pass. Your first resume check and all edits remain free.`}
       />
     </div>
   );

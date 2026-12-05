@@ -199,7 +199,7 @@ export function ResumeInput({
                 <Button variant="ghost" size="sm" onClick={() => picker.current?.click()}>
                   Choose a file or drop it here
                 </Button>
-                <p className="text-xs text-muted-foreground">PDF, Word (.docx) or text</p>
+                <p className="text-xs text-muted-foreground">Text-based PDF, Word (.docx) or plain text · image-only scans cannot be read</p>
               </>
             )}
           </div>
