@@ -15,13 +15,13 @@ export const Route = createFileRoute("/pass")({
       {
         name: "description",
         content:
-          "Buy or renew the ₹99 30-day Job Hunt Pass: 5 verified UX resume scores, rescoring and Word downloads. No auto-renewal.",
+          `Buy or renew the ₹${LAUNCH_INR} 30-day Job Hunt Pass: 5 verified UX resume scores, rescoring and Word downloads. No auto-renewal.`,
       },
       { property: "og:title", content: "Job Hunt Pass — buy or renew · FutureTalent AI" },
       {
         property: "og:description",
         content:
-          "₹99 for 30 days and 5 verified UX resume scores. Pay by UPI or card. No auto-renewal.",
+          `₹${LAUNCH_INR} for 30 days and 5 verified UX resume scores. Pay by UPI or card. No auto-renewal.`,
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

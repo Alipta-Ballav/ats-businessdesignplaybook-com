@@ -5,15 +5,17 @@ export const checkoutReady = true;
 export const PASS_DAYS = 30;
 export const PASS_SCANS = 5;
 export const PASS_DURATION_MS = PASS_DAYS * 24 * 60 * 60 * 1000;
-/** Launch offer: the first LAUNCH_SPOTS completed passes cost LAUNCH_INR, later ones REGULAR_INR. */
-export const LAUNCH_INR = 99;
-export const REGULAR_INR = 149;
+/** Fixed catalog price; legacy aliases keep existing display consumers compatible. */
+export const LAUNCH_INR = 49;
+export const REGULAR_INR = LAUNCH_INR;
 export const LAUNCH_SPOTS = 50;
-export const LAUNCH_BANNER = `Launch offer: ₹${LAUNCH_INR} for the first ${LAUNCH_SPOTS} users (then ₹${REGULAR_INR})`;
-export function passPriceInr(completedPasses: number) {
-  return completedPasses < LAUNCH_SPOTS ? LAUNCH_INR : REGULAR_INR;
+export const LAUNCH_BANNER = `₹${LAUNCH_INR} one-time · ${PASS_DAYS} days · no auto-renewal`;
+export function passPriceInr(_completedPasses: number) {
+  return LAUNCH_INR;
 }
-export const POWER_INR = 299;
+export const POWER_INR = 199;
+export const PASS_USD = 1;
+export const POWER_USD = 2;
 export const POWER_DAYS = 60;
 export const POWER_SCANS = 20;
 export const POWER_VARIANTS = 3;
@@ -47,8 +49,8 @@ export const PLANS: {
     id: "job_hunt_30",
     name: "30-Day Job Hunt Pass",
     days: PASS_DAYS,
-    inr: 99,
-    usd: 1.19,
+    inr: LAUNCH_INR,
+    usd: PASS_USD,
     blurb: "5 scans + all features for 30 days from payment. No auto-renewal.",
     best: true,
     perks: [
@@ -62,7 +64,7 @@ export const PLANS: {
     name: "60-Day Power Searcher Pass",
     days: POWER_DAYS,
     inr: POWER_INR,
-    usd: 3.59,
+    usd: POWER_USD,
     blurb: "20 scans + all features for 60 days. For tailoring to many roles. No auto-renewal.",
     perks: [
       "20 verified scores in 60 days (new resumes or rescores)",
@@ -98,13 +100,13 @@ export function hasPaidAccess(payment: AccessPayment, now = Date.now()): boolean
   if (payment.status !== "completed") return false;
   if (payment.plan === "single" && payment.amount === 4900) return true;
   if (payment.plan === "power_60") {
-    if (payment.amount !== POWER_INR * 100 || !payment.paid_at) return false;
+    if (![POWER_INR * 100, 29900].includes(payment.amount) || !payment.paid_at) return false;
     const at = Date.parse(payment.paid_at);
     return Number.isFinite(at) && now >= at && now < passEndsAt(payment);
   }
   if (
     payment.plan !== "job_hunt_30" ||
-    (payment.amount !== LAUNCH_INR * 100 && payment.amount !== REGULAR_INR * 100) ||
+    ![LAUNCH_INR * 100, 9900, 14900].includes(payment.amount) ||
     !payment.paid_at
   )
     return false;

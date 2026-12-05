@@ -99,6 +99,13 @@
       "when": 1796408741013,
       "tag": "0013_cap_power_resume_variants",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796468245573,
+      "tag": "0014_support_repriced_power_pass",
+      "breakpoints": true
     }
   ]
 }

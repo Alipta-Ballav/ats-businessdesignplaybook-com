@@ -30,3 +30,10 @@ describe("Multi-resume workspace gating", () => {
   it("grants access with an active ₹299 pass", () =>
     expect(hasPowerAccess([{ plan: "power_60", amount: 29900, status: "completed", paid_at: paid }], t)).toBe(true));
 });
+
+it("₹199 Power unlocks exactly three variants beside the master", () => {
+  const power = hasPowerAccess([{ plan: "power_60", amount: 19900, status: "completed", paid_at: paid }], t);
+  expect(power).toBe(true);
+  expect(canCreateVariant(power, 3)).toBe(true);
+  expect(canCreateVariant(power, 4)).toBe(false);
+});

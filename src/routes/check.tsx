@@ -23,7 +23,7 @@ import { BusinessPlaybook } from "@/components/BusinessPlaybook";
 import { NewCheckButton } from "@/components/NewCheckButton";
 import { PaywallModal } from "@/components/PaywallModal";
 import { usePro, usePassAllowance, notifyProChanged } from "@/lib/pro";
-import { PASS_MATCHES, POWER_MATCHES } from "@/lib/plans";
+import { PASS_MATCHES, POWER_MATCHES, LAUNCH_INR } from "@/lib/plans";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, CheckCircle2, Loader2, ScanText, Target } from "lucide-react";
 
@@ -37,7 +37,7 @@ export const Route = createFileRoute("/check")({
       {
         name: "description",
         content:
-          "Upload a PDF or Word design resume for your free evidence-based ATS score. Continue with a ₹99, 30-day Job Hunt Pass.",
+          `Upload a PDF or Word design resume for your free evidence-based ATS score. Continue with a ₹${LAUNCH_INR}, 30-day Job Hunt Pass.`,
       },
       { property: "og:title", content: "Free resume score check — FutureTalent AI" },
       {

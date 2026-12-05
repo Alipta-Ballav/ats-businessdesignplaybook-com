@@ -26,9 +26,9 @@ describe("micro-paywall", () => {
     expect(canScan(1, false)).toBe(false);
   });
   it("paid users scan unlimited", () => expect(canScan(99, true)).toBe(true));
-  it("Job Hunt Pass costs INR 99 / 9900 paise", () => {
-    expect(PLANS[0]?.inr).toBe(99);
-    expect((PLANS[0]?.inr ?? 0) * 100).toBe(9900);
+  it("Job Hunt Pass costs INR 49 / 4900 paise", () => {
+    expect(PLANS[0]?.inr).toBe(49);
+    expect((PLANS[0]?.inr ?? 0) * 100).toBe(4900);
   });
   it("pass lasts exactly 30 days from verified payment", () => {
     const start = Date.parse("2026-11-23T07:51:00Z");
@@ -58,7 +58,7 @@ describe("micro-paywall", () => {
       { plan: "job_hunt_30", amount: 9900, status: "completed", paid_at: null },
       { plan: "job_hunt_30", amount: 9900, status: "completed", paid_at: "invalid" },
       { plan: "job_hunt_30", amount: 9900, status: "completed", paid_at: "2026-11-24T00:00:00Z" },
-      { plan: "job_hunt_30", amount: 4900, status: "completed", paid_at: "2026-11-23T00:00:00Z" },
+      { plan: "job_hunt_30", amount: 4800, status: "completed", paid_at: "2026-11-23T00:00:00Z" },
     ])
       expect(hasPaidAccess(payment, now)).toBe(false);
   });
@@ -93,14 +93,14 @@ describe("pass scan cap", () => {
     expect(passScansLeft(10, 2)).toBe(0);
   });
 });
-describe("launch offer", () => {
-  it("first 50 passes cost ₹99", () => {
-    expect(passPriceInr(0)).toBe(99);
-    expect(passPriceInr(49)).toBe(99);
+describe("fixed price", () => {
+  it("first 50 passes cost ₹49", () => {
+    expect(passPriceInr(0)).toBe(49);
+    expect(passPriceInr(49)).toBe(49);
   });
-  it("51st pass onward costs ₹149", () => {
-    expect(passPriceInr(50)).toBe(149);
-    expect(passPriceInr(200)).toBe(149);
+  it("price stays ₹49 beyond the old launch threshold", () => {
+    expect(passPriceInr(50)).toBe(49);
+    expect(passPriceInr(200)).toBe(49);
   });
   it("₹149 payment grants access", () =>
     expect(
@@ -114,4 +114,30 @@ describe("launch offer", () => {
         Date.parse("2026-11-24T00:00:00Z"),
       ),
     ).toBe(true));
+});
+
+
+describe("repriced passes", () => {
+  it("Power Searcher costs ₹199 / 19900 paise", () => {
+    expect(PLANS.find((p) => p.id === "power_60")?.inr).toBe(199);
+    expect((PLANS.find((p) => p.id === "power_60")?.inr ?? 0) * 100).toBe(19900);
+  });
+  it("Job Hunt has a $1 reference label", () => expect(PLANS.find((p) => p.id === "job_hunt_30")?.usd).toBe(1));
+  it("Power has a $2 reference label", () => expect(PLANS.find((p) => p.id === "power_60")?.usd).toBe(2));
+  it("new ₹49 passes expire after 30 days, not lifetime", () => {
+    const start = Date.parse("2026-12-05T00:00:00Z");
+    const payment = { plan: "job_hunt_30", amount: 4900, status: "completed", paid_at: new Date(start).toISOString() };
+    expect(hasPaidAccess(payment, start)).toBe(true);
+    expect(hasPaidAccess(payment, start + 30 * 864e5 - 1)).toBe(true);
+    expect(hasPaidAccess(payment, start + 30 * 864e5)).toBe(false);
+  });
+  it("new ₹199 and existing ₹299 Power passes keep 60-day access", () => {
+    const start = Date.parse("2026-12-05T00:00:00Z");
+    for (const amount of [19900, 29900]) {
+      const payment = { plan: "power_60", amount, status: "completed", paid_at: new Date(start).toISOString() };
+      expect(hasPaidAccess(payment, start)).toBe(true);
+      expect(hasPaidAccess(payment, start + 60 * 864e5 - 1)).toBe(true);
+      expect(hasPaidAccess(payment, start + 60 * 864e5)).toBe(false);
+    }
+  });
 });

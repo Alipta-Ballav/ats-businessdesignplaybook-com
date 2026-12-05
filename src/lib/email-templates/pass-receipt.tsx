@@ -1,3 +1,4 @@
+import { LAUNCH_INR } from "@/lib/plans";
 import * as React from "react";
 import {
   Body,
@@ -23,7 +24,7 @@ interface Props {
   paymentId?: string;
 }
 
-const Receipt = ({ name, renewal, amount = "₹99", scans = 5, expires, paymentId }: Props) => (
+const Receipt = ({ name, renewal, amount = `₹${LAUNCH_INR}`, scans = 5, expires, paymentId }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
     <Preview>{`${renewal ? "Your pass is renewed" : "Your Job Hunt Pass is active"} · ${scans} scans added`}</Preview>
@@ -81,7 +82,7 @@ export const template = {
   previewData: {
     name: "Priya",
     renewal: false,
-    amount: "₹99",
+    amount: `₹${LAUNCH_INR}`,
     scans: 5,
     expires: "24 Dec 2026",
     paymentId: "pay_ABC123",

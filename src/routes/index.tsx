@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { TrustPillars } from "@/components/trust/Trust";
 import { FTI_DIMENSIONS, LEVELS, LEVEL_WEIGHTS, LEVEL_EXAMPLES } from "@/lib/scoring";
 import { FeatureTable } from "@/components/pricing/FeatureTable";
-import { LAUNCH_BANNER, POWER_INR, POWER_DAYS, POWER_SCANS, PASS_DAYS, PASS_SCANS, LAUNCH_INR, REGULAR_INR } from "@/lib/plans";
+import { LAUNCH_BANNER, POWER_INR, POWER_DAYS, POWER_SCANS, PASS_DAYS, PASS_SCANS, LAUNCH_INR } from "@/lib/plans";
 import { CurrencyToggle, PriceTag, PriceNote } from "@/components/CurrencyToggle";
 import { RubricChangelog } from "@/components/RubricChangelog";
 
@@ -304,7 +304,7 @@ function Landing() {
         </p>
         <div className="mt-5 flex flex-col items-center gap-1.5">
           <CurrencyToggle />
-          <p className="text-xs text-muted-foreground">Indian &amp; international cards accepted. Charged in INR; USD is an estimate.</p>
+          <p className="text-xs text-muted-foreground">Indian &amp; international cards accepted. Charged in INR; USD labels are reference amounts, not exchange-rate quotes.</p>
         </div>
         <div className="mt-10 grid items-start gap-5 md:grid-cols-3">
           <div className="rounded-2xl border bg-card p-6">
@@ -339,7 +339,7 @@ function Landing() {
               </span>
             </div>
             <p className="mt-1 font-mono text-4xl">
-              <PriceTag inr={LAUNCH_INR} strikeInr={REGULAR_INR} />{" "}
+              <PriceTag inr={LAUNCH_INR} />{" "}
               <span className="text-sm text-muted-foreground">one-time</span>
             </p>
             <p className="mt-1 text-xs text-muted-foreground"><PriceNote inr={LAUNCH_INR} /></p>

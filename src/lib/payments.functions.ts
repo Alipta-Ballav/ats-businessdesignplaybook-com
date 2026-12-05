@@ -1,24 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { PLANS, passPriceInr } from "@/lib/plans";
+import { PLANS, LAUNCH_INR } from "@/lib/plans";
 
-async function currentPassInr() {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { count, error } = await supabaseAdmin
-    .from("payments")
-    .select("id", { count: "exact", head: true })
-    .eq("plan", "job_hunt_30")
-    .eq("status", "completed");
-  if (error) throw error;
-  return passPriceInr(count ?? 0);
-}
-
-/** Signed-in only: the launch/regular tier reveals sales volume, so guests see the catalog price. */
+/** Signed-in price lookup; checkout uses the same fixed catalog. */
 export const getPassPrice = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async () => ({
-  inr: await currentPassInr(),
+  inr: LAUNCH_INR,
 }));
 
 /** Creates a pending payment + Razorpay order. Price comes from the server-side plan catalog. */
@@ -30,7 +19,7 @@ export const createCheckout = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const plan = PLANS.find((p) => p.id === data.plan);
     if (!plan) throw new Error("Plan not found.");
-    const amount = (plan.id === "power_60" ? plan.inr : await currentPassInr()) * 100;
+    const amount = plan.inr * 100;
     const { data: row, error } = await supabaseAdmin
       .from("payments")
       .insert({ user_id: context.userId, plan: plan.id, amount, currency: "INR", scans_granted: 0 })

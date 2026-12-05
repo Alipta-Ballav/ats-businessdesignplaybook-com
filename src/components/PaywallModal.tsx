@@ -187,7 +187,7 @@ export function PaywallModal({
         </div>
         <div className="space-y-1 text-center text-xs">
           <p className="flex items-center justify-center gap-2 font-medium"><Globe className="h-4 w-4" />International cards accepted · UPI for India</p>
-          <p className="text-muted-foreground">Charged in INR. USD estimates are indicative; your bank sets the exchange rate and may add fees. Available card methods appear in Razorpay.</p>
+          <p className="text-muted-foreground">Charged in INR. USD labels are reference amounts, not exchange-rate quotes; your bank sets the exchange rate and may add fees. Available card methods appear in Razorpay.</p>
         </div>
         <details className="text-sm"><summary className="cursor-pointer text-center text-xs font-medium">See everything that's free vs paid</summary><div className="mt-2"><FeatureTable compact jobHuntInr={price ?? LAUNCH_INR} /></div></details>
         <PaymentPromise />

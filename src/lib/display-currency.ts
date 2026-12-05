@@ -1,4 +1,6 @@
-/** Indicative display only, not a live FX quote or a USD checkout price. */
+import { PLANS } from "./plans";
+
+/** Reference display only, not a live FX quote or a USD checkout price. */
 const DISPLAY_INR_PER_USD = 83;
 export function approximateUsd(inr: number) {
   return (Math.round((inr / DISPLAY_INR_PER_USD) * 10) / 10).toFixed(2);
@@ -16,7 +18,9 @@ export function pickCurrency(opts: { saved?: string | null; country?: string | n
 
 /** Primary and secondary price labels; checkout always bills INR. */
 export function priceLabels(inr: number, currency: DisplayCurrency) {
+  const plan = PLANS.find((p) => p.inr === inr);
+  const usd = plan ? String(plan.usd) : approximateUsd(inr);
   return currency === "USD"
-    ? { primary: `~$${approximateUsd(inr)}`, secondary: `Billed as ₹${inr} INR · your bank converts` }
-    : { primary: `₹${inr}`, secondary: `Approx. $${approximateUsd(inr)} USD` };
+    ? { primary: `$${usd}`, secondary: `USD reference · billed as ₹${inr} INR · your bank converts` }
+    : { primary: `₹${inr}`, secondary: `$${usd} USD reference · checkout in INR` };
 }

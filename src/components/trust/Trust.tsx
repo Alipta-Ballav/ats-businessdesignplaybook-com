@@ -1,3 +1,4 @@
+import { LAUNCH_INR } from "@/lib/plans";
 import { Logo } from "@/components/Logo";
 import { Link } from "@tanstack/react-router";
 import { BadgeCheck, Cpu, CreditCard, GraduationCap, Lock, Quote, ShieldCheck } from "lucide-react";
@@ -74,7 +75,7 @@ const PILLARS = [
     icon: BadgeCheck,
     fear: "“Is this a subscription trap?”",
     title: "Zero-trap payment",
-    body: "First scan free. ₹99 once for 30 days. No card saved, no auto-renewal, clear refunds.",
+    body: `First scan free. ₹${LAUNCH_INR} once for 30 days. No card saved, no auto-renewal, clear refunds.`,
   },
 ];
 
