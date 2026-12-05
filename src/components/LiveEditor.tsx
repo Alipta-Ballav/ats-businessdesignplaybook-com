@@ -407,14 +407,6 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
     setSkipped([]);
   };
   const total = fixes.length + open.length + skipped.length;
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(draft);
-      toast.success("Resume copied");
-    } catch {
-      toast.error("Could not copy.");
-    }
-  };
   const word = async () => {
     if (!canDownloadWord(pro)) {
       setWall("Download your improved resume as an ATS-ready Word file.");
@@ -1001,13 +993,9 @@ function EditorContent({ job, cand, resume, initialDraft, scoringLevel, onRescor
             <span className="min-w-0"><b className="block">Clean ATS PDF</b><span className="text-muted-foreground">Simple text-first layout that hiring software reads reliably.</span></span>
             <Button size="sm" className="shrink-0" onClick={pdf}>{pro ? <FileText /> : <Lock />}PDF</Button>
           </li>
-          <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-2">
-            <span className="min-w-0"><b className="block">Copy text <span className="font-normal text-success">· Free</span></b><span className="text-muted-foreground">Paste into your own file or a job form.</span></span>
-            <Button size="sm" variant="outline" className="shrink-0" onClick={copy}><Copy />Copy</Button>
-          </li>
         </ul>
       </div>
-      {!pro && <p className="flex items-center gap-1 text-[11px] text-muted-foreground"><Lock className="h-3 w-3" />Downloads are {PAID_HINT.download}. Copy is free.</p>}
+      {!pro && <p className="flex items-center gap-1 text-[11px] text-muted-foreground"><Lock className="h-3 w-3" />Downloads are {PAID_HINT.download}.</p>}
   </>;
   const right = (
     <div className="min-w-0 space-y-3 md:sticky md:top-20 md:self-start">
