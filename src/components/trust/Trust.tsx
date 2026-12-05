@@ -129,6 +129,9 @@ export function Footer() {
           <Link to="/privacy">Privacy policy</Link>
           <Link to="/terms">Terms of service</Link>
           <Link to="/refund">Refund policy</Link>
+          <a className="underline" href="mailto:design.shots.conference@gmail.com">
+            Contact support
+          </a>
         </div>
       </div>
       <p className="pb-6 text-center text-xs text-muted-foreground">

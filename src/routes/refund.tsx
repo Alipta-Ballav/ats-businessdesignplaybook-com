@@ -40,9 +40,9 @@ function Page() {
       </ul>
       <h2>How to ask</h2>
       <p>
-        Write to us via{" "}
-        <a className="underline" href="https://businessdesignplaybook.com/">
-          businessdesignplaybook.com
+        Write to us at{" "}
+        <a className="underline" href="mailto:design.shots.conference@gmail.com">
+          design.shots.conference@gmail.com
         </a>{" "}
         from your registered email with your Razorpay payment ID. Approved refunds go back to your
         original UPI or card in 5–7 working days.

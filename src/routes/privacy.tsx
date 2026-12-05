@@ -79,9 +79,9 @@ function Page() {
       </p>
       <h2>Contact</h2>
       <p>
-        Questions: reach us via{" "}
-        <a className="underline" href="https://businessdesignplaybook.com/">
-          businessdesignplaybook.com
+        Questions: write to us at{" "}
+        <a className="underline" href="mailto:design.shots.conference@gmail.com">
+          design.shots.conference@gmail.com
         </a>
         .
       </p>

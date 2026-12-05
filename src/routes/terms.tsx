@@ -48,6 +48,14 @@ function Page() {
       </p>
       <h2>Fair use</h2>
       <p>A pass is for one person. Please don't share accounts.</p>
+      <h2>Contact</h2>
+      <p>
+        Questions about these terms: write to us at{" "}
+        <a className="underline" href="mailto:design.shots.conference@gmail.com">
+          design.shots.conference@gmail.com
+        </a>
+        .
+      </p>
     </LegalPage>
   );
 }
