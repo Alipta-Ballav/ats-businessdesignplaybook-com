@@ -38,6 +38,9 @@
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
   --color-background: var(--background);
+  --color-document-paper: var(--document-paper);
+  --color-document-ink: var(--document-ink);
+  --color-document-link: var(--document-link);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -74,6 +77,8 @@
 
 :root {
   --document-paper: oklch(1 0 0);
+  --document-ink: oklch(0.2 0.008 270);
+  --document-link: oklch(0.44 0.14 260);
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.129 0.042 264.695);

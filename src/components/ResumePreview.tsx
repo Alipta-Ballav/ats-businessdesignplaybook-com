@@ -19,7 +19,7 @@ const Linked = ({ text }: { text: string }) => {
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="text-[#1F4E9E] underline underline-offset-2"
+            className="text-document-link underline underline-offset-2"
           >
             {seg.text}
           </a>
@@ -195,7 +195,7 @@ function TextResumePreview({
         <div style={{ zoom: (fit * zoom) / 100 }} className="mx-auto w-fit">
           <div
             ref={box}
-            className="relative max-w-none bg-background text-foreground shadow-sheet"
+            className="relative max-w-none bg-document-paper text-document-ink shadow-sheet [color-scheme:light]"
             style={{
               fontFamily: fontCss(font),
               width: RESUME_PAGE.width / 15,
@@ -244,7 +244,7 @@ function TextResumePreview({
                     <h4
                       key={i}
                       data-line={i}
-                      className={`mb-1.5 mt-4 border-b border-foreground/70 pb-0.5 text-[14.67px] font-semibold uppercase ${mark}`}
+                      className={`mb-1.5 mt-4 border-b border-document-ink/70 pb-0.5 text-[14.67px] font-semibold uppercase ${mark}`}
                     >
                       {plain(t)}
                     </h4>
@@ -293,7 +293,7 @@ function TextResumePreview({
                   {els.slice(h)}
                   {on && imgs.visuals.length > 0 && (
                     <>
-                      <h4 className="mb-1.5 mt-4 border-b border-foreground/70 pb-0.5 text-[14.67px] font-semibold uppercase">
+                      <h4 className="mb-1.5 mt-4 border-b border-document-ink/70 pb-0.5 text-[14.67px] font-semibold uppercase">
                         Portfolio visuals
                       </h4>
                       <div className="grid grid-cols-2 gap-y-2">
